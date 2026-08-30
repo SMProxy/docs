@@ -1,0 +1,15 @@
+# SMProxy
+
+> VPN client for VLESS, Reality, VMess, Trojan, Shadowsocks and WireGuard/AmneziaWG.
+> Runs on iOS, iPadOS, macOS, Apple TV, Android, Android TV, Windows and Linux.
+> These documents describe the subscription integration surface for providers and every
+> setting the app exposes to users.
+
+## Docs
+
+- [Provider integration guide](https://raw.githubusercontent.com/SMProxy/docs/main/DEVDOCS.md): subscription formats, HTTP headers (`s-dns`, `s-resolve`, `s-fragment`, `s-noise`, routing headers), deep links, routing profiles, WireGuard and AmneziaWG parameters with the version each one appeared in, encrypted `crypt1/` values, geo databases, domain verification for attributing check-ins without a Provider ID, message targeting by platform, app build, subscription domain or device
+- [App settings reference](https://raw.githubusercontent.com/SMProxy/docs/main/APPDOCS.md): every setting in the app — connection, DNS and DoH, split routing, censorship bypass, multiplexing, diagnostics — with per-platform availability and system requirements
+
+## Optional
+
+- [Downloads and release notes](https://github.com/SMProxy/smproxy-binary/releases): current builds for Android, Windows and Linux
