@@ -908,6 +908,31 @@ kept working for links already handed out).
 The payload may also be passed as `?data=<base64>`. For routing links the target may hold
 the profile JSON, its base64, or another `smproxy://` link — all three resolve.
 
+### Live subscription updates via check-in (`sub-headers`)
+
+Besides the subscription fetch, the app sends a periodic telemetry check-in (roughly every
+30 minutes) with the active subscription's URL in `X-Suburl`. The check-in **response** may
+carry a `sub-headers` object — the same keys as the subscription's HTTP headers — and the
+app applies them to that subscription **immediately**, without waiting for the next refresh
+and without reconnecting (new values take effect on the next connect):
+
+```json
+{ "sub-headers": {
+    "s-fragment": "on",
+    "s-dns": "https://dnsforge.de/dns-query",
+    "routing-profile": "MyProfile"
+} }
+```
+
+Supported keys: `s-fragment`, `s-resolve`, `s-noise`, `s-dns`, `hide-settings`,
+`routing`, `autorouting`, `routing-update-url`, `routing-update-interval`,
+`routing-profile`. Any key may be absent — absent keys change nothing. Values may be
+`crypt1/`-encrypted, exactly like the HTTP headers. Everything outside this list is
+ignored. Like their HTTP twins, these apply only while the provider is **active**.
+
+Use case: change bypass settings or push a routing profile to devices that are online but
+won't re-fetch the subscription for hours.
+
 ### Docs for AI assistants (MCP) and mirrors
 
 This guide is published in machine-readable form, from **two hosts at once** — point your
