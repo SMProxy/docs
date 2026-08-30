@@ -903,3 +903,17 @@ kept working for links already handed out).
 
 The payload may also be passed as `?data=<base64>`. For routing links the target may hold
 the profile JSON, its base64, or another `smproxy://` link — all three resolve.
+
+### Docs for AI assistants (MCP) and mirrors
+
+This guide is published in machine-readable form, from **two hosts at once** — point your
+assistant at either, or both:
+
+| Source | How to connect |
+|---|---|
+| GitHub — [`SMProxy/docs`](https://github.com/SMProxy/docs) | MCP server: `https://gitmcp.io/SMProxy/docs` · plain text: [`llms.txt`](https://raw.githubusercontent.com/SMProxy/docs/main/llms.txt), [`llms-full.txt`](https://raw.githubusercontent.com/SMProxy/docs/main/llms-full.txt) |
+| GitLab mirror — [`smproxy/docs`](https://gitlab.com/smproxy/docs) | plain text: [`llms.txt`](https://gitlab.com/smproxy/docs/-/raw/main/llms.txt), [`llms-full.txt`](https://gitlab.com/smproxy/docs/-/raw/main/llms-full.txt) |
+
+The mirrors carry the same content; the GitLab copy exists for networks where GitHub is
+unavailable. App binaries are mirrored the same way: [`github.com/SMProxy/smproxy-binary`](https://github.com/SMProxy/smproxy-binary)
+and [`gitlab.com/smproxy/smproxy-binary`](https://gitlab.com/smproxy/smproxy-binary).
