@@ -65,6 +65,7 @@ Sent as HTTP response headers on the subscription request. Only the headers the 
 | `sub-expire-button-text` | Renewal button caption (text or `base64:`) |
 | `sub-expire-button-link-site` | Renewal button → website |
 | `sub-expire-button-link-tg` | Renewal button → Telegram |
+| `notification-subs-expire` | `1` — send "subscription expires in N days" notifications, starting 3 days before expiry (hours within the last day; at most one alert per day). Independent of `sub-expire` / `s-showexpire` — does not control the renewal buttons and does not depend on them. Absent = no notifications. Honored only while the provider is active. Also accepted in the body as `#notification-subs-expire: 1` |
 
 ### Refresh & data
 | Header | Purpose |
