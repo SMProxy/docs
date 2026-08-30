@@ -211,7 +211,7 @@ Splits the TLS handshake so DPI systems cannot match the SNI in a single packet.
 | Interval | `10-20` | Delay between fragments, ms |
 | Max split | *(empty)* | Optional cap on the number of fragments |
 
-A provider can enable fragmentation for its own users via a subscription header; the user's toggle then overrides it locally. Defaults suit most blocking setups — change them only if a specific network needs it.
+A provider can enable fragmentation for its own users via a subscription header (or via a check-in response). **The provider's value takes precedence over this toggle** — including when the provider turns fragmentation off; your own switch applies only when the provider sends nothing. That is deliberate: these parameters have to match what the server expects. Defaults suit most blocking setups — change them only if a specific network needs it.
 
 ### Noise packets
 *All platforms.* Default **off**.
@@ -224,7 +224,7 @@ Sends junk data before the handshake so DPI cannot recognise the start of the co
 | Packet | `50-100` | Junk packet size range, bytes |
 | Delay | `10-20` | Delay before the handshake, ms |
 
-⚠️ Unlike fragmentation, **the provider's setting takes precedence over yours** — including when the provider turns it off. That is deliberate: noise has to match what the server expects.
+⚠️ As with fragmentation, **the provider's setting takes precedence over yours** — including when the provider turns it off. That is deliberate: noise has to match what the server expects. The same order applies to all four bypass features (`s-fragment`, `s-noise`, `s-dns`, `s-resolve`).
 
 ### Server address over DoH
 *All platforms.* Default **off**.

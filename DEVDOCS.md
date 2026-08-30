@@ -553,7 +553,7 @@ Sent as an HTTP response header `s-fragment:` or as a body comment `#s-fragment:
 The defaults suit most networks. Tune only for a specific DPI: heavier blocking → smaller `length` and/or larger `interval`; if throughput suffers → larger `length` and smaller `interval`.
 
 ### User override
-A user can also enable fragmentation and edit these same parameters themselves, in the app under **Settings → Censorship bypass → TLS fragmentation**, independently of the provider. When the user turns it on manually, their parameters take precedence over the header.
+A user can also enable fragmentation and edit these same parameters themselves, in the app under **Settings → Censorship bypass → TLS fragmentation**. That switch applies **only when you send no `s-fragment` at all** — whenever you do send it, your value wins, `off` included (see §4, «Bypass features: your setting wins over the user's»). The same order applies to `s-dns`, `s-noise` and `s-resolve`.
 
 ---
 
