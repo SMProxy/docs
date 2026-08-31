@@ -191,7 +191,6 @@ Without a Provider ID the subscription still works fully; the provider just gets
 | Area | Keys |
 |---|---|
 | Bypass | `s-fragment`, `s-noise` / `s-noises`, `s-resolve`, `s-dns` (and their INCY/Happ equivalents: `fragmentation-*`, `noises-*`, `server-address-resolve-*`) |
-| Routing | `routing`, `autorouting`, `routing-update-url`, `routing-update-interval`, `routing-profile` (including the deep-link command forms) |
 | Migration & fallbacks | `new-url`, `new-domain`, `fallback-url`, `fallback-domains` |
 | Provider branding | `s-siteurl`, `s-sitename`, `s-tgbot` / `x-tgbot`, `sort-order`, `serverDescription` |
 | Banner & contacts | `banner-text`, `banner-button-text`, `banner-button-url`, `banner-bg-color`, `banner-button-color`, `announce-url`, `support-email` |
@@ -209,8 +208,8 @@ Without a Provider ID the subscription still works fully; the provider just gets
 | `support-url` | Support link |
 | `subscription-userinfo` | Quota and expiry date |
 | `subid` | Stable subscription id |
-| `geoipurl` / `geositeurl` | Geo database addresses |
-| `X-SVPNError` | Error message shown on the card |
+| `routing`, `autorouting`, `routing-update-url`, `routing-update-interval`, `routing-profile` | Routing profiles, including the deep-link command forms — a profile only carries rules, so it needs no active provider |
+| `geoipurl` / `geositeurl` | Geo database addresses — subscription response only (not applied from the provider account) |
 
 The same gating applies however the value arrives — HTTP header, `#key:` line in the body, or the provider account.
 
@@ -585,7 +584,7 @@ incy://routing/onadd/ewogICJOYW1lIjogIl...
 
 A real HTTP header or an explicit `#routing:` body header takes precedence over a bare line.
 
-All five are **honored only while the provider id is active**. A profile arriving from a subscription is **added to the list but not switched on** — the choice stays with the user.
+A profile arriving from a subscription is **added to the list but not switched on** — the choice stays with the user. These keys work **with or without a Provider ID**.
 
 ### Global vs per-subscription
 
@@ -1018,7 +1017,6 @@ One place to check instead of hunting for the 🔒 marks. "Active" means the Pro
 | Area | Keys |
 |---|---|
 | Bypass | `s-fragment`, `s-noise` / `s-noises`, `s-resolve`, `s-dns` (and their INCY/Happ equivalents: `fragmentation-*`, `noises-*`, `server-address-resolve-*`) |
-| Routing | `routing`, `autorouting`, `routing-update-url`, `routing-update-interval`, `routing-profile` (including the deep-link command forms) |
 | Migration & fallbacks | `new-url`, `new-domain`, `fallback-url`, `fallback-domains` |
 | Provider branding | `s-siteurl`, `s-sitename`, `s-tgbot` / `x-tgbot`, `sort-order`, `serverDescription` |
 | Banner & contacts | `banner-text`, `banner-button-text`, `banner-button-url`, `banner-bg-color`, `banner-button-color`, `announce-url`, `support-email` |
@@ -1036,8 +1034,8 @@ One place to check instead of hunting for the 🔒 marks. "Active" means the Pro
 | `support-url` | Support link |
 | `subscription-userinfo` | Quota and expiry date |
 | `subid` | Stable subscription id |
-| `geoipurl` / `geositeurl` | Geo database addresses |
-| `X-SVPNError` | Error message shown on the card |
+| `routing`, `autorouting`, `routing-update-url`, `routing-update-interval`, `routing-profile` | Routing profiles, including the deep-link command forms — a profile only carries rules, so it needs no active provider |
+| `geoipurl` / `geositeurl` | Geo database addresses — subscription response only (not applied from the provider account) |
 
 The same gating applies however the value arrives — HTTP header, `#key:` line in the body, or the provider account.
 
