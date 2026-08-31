@@ -59,7 +59,7 @@ Sent as HTTP response headers on the subscription request. Only the headers the 
 
 | Header | Values | Default when only `on` is sent |
 |---|---|---|
-| `s-fragment` | `on` \| `off` \| `packet=<tlshello\|1-3\|all>;length=<min-max>;interval=<min-max>[;maxsplit=<n>]` | `packet=tlshello;length=100-200;interval=10-20` |
+| `s-fragment` | `on` \| `off` \| `packets=<tlshello\|1-3\|all>;length=<min-max>;interval=<min-max>[;maxsplit=<n>]` — the key is `packets`, plural | `packets=tlshello;length=50-100;interval=10-20` |
 | `s-noise` (`s-noises`) | `on` \| `off` \| `type=<rand\|str\|hex>;packet=<value>;delay=<min-max>` | `type=rand;packet=50-100;delay=10-20` |
 | `s-resolve` | `on` \| `off` \| `<doh-url>[;ip=<bootstrap>][, <doh-url>;ip=…]` | built-in resolver |
 | `s-dns` | `on` \| `off` \| `<doh-url>` | built-in resolver (dnsforge.de) |
@@ -184,7 +184,35 @@ Provider ID links a subscription to a **provider account**, so the provider can 
 
 You get your Provider ID (and can set a custom one) in the provider portal — see section 9.
 
-Without a Provider ID the subscription still works fully; the provider just gets no statistics.
+Without a Provider ID the subscription still works fully; the provider just gets no statistics. What **does** depend on an active Provider ID is listed below — the same table is repeated at the end of this page for quick reference.
+
+**Requires an active Provider ID**
+
+| Area | Keys |
+|---|---|
+| Bypass | `s-fragment`, `s-noise` / `s-noises`, `s-resolve`, `s-dns` (and their INCY/Happ equivalents: `fragmentation-*`, `noises-*`, `server-address-resolve-*`) |
+| Routing | `routing`, `autorouting`, `routing-update-url`, `routing-update-interval`, `routing-profile` (including the deep-link command forms) |
+| Migration & fallbacks | `new-url`, `new-domain`, `fallback-url`, `fallback-domains` |
+| Provider branding | `s-siteurl`, `s-sitename`, `s-tgbot` / `x-tgbot`, `sort-order`, `serverDescription` |
+| Banner & contacts | `banner-text`, `banner-button-text`, `banner-button-url`, `banner-bg-color`, `banner-button-color`, `announce-url`, `support-email` |
+| Expiry UI | `sub-expire`, `s-showexpire`, `sub-expire-button-text`, `sub-expire-button-link-site`, `sub-expire-button-link-tg`, `notification-subs-expire` |
+| Access | `hide-settings` |
+
+**Works with or without a Provider ID**
+
+| Key | Note |
+|---|---|
+| `profile-title` / `s-title` | Subscription name |
+| `profile-update-interval` | Auto-refresh interval |
+| `profile-web-page-url` | Provider web page |
+| `announce` | The announcement text itself — but `announce-url` (making it clickable) needs an active provider |
+| `support-url` | Support link |
+| `subscription-userinfo` | Quota and expiry date |
+| `subid` | Stable subscription id |
+| `geoipurl` / `geositeurl` | Geo database addresses |
+| `X-SVPNError` | Error message shown on the card |
+
+The same gating applies however the value arrives — HTTP header, `#key:` line in the body, or the provider account.
 
 ---
 
@@ -602,9 +630,11 @@ Deep‑packet‑inspection (DPI) systems commonly block by reading the **SNI** (
 |---|---|
 | *absent* or `off` | Off (an absent header leaves any previous value as‑is) |
 | `on` | On, with the app's default parameters |
-| `packets=tlshello;length=50-100;interval=10-20;maxSplit=100-200` | On, with these parameters |
+| `packets=tlshello;length=50-100;interval=10-20;maxsplit=100-200` | On, with these parameters |
 
 Sent as an HTTP response header `s-fragment:` or as a body comment `#s-fragment: packets=tlshello;length=50-100;interval=10-20`.
+
+Parameter names are **case-insensitive** (`maxsplit` and `maxSplit` are the same key), and the packets key is **plural** — `packets=`, not `packet=`. `packet=` belongs to `s-noise`, where it means the payload.
 
 > **Requires an active provider id.** Like every provider‑driven field, `s-fragment` is honored only while your provider id is **active**. An inactive or unknown provider cannot drive fragmentation on users' devices.
 
@@ -614,7 +644,7 @@ Sent as an HTTP response header `s-fragment:` or as a body comment `#s-fragment:
 | `packets` | `tlshello` or `N-M` | `tlshello` | Which packets to fragment. `tlshello` = only the TLS ClientHello (the packet that carries the SNI) — recommended, lowest overhead. `1-3` = the first 1–3 outgoing packets. |
 | `length` | `min-max` (bytes) | `50-100` | Size of each fragment, chosen at random within the range. Smaller = harder to reassemble but more overhead. |
 | `interval` | `min-max` (ms) | `10-20` | Delay between consecutive fragments, random within the range. Timing jitter defeats buffer‑and‑reassemble. |
-| `maxSplit` | `min-max` | *(unset)* | Optional (newer cores only). Caps the number of fragments; omit to leave it unbounded. Older cores ignore it. |
+| `maxsplit` | `min-max` | *(unset)* | Optional (newer cores only). Caps the number of fragments; omit to leave it unbounded. Older cores ignore it. |
 
 The defaults suit most networks. Tune only for a specific DPI: heavier blocking → smaller `length` and/or larger `interval`; if throughput suffers → larger `length` and smaller `interval`.
 
@@ -978,6 +1008,38 @@ devices within minutes and are applied without reconnecting — new values take 
 the next connect. The same rules apply as for the HTTP headers above (in particular, they
 are honored only while the provider is **active**). The delivery mechanism is internal to
 the app — nothing needs to be implemented on the subscription endpoint.
+
+### What needs an active Provider ID — the full list
+
+One place to check instead of hunting for the 🔒 marks. "Active" means the Provider ID sent with the subscription belongs to a provider account that is currently active. Without it, the keys in the first table are simply ignored — the subscription itself keeps working.
+
+**Requires an active Provider ID**
+
+| Area | Keys |
+|---|---|
+| Bypass | `s-fragment`, `s-noise` / `s-noises`, `s-resolve`, `s-dns` (and their INCY/Happ equivalents: `fragmentation-*`, `noises-*`, `server-address-resolve-*`) |
+| Routing | `routing`, `autorouting`, `routing-update-url`, `routing-update-interval`, `routing-profile` (including the deep-link command forms) |
+| Migration & fallbacks | `new-url`, `new-domain`, `fallback-url`, `fallback-domains` |
+| Provider branding | `s-siteurl`, `s-sitename`, `s-tgbot` / `x-tgbot`, `sort-order`, `serverDescription` |
+| Banner & contacts | `banner-text`, `banner-button-text`, `banner-button-url`, `banner-bg-color`, `banner-button-color`, `announce-url`, `support-email` |
+| Expiry UI | `sub-expire`, `s-showexpire`, `sub-expire-button-text`, `sub-expire-button-link-site`, `sub-expire-button-link-tg`, `notification-subs-expire` |
+| Access | `hide-settings` |
+
+**Works with or without a Provider ID**
+
+| Key | Note |
+|---|---|
+| `profile-title` / `s-title` | Subscription name |
+| `profile-update-interval` | Auto-refresh interval |
+| `profile-web-page-url` | Provider web page |
+| `announce` | The announcement text itself — but `announce-url` (making it clickable) needs an active provider |
+| `support-url` | Support link |
+| `subscription-userinfo` | Quota and expiry date |
+| `subid` | Stable subscription id |
+| `geoipurl` / `geositeurl` | Geo database addresses |
+| `X-SVPNError` | Error message shown on the card |
+
+The same gating applies however the value arrives — HTTP header, `#key:` line in the body, or the provider account.
 
 ### Docs for AI assistants (MCP) and mirrors
 
