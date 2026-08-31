@@ -109,7 +109,7 @@ Shown on the subscription card **only while the provider id is active**. Colors 
 ### Refresh & data
 | Header | Purpose |
 |---|---|
-| `profile-update-interval` | Subscription auto‑refresh interval (hours) |
+| `profile-update-interval` | Subscription auto‑refresh interval in hours (fractions allowed, clamped to 1 h – 7 days). **Takes priority over the interval set in the app's settings**; when the header is absent, the app uses its own setting (default 1 h). The app never refreshes a subscription earlier than this interval — foregrounding the app or opening settings does not force a refresh. |
 | `fallback-url` | Fallback subscription URL |
 | `geoipurl` / `geositeurl` | GeoIP / GeoSite database download (see section 8) |
 | `sort-order` | Order of servers in the list: `ping` (fastest first, by measured latency — unmeasured go last), `name` (alphabetical) or `none` (as sent, the default). Unknown values are treated as `none`. **Honored only while the provider id is active.** |
@@ -202,7 +202,7 @@ Without a Provider ID the subscription still works fully; the provider just gets
 | Key | Note |
 |---|---|
 | `profile-title` / `s-title` | Subscription name |
-| `profile-update-interval` | Auto-refresh interval |
+| `profile-update-interval` | Auto-refresh interval (overrides the app-side setting) |
 | `profile-web-page-url` | Provider web page |
 | `announce` | The announcement text itself — but `announce-url` (making it clickable) needs an active provider |
 | `support-url` | Support link |
@@ -1074,7 +1074,7 @@ One place to check instead of hunting for the 🔒 marks. "Active" means the Pro
 | Key | Note |
 |---|---|
 | `profile-title` / `s-title` | Subscription name |
-| `profile-update-interval` | Auto-refresh interval |
+| `profile-update-interval` | Auto-refresh interval (overrides the app-side setting) |
 | `profile-web-page-url` | Provider web page |
 | `announce` | The announcement text itself — but `announce-url` (making it clickable) needs an active provider |
 | `support-url` | Support link |
