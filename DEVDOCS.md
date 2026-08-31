@@ -916,30 +916,14 @@ kept working for links already handed out).
 The payload may also be passed as `?data=<base64>`. For routing links the target may hold
 the profile JSON, its base64, or another `smproxy://` link — all three resolve.
 
-### Live subscription updates via check-in (`sub-headers`)
+### Live subscription updates
 
-Besides the subscription fetch, the app sends a periodic telemetry check-in (roughly every
-30 minutes) with the active subscription's URL in `X-Suburl`. The check-in **response** may
-carry a `sub-headers` object — the same keys as the subscription's HTTP headers — and the
-app applies them to that subscription **immediately**, without waiting for the next refresh
-and without reconnecting (new values take effect on the next connect):
-
-```json
-{ "sub-headers": {
-    "s-fragment": "on",
-    "s-dns": "https://dnsforge.de/dns-query",
-    "routing-profile": "MyProfile"
-} }
-```
-
-Supported keys: `s-fragment`, `s-resolve`, `s-noise`, `s-dns`, `hide-settings`,
-`routing`, `autorouting`, `routing-update-url`, `routing-update-interval`,
-`routing-profile`. Any key may be absent — absent keys change nothing. Values may be
-`crypt1/`-encrypted, exactly like the HTTP headers. Everything outside this list is
-ignored. Like their HTTP twins, these apply only while the provider is **active**.
-
-Use case: change bypass settings or push a routing profile to devices that are online but
-won't re-fetch the subscription for hours.
+A provider can change a subscription's bypass settings and routing **without waiting for
+the next subscription re-fetch**: changes made in the provider account reach online
+devices within minutes and are applied without reconnecting — new values take effect on
+the next connect. The same rules apply as for the HTTP headers above (in particular, they
+are honored only while the provider is **active**). The delivery mechanism is internal to
+the app — nothing needs to be implemented on the subscription endpoint.
 
 ### Docs for AI assistants (MCP) and mirrors
 
