@@ -505,7 +505,7 @@ The `routing` / `autorouting` header values may also be **deep-link commands** �
 | `*://autorouting/add/<url>` · `…/onadd/<url>` | Same, plus keep the profile updated from that URL |
 | `*://routing/off` | **Detach the profile from this subscription** — the provider switches its routing off |
 
-The payload may be `crypt1/<base64>`-encrypted, like any other header value. These commands work identically when the headers arrive in the check-in response (`sub-headers` object) — see section 12.
+The payload may be `crypt1/<base64>`-encrypted, like any other header value.
 
 All five are **honored only while the provider id is active**. A profile arriving from a subscription is **added to the list but not switched on** — the choice stays with the user.
 
