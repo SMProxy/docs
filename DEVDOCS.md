@@ -453,7 +453,7 @@ A **routing profile** is a full rule set: what goes straight out, what goes thro
 | `DnsHosts` | Static domain → IP mappings. |
 | `DomainStrategy` | Rule matching order: `AsIs` (default), `IPIfNonMatch`, `IPOnDemand`. |
 | `UpdateUrl` | **Where to fetch a fresh copy of this profile.** With it the profile is self‑contained: hand it out as base64 or a file, and it still keeps itself up to date. |
-| `LastUpdated` | Optional. Unix timestamp of the profile's last change — shown in the profile card as "Last updated". Informational only: it does not affect the update logic. |
+| `LastUpdated` | Optional. Unix timestamp of the profile's last change — number or numeric string, as in Happ. Shown in the profile card as "Last updated" **and used as a version guard**: when a profile with the same `Name` arrives automatically (headers, `UpdateUrl` refresh, links), it replaces the stored one **only if its `LastUpdated` is greater**; if either side has no timestamp, the profile is replaced unconditionally. Bump it whenever you change the profile. Manual imports from the app UI always apply. |
 | `UpdateInterval` | How often to refresh, **in hours**. 12…168 (a week); 24 by default. |
 | `Geositeurl` / `Geoipurl` | **Your own geo databases**, when the profile references categories the bundled set does not have. Downloaded once and re-fetched only when the file's `ETag` changes. Same effect as the `geositeurl` / `geoipurl` subscription headers — use these when the profile is handed out on its own (link or QR). |
 
