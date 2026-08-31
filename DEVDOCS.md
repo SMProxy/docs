@@ -233,7 +233,7 @@ The geo‑based rules used by the tunnel live **inside the imported Xray config*
 
 > Geo databases are one half of routing; the rules that use them come either from the Xray config inside the subscription or from a **routing profile** — see section 10a. Routing profiles are delivered through the `routing` / `autorouting` / `routing-update-url` headers or a `smproxy://routing/…` link.
 >
-> ⚠️ The scheme is `smproxy://` (and the legacy `smartvpn://`). Links in another app's scheme, such as `happ://routing/…`, are not accepted — send the same profile under our scheme instead.
+> ⚠️ For **clickable links** the scheme is `smproxy://` (and the legacy `smartvpn://`) — the OS only delivers registered schemes, so `happ://routing/…` opens another app. Inside the `routing`/`autorouting` **headers**, however, the same commands are accepted with **any** scheme word (see section 10a).
 
 ---
 
@@ -491,6 +491,17 @@ The payload may also be passed as `?data=<base64>`. A URL may return the profile
 | `routing-update-url` | Where to update the profile from — when you don't want to put `UpdateUrl` inside the profile itself. |
 | `routing-update-interval` | Update interval in hours (12…168). Clamped to that range. |
 | `routing-profile` | **Which profile this subscription should use**, by name. See below. |
+
+The `routing` / `autorouting` header values may also be **deep-link commands** — the same forms as the links above, with **any scheme word** (`smproxy://`, `happ://`, `yourapp://` — inside headers the word does not matter):
+
+| Header value | Effect |
+|---|---|
+| `*://routing/add/<base64\|url>` | Import the profile into the list, **don't** assign it |
+| `*://routing/onadd/<base64\|url>` | Import **and assign** to this subscription |
+| `*://autorouting/add/<url>` · `…/onadd/<url>` | Same, plus keep the profile updated from that URL |
+| `*://routing/off` | **Detach the profile from this subscription** — the provider switches its routing off |
+
+The payload may be `crypt1/<base64>`-encrypted, like any other header value. These commands work identically when the headers arrive in the check-in response (`sub-headers` object) — see section 12.
 
 All five are **honored only while the provider id is active**. A profile arriving from a subscription is **added to the list but not switched on** — the choice stays with the user.
 
