@@ -117,7 +117,7 @@ Shown on the subscription card **only while the provider id is active**. Colors 
 | `fallback-url` | Fallback subscription URL |
 | `geoipurl` / `geositeurl` | GeoIP / GeoSite database download (see section 8) |
 | `sort-order` | Order of servers in the list: `ping` (fastest first, by measured latency — unmeasured go last), `name` (alphabetical) or `none` (as sent, the default). Unknown values are treated as `none`. **Honored only while the provider id is active.** |
-| `hide-settings` | Hides the subscription URL and "view config" in the app, the same way an encrypted (`crypt1`) subscription behaves. `1` hides, `0` un-hides; an **absent header changes nothing**, so you can set it once. **Honored only while the provider id is active.** |
+| `hide-settings` | Hides the subscription URL and its config from the user — full details in the section below. `1` hides, `0` un-hides; an **absent header changes nothing**. **Honored only while the provider id is active.** |
 | `new-url` | **Subscription migration — full replace.** Send it when you move users to a new subscription address: every subscription of yours (matched by `providerid`) is re-pointed to this exact URL. Hidden/encrypted subscriptions stay hidden. **Honored only while the provider id is active.** |
 | `new-domain` | **Subscription migration — host only.** Same as `new-url`, but only the host (and optional `:port`) is swapped, while each user keeps their own path and token: `panel.old.com/sub/abc123` → `panel.new.com/sub/abc123`. Use this one when your users have per-user URLs. Can also be driven from the provider portal without touching your panel — see section 9b. **Honored only while the provider id is active.** |
 | `fallback-domains` | **Backup hosts**, comma‑separated. If the subscription host stops answering, the app tries these in order, keeping each user's own path and token. Unlike `new-domain` this changes nothing permanently — it is a way out when your main address is blocked, not a migration. Set it from the provider portal (section 9b) or send it yourself. **Honored only while the provider id is active.** |
@@ -1011,6 +1011,35 @@ devices within minutes and are applied without reconnecting — new values take 
 the next connect. The same rules apply as for the HTTP headers above (in particular, they
 are honored only while the provider is **active**). The delivery mechanism is internal to
 the app — nothing needs to be implemented on the subscription endpoint.
+
+### Hiding the subscription URL — `hide-settings`
+
+`hide-settings: 1` stops the subscription URL and its raw content from leaving the device. It puts the subscription into exactly the same state as an encrypted (`crypt1`) or hardware-bound (`addhw`) one — internally the app treats "locked" and "hidden by the provider" as one condition.
+
+**What it blocks**
+
+| Blocked | Detail |
+|---|---|
+| The URL field in the subscription editor | The field is not rendered at all — the user cannot read, copy or change the address |
+| "Copy link" in the subscription menu | Removed |
+| "View config" | Removed, and the config-export routine itself refuses to return anything even if called from elsewhere in the app |
+| Editing the URL through an update | An edit that would change the address is ignored; the name and routing profile stay editable |
+
+**What keeps working**
+
+Connecting, ping, traffic statistics, subscription refresh, server list, choosing servers, routing profiles, expiry UI — the user simply cannot see or export the address.
+
+**Values and behaviour**
+
+| Value | Effect |
+|---|---|
+| `1` | Hide. Also clears any pending "unlock" request from the user. |
+| `0` | Un-hide — **and also lifts a `crypt1` lock** on that subscription, if the provider set one. This is deliberate: the provider owns the link, so an explicit `0` from an active provider opens the subscription completely. |
+| *(absent)* | Changes nothing — the current state is kept. The flag is **sticky**: set it once and it holds across refreshes until you send an explicit `0`. |
+
+Anything other than `1` or `0` is ignored and logged as "value not recognised" — `on`/`off`/`true`/`false` are **not** accepted here.
+
+Accepted as an HTTP response header, as `#hide-settings: 1` in the body, and from the provider account. **Honored only while the provider id is active** — an inactive or unknown provider cannot hide (or reveal) anything.
 
 ### What needs an active Provider ID — the full list
 
