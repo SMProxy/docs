@@ -504,6 +504,16 @@ The `routing` / `autorouting` header values may also be **deep-link commands** â
 
 The payload may be `crypt1/<base64>`-encrypted, like any other header value.
 
+The same commands are also accepted as a **bare line in the subscription body**, right among the server links (INCY-compatible):
+
+```
+vless://uuid@server1:443?security=tls#Server1
+vmess://eyJhZGQiOiAic2VydmVyMi...
+incy://routing/onadd/ewogICJOYW1lIjogIl...
+```
+
+A real HTTP header or an explicit `#routing:` body header takes precedence over a bare line.
+
 All five are **honored only while the provider id is active**. A profile arriving from a subscription is **added to the list but not switched on** â€” the choice stays with the user.
 
 ### Global vs per-subscription
