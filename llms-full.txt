@@ -54,8 +54,51 @@ Sent as HTTP response headers on the subscription request. Only the headers the 
 | `s-siteurl` | Provider site URL |
 | `s-tgbot` (or `x-tgbot`) | Telegram bot / channel link |
 | `support-url` | Support link |
-| `announce` | Announcement banner text (text or `base64:`) |
+| `announce` | Announcement banner text (text or `base64:`), up to 5 lines — longer text is ellipsized |
+| `announce-url` | Makes the announcement clickable — opens this URL |
+| `support-email` | Support email — adds an "Email support" button to the subscription card |
 | `profile-web-page-url` | Provider web page |
+
+#### Bypass parameters at a glance
+
+| Header | Values | Default when only `on` is sent |
+|---|---|---|
+| `s-fragment` | `on` \| `off` \| `packet=<tlshello\|1-3\|all>;length=<min-max>;interval=<min-max>[;maxsplit=<n>]` | `packet=tlshello;length=100-200;interval=10-20` |
+| `s-noise` (`s-noises`) | `on` \| `off` \| `type=<rand\|str\|hex>;packet=<value>;delay=<min-max>` | `type=rand;packet=50-100;delay=10-20` |
+| `s-resolve` | `on` \| `off` \| `<doh-url>[;ip=<bootstrap>][, <doh-url>;ip=…]` | built-in resolver |
+| `s-dns` | `on` \| `off` \| `<doh-url>` | built-in resolver (dnsforge.de) |
+
+#### Compatibility with INCY / Happ header names
+
+If you already configure another client, the app also understands their atomic keys and folds them into the equivalent setting. **Our `s-*` header always wins** — the keys below are read only when the matching `s-*` header is absent. `*-enable: 0` means explicitly off.
+
+| Their keys | Mapped to |
+|---|---|
+| `fragmentation-enable`, `fragmentation-packets`, `fragmentation-length`, `fragmentation-interval`, `fragmentation-maxsplit` | `s-fragment` |
+| `noises-enable`, `noises-type` / `noises-packet-type`, `noises-packet`, `noises-delay`, `noises-rand` | `s-noise` |
+| `server-address-resolve-enable`, `server-address-resolve-dns-domain`, `server-address-resolve-dns-ip` | `s-resolve` |
+
+`noises-rand: <n>` becomes `type=rand;packet=<n>`. `noises-rand-range` is not supported — the engine has no per-byte value range.
+
+#### Where a value can come from, and what wins
+
+1. **HTTP response header** — highest priority.
+2. **`#key: value` line in the body** (and, for routing commands, a bare `*://routing/…` line) — used when the header is absent.
+3. **The app's own setting** — used when the provider sends nothing for that key. For the four bypass headers your value wins over the user's toggle, `off` included (see the note at the top).
+
+Text values (`announce`, `banner-text`, `banner-button-text`, `profile-title`, `s-sitename`, …) accept plain UTF-8 or a `base64:` prefix. Any header value may also arrive `crypt1/`-encrypted.
+
+#### Provider banner (`banner-*`) — INCY-compatible
+
+Shown on the subscription card **only while the provider id is active**. Colors must be `#RRGGBB`; anything else is ignored and the app's own theme color is used. The button caption color is picked automatically from the button's brightness, so it stays readable on both light and dark colors.
+
+| Header | Value | Purpose |
+|---|---|---|
+| `banner-text` | text or `base64:` | Banner body, up to 5 lines |
+| `banner-button-text` | text or `base64:`, ≤25 chars | Button caption |
+| `banner-button-url` | URL or deep link | Where the button leads |
+| `banner-bg-color` | `#RRGGBB` | Banner background |
+| `banner-button-color` | `#RRGGBB` | Button background |
 
 ### Subscription status & renewal
 | Header | Purpose |
