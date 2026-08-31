@@ -68,6 +68,12 @@ An explicit **Connect** always takes over the VPN slot, even from another VPN ap
 
 ---
 
+### WireGuard / AmneziaWG: "server is not answering the handshake"
+
+When a WireGuard or AmneziaWG tunnel is up but the server stays silent, the main screen shows a banner: *"The server is not answering the handshake — still retrying."* It appears about 20–30 seconds after connecting, keeps retrying in the background, and disappears on its own as soon as real traffic starts flowing (or when you disconnect / switch servers). The check is passive — the app only reads its own traffic counters and never sends probe requests.
+
+If the banner never goes away, the tunnel will not work: the keys, Endpoint, and AmneziaWG obfuscation parameters must match the server exactly — contact your provider. All platforms.
+
 ## 3. Local proxy
 
 *All platforms.* Both proxies listen on `127.0.0.1` only — never on the local network.
