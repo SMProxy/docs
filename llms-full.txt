@@ -32,6 +32,14 @@ The subscription body may be a list of `vless://…` links, or a base64 blob, or
 | `smproxy://add/<https URL>` or `add/<base64 of URL>` | Same, path form |
 | `smproxy://crypt1/<base64 of AES‑GCM encrypted URL>` | Add an **encrypted** subscription link (URL hidden) |
 | `smproxy://addhw/<base64 of AES‑GCM encrypted {"u":url,"h":hwid}>` | Add a **device‑bound** subscription — works only on the device whose HWID matches; other devices show *"link belongs to another device"* |
+| `smproxy://import/<data>` | Auto‑detect and import: a subscription URL, a server link (`vless://`, `wireguard://`, …), base64 of either, or a raw WireGuard/AmneziaWG `.conf` (INCY form) |
+| `smproxy://onadd/<url>` | Short form of `routing/onadd/<url>` — download a routing profile from the URL and activate it (INCY form) |
+| `smproxy://connect` · `open` | Connect to the selected server (INCY form) |
+| `smproxy://disconnect` · `close` | Disconnect |
+| `smproxy://toggle` | Toggle the tunnel |
+| `smproxy://status` | Just open the app |
+
+**Other clients' links, pasted or scanned.** The forms above are accepted with **any scheme** when the link is pasted into the add form or scanned with the in‑app camera: `happ://add/<url>`, `incy://import/<data>`, `v2raytun://import/<url>`, `streisand://import/<url>`, `<anything>://install-sub?url=…`, `sub://<base64 url>` (Shadowrocket). Encrypted links of other clients (`happ://crypt4/`, `incy://crypt1/`) cannot be decoded — the app says so. The app does **not** claim `happ://` / `incy://` system‑wide on Android, iOS or macOS; on Windows and Linux it registers them only when no other handler is installed, so an installed Happ or INCY keeps its links.
 
 Encryption uses a shared AES‑256‑GCM key; `addhw` binds a link to one device (anti‑sharing). Tapping a link routes through the app's deep‑link handler; pasting into the add form resolves the same forms.
 
@@ -172,6 +180,26 @@ Shown on the subscription card **only while the provider id is active**. Colors 
 - If the resolver does not answer quickly, the normal lookup is used — this can only help, never block the connection.
 
 ---
+
+### Compatibility aliases (Happ / INCY)
+
+Headers other clients use are read as their SMProxy counterparts when the SMProxy header is absent — a panel written for Happ or INCY works without changes. Aliases are accepted in HTTP headers, in the `#key: value` body form and in check‑in `sub-headers`.
+
+| Other client sends | Read as | Notes |
+|---|---|---|
+| `subscription-name` | `profile-title` | INCY fallback name |
+| `content-disposition: attachment; filename="x.txt"` | `profile-title` | filename without `.txt` / `.yaml` / `.yml`; lowest priority |
+| `homepage` | `profile-web-page-url` | INCY |
+| `hide-url` | `hide-settings` | `1`/`true` hides, `0`/`false` un‑hides |
+| `sub-info-text` | `banner-text` | Happ "advanced announcements"; `0` = no banner |
+| `sub-info-button-text` / `sub-info-button-link` | `banner-button-text` / `banner-button-url` | |
+| `sub-info-color` (`red` · `blue` · `green`) | `banner-bg-color` | mapped to a hex colour |
+| `sub-expire-button-link` | `sub-expire-button-link-tg` for `t.me` / `tg://`, otherwise `sub-expire-button-link-site` | Happ single‑link form |
+| `routing-enable: 0` | `routing: routing/off` | Happ "disable routing" |
+| `subscription-userinfo: 0` | header absent | INCY "hide the traffic block" |
+| `expire=<milliseconds>` in `subscription-userinfo` | seconds | values above 32 000 000 000 are treated as ms |
+
+The SMProxy header always wins when both are present.
 
 ## 4a. Server description
 
