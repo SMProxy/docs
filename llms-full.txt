@@ -43,7 +43,7 @@ Every subscription fetch (and every routing-profile / geo download) carries thes
 
 | Header | Value | Notes |
 |---|---|---|
-| `X-Hwid` | Stable device id | **Computed once on first launch and never changes afterwards** — not on app updates and not on reinstall. Android: derived from the device's hardware (DRM device id, `ANDROID_ID` only as a fallback), 16 hex chars. iOS / iPadOS / tvOS: UUID kept in the Keychain (survives deletion of the app). macOS: hardware UUID. Windows / Linux: 32-hex hash of the machine, persisted in the app data folder. The same value is shown in the app's About screen and is what `addhw` links and `subscription-always-hwid-enable` compare against. ⚠️ Each client app has its own HWID scheme — a device bound in another client is a different HWID from the panel's point of view. |
+| `X-Hwid` | Stable device id | **Computed once on first launch and never changes afterwards** — not on app updates and not on reinstall. Per‑platform details below. |
 | `X-Device-Os` | `Android` · `iOS` · `macOS` · `tvOS` · `Windows` · `Linux` | |
 | `X-Ver-Os` | OS version string | e.g. `16`, `18.6`, `10.0.26200` |
 | `X-Device-Model` | Device model | e.g. `SM-S942B`, `iPhone16,2`, `PC` |
@@ -52,6 +52,15 @@ Every subscription fetch (and every routing-profile / geo download) carries thes
 | `User-Agent` | `SMProxy/<version>/<build>-<OS>` | e.g. `SMProxy/2.0.5/418-Android`. Use it when you want to serve different content to different builds. |
 
 All header names are case-insensitive. The HWID can be shown to the user (About screen) and copied — that is how device-bound links are generated.
+
+**Where `X-Hwid` comes from:**
+
+- **Android** — derived from the device's hardware (DRM device id; `ANDROID_ID` only as a fallback), 16 hex chars.
+- **iOS / iPadOS / tvOS** — a UUID kept in the Keychain; it survives deletion of the app.
+- **macOS** — the hardware UUID.
+- **Windows / Linux** — a 32‑hex hash of the machine, persisted in the app data folder.
+
+The same value is shown in the app's About screen and is what `addhw` links and `subscription-always-hwid-enable` compare against. ⚠️ Each client app has its own HWID scheme — a device bound in another client is a different HWID from the panel's point of view.
 
 ## 4. Subscription response headers (reference)
 Sent as HTTP response headers on the subscription request. Only the headers the app **actually honors** are listed. **Text values** (`profile-title`, `s-title`, `announce`, `sub-expire-button-text`) accept **either plain UTF‑8 or a `base64:<base64>` prefix** — the app auto‑detects the format.
@@ -148,9 +157,19 @@ Shown on the subscription card **only while the provider id is active**. Colors 
 | Header | Purpose |
 |---|---|
 | `s-fragment` | TLS ClientHello fragmentation to defeat SNI‑based DPI (full reference in section 11). **Honored only while the provider id is active.** |
-| `s-dns` | DNS‑over‑HTTPS for the tunnel. `on`/`1` enables the built‑in default resolver (dnsforge.de); a value like `https://dnsforge.de/dns-query` enables DoH with that resolver; `off`/`0` disables it. Resolved DNS is encrypted and sent through the tunnel, not the physical network. A `;ip=…` suffix (the `s-resolve` syntax) is ignored here: a bootstrap address is unnecessary inside the tunnel — put the IP straight into the URL instead (`https://9.9.9.10/dns-query`) if you want to skip name resolution. **Honored only while the provider id is active.** |
+| `s-dns` | DNS‑over‑HTTPS **inside the tunnel**: `on`/`1` — built‑in default resolver (dnsforge.de); a URL — that resolver; `off`/`0` — disable. Details below. **Honored only while the provider id is active.** |
 | `s-noise` | **Noise packets before the handshake** — junk traffic sent ahead of the connection so DPI can't recognise its start. Works alongside `s-fragment` (they use the same egress). `on`/`1` uses defaults (`rand`, packet `50-100`, delay `10-20`); `off`/`0` disables. Full form: `type=rand;packet=50-100;delay=10-20`, or positional `rand,50-100,10-20`. `type` is `rand` \| `str` \| `hex`. **Honored only while the provider id is active.** | Both spellings are accepted: `s-noise` and `s-noises`.
-| `s-resolve` | **Pre-resolve the server address over DoH**, before the tunnel comes up. Use it where the local DNS returns a forged answer for your node's domain — the client would otherwise get a wrong IP and never connect. `on`/`1` uses the default resolver; `off`/`0` disables; a URL sets your own resolver. Add a bootstrap IP for the resolver itself with `;ip=…`: `https://dnsforge.de/dns-query;ip=49.12.67.122` — needed where even the resolver's own domain is poisoned. **Several resolvers can be listed, separated by commas** — each with its own bootstrap IP: `https://a.example/dns-query;ip=1.2.3.4, https://b.example/dns-query;ip=5.6.7.8`. They are tried in order until one answers, which lets you cover users whose network blocks your primary resolver — with addresses *you* know work, rather than relying on the client's built-in fallback list (that one is a user-side toggle and cannot be switched on by a header). The client keeps the original domain as SNI, so TLS/Reality still validate. If the resolver doesn't answer quickly the normal lookup is used — this can only help, never block the connection. **Honored only while the provider id is active.** |
+| `s-resolve` | **Pre‑resolve the server address over DoH** before the tunnel comes up — for networks where the local DNS forges the answer for your node's domain. `on`/`1`, `off`/`0`, or a resolver URL with an optional bootstrap IP. Details below. **Honored only while the provider id is active.** |
+
+**`s-dns` in detail.** Resolved DNS is encrypted and sent through the tunnel, not the physical network. A `;ip=…` suffix (the `s-resolve` syntax) is ignored here — a bootstrap address is unnecessary inside the tunnel. If you want to skip name resolution entirely, put the IP straight into the URL: `https://9.9.9.10/dns-query`.
+
+**`s-resolve` in detail.**
+
+- Without it the client would get a wrong IP from a tampered local resolver and never connect.
+- Add a bootstrap IP for the resolver itself with `;ip=…`: `https://dnsforge.de/dns-query;ip=49.12.67.122` — needed where even the resolver's own domain is poisoned.
+- **Several resolvers**, comma‑separated, each with its own bootstrap IP: `https://a.example/dns-query;ip=1.2.3.4, https://b.example/dns-query;ip=5.6.7.8`. They are tried in order until one answers — addresses *you* know work, instead of the client's built‑in fallback list (that one is a user‑side toggle and cannot be switched on by a header).
+- The client keeps the original domain as SNI, so TLS/Reality still validate.
+- If the resolver does not answer quickly, the normal lookup is used — this can only help, never block the connection.
 
 ---
 
@@ -539,13 +558,46 @@ A **routing profile** is a full rule set: what goes straight out, what goes thro
 | `GlobalProxy` | Where unmatched traffic goes: `true` — through the tunnel, `false` — direct. |
 | `DirectSites` / `ProxySites` / `BlockSites` | Domains and categories: `geosite:ru`, `domain:example.com`, `regexp:…`. |
 | `DirectIp` / `ProxyIp` / `BlockIp` | IPs, subnets and `geoip:ru`. |
-| `RemoteDNS*` / `DomesticDNS*` | Split‑DNS: the remote resolver answers for proxied names, the domestic one for direct names. `*Type` is `DoH` \| `DoT` \| `DoQ` \| `DoU`; give a domain, an IP, or both. **`RemoteDNSIP` doubles as the bootstrap address** for `RemoteDNSDomain` — the same role `;ip=…` plays in the `s-resolve` header, but as a separate field. ⚠️ The `;ip=…` suffix does **not** work inside `RemoteDNSDomain`: put the address in `RemoteDNSIP` instead. **`RemoteDNSDomain` also serves as the client's own resolver** for service requests made before the tunnel is up, when the subscription sends no `s-resolve` — a routing profile can therefore set the DNS for everything, not just for traffic inside the tunnel. **String or array (SMProxy extension):** `RemoteDNSDomain`, `RemoteDNSIP`, `DomesticDNSDomain`, `DomesticDNSIP` each accept either a single string (the classic format, compatible with INCY/Happ) or an **array of strings** — e.g. `"RemoteDNSDomain": ["https://dns1.example/dns-query", "https://dns2.example/dns-query"]`. Order = priority: the core queries resolvers top-down, so the second entry is a natural fallback for the first. `*DNSIP[i]` is the bootstrap address for `*DNSDomain[i]`; an IP without a paired domain acts as a plain resolver. **Fallback chain:** the profile's resolvers go first, followed by the DNS servers from the connection config itself (with their own `domains`/`skipFallback` splits preserved) — so if every profile resolver is unreachable, resolution falls through to the config's servers. ⚠️ Arrays are supported by SMProxy builds from Android 411 / Apple 305 / desktop 193 onward; INCY/Happ and older SMProxy clients understand only the string form — send a string unless you know your users are updated. |
+| `RemoteDNS*` / `DomesticDNS*` | Split‑DNS: the remote resolver answers for proxied names, the domestic one for direct names. Six fields — see **Split‑DNS fields** below. |
 | `DnsHosts` | Static domain → IP mappings. |
 | `DomainStrategy` | Rule matching order: `AsIs` (default), `IPIfNonMatch`, `IPOnDemand`. |
+| `FakeDNS` | Accepted for compatibility (`true`/`false`, boolean or string as in Happ); the SMProxy core does not use FakeDNS, the value is ignored. |
 | `UpdateUrl` | **Where to fetch a fresh copy of this profile.** With it the profile is self‑contained: hand it out as base64 or a file, and it still keeps itself up to date. |
-| `LastUpdated` | Optional. Unix timestamp of the profile's last change — number or numeric string, as in Happ. Shown in the profile card as "Last updated" **and used as a version guard**: when a profile with the same `Name` arrives automatically (headers, `UpdateUrl` refresh, links), it replaces the stored one **only if its `LastUpdated` is greater**; if either side has no timestamp, the profile is replaced unconditionally. Bump it whenever you change the profile. Manual imports from the app UI always apply. |
+| `LastUpdated` | Optional. Unix timestamp of the profile's last change — number or numeric string, as in Happ. Shown in the profile card and used as a **version guard** — see below. |
 | `UpdateInterval` | How often to refresh, **in hours**. 12…168 (a week); 24 by default. |
 | `Geositeurl` / `Geoipurl` | **Your own geo databases**, when the profile references categories the bundled set does not have. Downloaded once and re-fetched only when the file's `ETag` changes. Same effect as the `geositeurl` / `geoipurl` subscription headers — use these when the profile is handed out on its own (link or QR). |
+
+`GlobalProxy` and `FakeDNS` are accepted both as JSON booleans and as the strings `"true"` / `"false"` that Happ and INCY emit. Fields other clients add for their own UI — `RouteOrder`, `UseChunkFiles` — are ignored: SMProxy always applies rules in the order **block → direct → proxy**.
+
+### Split‑DNS fields
+
+| Field | Meaning |
+|---|---|
+| `RemoteDNSType` | Protocol of the remote resolver: `DoH`, `DoT`, `DoQ` or `DoU` (plain UDP). |
+| `RemoteDNSDomain` | Resolver address — a DoH/DoT URL such as `https://dnsforge.de/dns-query`. Empty for plain UDP. |
+| `RemoteDNSIP` | Resolver IP. With a `RemoteDNSDomain` it is the **bootstrap address** of that domain — the same role `;ip=…` plays in the `s-resolve` header; without a domain it is a plain UDP resolver. |
+| `DomesticDNSType` / `DomesticDNSDomain` / `DomesticDNSIP` | The same three fields for the domestic resolver (direct names). |
+| `RemoteDns` / `DomesticDns` | **Legacy** spellings from older Happ/INCY profiles — an alternative to `RemoteDNSIP` / `DomesticDNSIP`. Read only when the new field is absent or empty. Do not use them in new profiles. |
+
+How the resolvers are used:
+
+- **Which resolver answers what.** Remote — names that go through the tunnel, domestic — names routed direct (`DirectSites`). The remote resolver is queried through the tunnel, the domestic one over the physical network.
+- **`RemoteDNSDomain` is also the client's own resolver** for its service requests (subscription refresh, profile download) when the subscription sends no `s-resolve`. A routing profile therefore sets DNS for everything, not just for traffic inside the tunnel.
+- **Bootstrap.** The `;ip=…` suffix of `s-resolve` does **not** work inside `RemoteDNSDomain` — there is no parsing there, the address would go out with junk at the end. Put the bootstrap address into `RemoteDNSIP`.
+- **String or array — SMProxy extension.** `RemoteDNSDomain`, `RemoteDNSIP`, `DomesticDNSDomain` and `DomesticDNSIP` each accept a single string (the classic form, compatible with Happ/INCY) or an array of strings:
+
+  ```json
+  "RemoteDNSDomain": ["https://dns1.example/dns-query", "https://dns2.example/dns-query"],
+  "RemoteDNSIP":     ["1.2.3.4", "5.6.7.8"]
+  ```
+
+  Order = priority: the core queries resolvers top‑down, so the second entry is the fallback for the first. `*DNSIP[i]` is the bootstrap address for `*DNSDomain[i]`; an IP without a paired domain acts as a plain resolver.
+- **Fallback chain.** The profile's resolvers go first, then the DNS servers from the connection config itself (their own `domains` / `skipFallback` splits are kept). If every profile resolver is unreachable, resolution falls through to the config's servers.
+- **Client support for arrays:** SMProxy from Android 411 / iOS, macOS, tvOS 305 / Windows, Linux 193. Happ, INCY and older SMProxy builds read only the string form — send a string unless you know your users are updated.
+
+### Version guard — `LastUpdated`
+
+When a profile with the same `Name` arrives **automatically** (subscription headers, `UpdateUrl` refresh, a link), it replaces the stored one **only if its `LastUpdated` is greater**. If either side has no timestamp, the profile is replaced unconditionally. Bump the value whenever you change the profile. Manual imports from the app UI always apply.
 
 ⚠️ **Which categories work without your own databases.** The apps ship a trimmed RU set, and
 a rule pointing at a missing category makes the core **refuse the whole config** — the tunnel
