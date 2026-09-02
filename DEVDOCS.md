@@ -33,6 +33,22 @@ Encryption uses a shared AES‑256‑GCM key; `addhw` binds a link to one device
 
 ---
 
+## 3a. Request headers (client → server)
+
+Every subscription fetch (and every routing-profile / geo download) carries these headers, so a panel can identify the device and bind a subscription to it:
+
+| Header | Value | Notes |
+|---|---|---|
+| `X-Hwid` | Stable device id | **Computed once on first launch and never changes afterwards** — not on app updates and not on reinstall. Android: derived from the device's hardware (DRM device id, `ANDROID_ID` only as a fallback), 16 hex chars. iOS / iPadOS / tvOS: UUID kept in the Keychain (survives deletion of the app). macOS: hardware UUID. Windows / Linux: 32-hex hash of the machine, persisted in the app data folder. The same value is shown in the app's About screen and is what `addhw` links and `subscription-always-hwid-enable` compare against. ⚠️ Each client app has its own HWID scheme — a device bound in another client is a different HWID from the panel's point of view. |
+| `X-Device-Os` | `Android` · `iOS` · `macOS` · `tvOS` · `Windows` · `Linux` | |
+| `X-Ver-Os` | OS version string | e.g. `16`, `18.6`, `10.0.26200` |
+| `X-Device-Model` | Device model | e.g. `SM-S942B`, `iPhone16,2`, `PC` |
+| `X-Device-Locale` | `ru_RU` etc. | iOS / macOS / tvOS / Windows / Linux |
+| `X-App-Version` | `2.0.5 (418)` | marketing version + build |
+| `User-Agent` | `SMProxy/<version>/<build>-<OS>` | e.g. `SMProxy/2.0.5/418-Android`. Use it when you want to serve different content to different builds. |
+
+All header names are case-insensitive. The HWID can be shown to the user (About screen) and copied — that is how device-bound links are generated.
+
 ## 4. Subscription response headers (reference)
 Sent as HTTP response headers on the subscription request. Only the headers the app **actually honors** are listed. **Text values** (`profile-title`, `s-title`, `announce`, `sub-expire-button-text`) accept **either plain UTF‑8 or a `base64:<base64>` prefix** — the app auto‑detects the format.
 
