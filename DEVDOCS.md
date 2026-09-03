@@ -1158,6 +1158,7 @@ The same keys can arrive two ways — in the **subscription response** (HTTP hea
 | The key is in the provider account | Its value wins over the subscription's and the field is marked "set by the account" |
 | The key is **missing** from the account update, and the field was set **by the account** | The field is **cleared** — you removed it in the panel, so it disappears in the app |
 | The key is **missing** from the account update, and the field was set **by the subscription** | The field is **kept** — the account never clears what the subscription set |
+| The key is **missing** from the subscription response (or sent as `0`), and the field was set **by the subscription** | The field is **cleared** — applies to `announce`, `announce-url` and the `banner-*` keys (from Android 424 / Apple 314 / desktop 200; older builds keep the old value until a new one arrives) |
 
 In short: **whoever wrote last, wins**, and a value can only be removed by the side that put it there. That is how you take an announcement or a banner down — clear it in the panel and it disappears on the next update; the subscription response keeps whatever it sends.
 
