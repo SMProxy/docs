@@ -52,7 +52,6 @@ Every subscription fetch and every check‑in carries these headers, so a panel 
 | `X-Ver-Os` | OS version string | e.g. `16`, `18.6`, `10.0.26200` |
 | `X-Device-Model` | Device model | e.g. `SM-S942B`, `iPhone16,2`, `PC` |
 | `X-Device-Locale` | `ru_RU` etc. | Device language and region. |
-| `X-Sign` | Opaque request signature | Lets the panel tell a genuine SMProxy client from a plain HTTP client — a request without it can be answered with a stub. Treat it as opaque. |
 | `X-App-Version` | `2.0.5 (422)` | marketing version + build |
 | `User-Agent` | `SMProxy/<version>/<build>-<OS>` | e.g. `SMProxy/2.0.5/422-Android`. Use it when you want to serve different content to different builds. |
 
