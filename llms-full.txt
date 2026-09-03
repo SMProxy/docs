@@ -70,6 +70,29 @@ All header names are case-insensitive. The HWID can be shown to the user (About 
 
 The same value is shown in the app's About screen and is what `addhw` links and `subscription-always-hwid-enable` compare against. ⚠️ Each client app has its own HWID scheme — a device bound in another client is a different HWID from the panel's point of view.
 
+**`User-Agent` — one format on every platform:**
+
+```
+SMProxy/<marketing version>/<build>-<OS>
+```
+
+| Platform | Example |
+|---|---|
+| Android | `SMProxy/2.0.5/422-Android` |
+| iOS / iPadOS | `SMProxy/2.0.9/312-iOS` |
+| macOS | `SMProxy/2.0.9/312-macOS` |
+| tvOS | `SMProxy/2.0.9/312-tvOS` |
+| Windows | `SMProxy/2.0.2/198-Windows` |
+| Linux | `SMProxy/2.0.2/198-Linux` |
+
+It is sent on every subscription fetch, on the check‑in, and when a routing profile is downloaded by URL. The build number is what you gate on — it grows on every release and never repeats, while the marketing version can stay the same across several builds. A panel that serves different content to different builds should parse the third segment:
+
+```
+^SMProxy/[^/]+/(\d+)-(Android|iOS|macOS|tvOS|Windows|Linux)$
+```
+
+Geo‑database downloads (`geoipurl` / `geositeurl`) and store update checks use the platform's default agent and carry no device headers.
+
 ## 4. Subscription response headers (reference)
 Sent as HTTP response headers on the subscription request. Only the headers the app **actually honors** are listed. **Text values** (`profile-title`, `s-title`, `announce`, `sub-expire-button-text`) accept **either plain UTF‑8 or a `base64:<base64>` prefix** — the app auto‑detects the format.
 
