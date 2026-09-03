@@ -56,7 +56,8 @@ Every subscription fetch and every check‑in carries these headers, so a panel 
 | `X-Ver-Os` | OS version string | e.g. `16`, `18.6`, `10.0.26200` |
 | `X-Device-Model` | Device model | e.g. `SM-S942B`, `iPhone16,2`, `PC` |
 | `X-Device-Locale` | `ru_RU` etc. | Device language and region. |
-| `X-App-Version` | `2.0.5 (422)` | marketing version + build |
+| `X-App-Version` | `2.0.5 (422)` | marketing version + build in one string |
+| `X-App-Build` | `422` | build number alone — the value to gate on (Android 423+, Apple 313+, desktop 199+; older builds send only `X-App-Version` and the `User-Agent`) |
 | `User-Agent` | `SMProxy/<version>/<build>-<OS>` | e.g. `SMProxy/2.0.5/422-Android`. Use it when you want to serve different content to different builds. |
 
 All header names are case-insensitive.
