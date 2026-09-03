@@ -43,28 +43,20 @@ Encryption uses a shared AES‑256‑GCM key; `addhw` binds a link to one device
 
 ## 3a. Request headers (client → server)
 
-Every subscription fetch (and every routing-profile / geo download) carries these headers, so a panel can identify the device and bind a subscription to it:
+Every subscription fetch and every check‑in carries these headers, so a panel can identify the device and bind a subscription to it (a routing‑profile download carries only the `User-Agent`; geo‑database downloads carry none):
 
 | Header | Value | Notes |
 |---|---|---|
-| `X-Hwid` | Stable device id | **Computed once on first launch and never changes afterwards** — not on app updates and not on reinstall. Per‑platform details below. |
+| `X-Hwid` | Stable device id | Computed once on first launch and never changes afterwards — not on app updates and not on reinstall. Shown in the app's About screen; it is what `addhw` links compare against. Each client app has its own HWID scheme, so a device bound in another client is a different HWID for the panel. |
 | `X-Device-Os` | `Android` · `iOS` · `macOS` · `tvOS` · `Windows` · `Linux` | |
 | `X-Ver-Os` | OS version string | e.g. `16`, `18.6`, `10.0.26200` |
 | `X-Device-Model` | Device model | e.g. `SM-S942B`, `iPhone16,2`, `PC` |
-| `X-Device-Locale` | `ru_RU` etc. | iOS / macOS / tvOS / Windows / Linux |
-| `X-App-Version` | `2.0.5 (418)` | marketing version + build |
-| `User-Agent` | `SMProxy/<version>/<build>-<OS>` | e.g. `SMProxy/2.0.5/418-Android`. Use it when you want to serve different content to different builds. |
+| `X-Device-Locale` | `ru_RU` etc. | Device language and region. |
+| `X-Sign` | Opaque request signature | Lets the panel tell a genuine SMProxy client from a plain HTTP client — a request without it can be answered with a stub. Treat it as opaque. |
+| `X-App-Version` | `2.0.5 (422)` | marketing version + build |
+| `User-Agent` | `SMProxy/<version>/<build>-<OS>` | e.g. `SMProxy/2.0.5/422-Android`. Use it when you want to serve different content to different builds. |
 
-All header names are case-insensitive. The HWID can be shown to the user (About screen) and copied — that is how device-bound links are generated.
-
-**Where `X-Hwid` comes from:**
-
-- **Android** — derived from the device's hardware (DRM device id; `ANDROID_ID` only as a fallback), 16 hex chars.
-- **iOS / iPadOS / tvOS** — a UUID kept in the Keychain; it survives deletion of the app.
-- **macOS** — the hardware UUID.
-- **Windows / Linux** — a 32‑hex hash of the machine, persisted in the app data folder.
-
-The same value is shown in the app's About screen and is what `addhw` links and `subscription-always-hwid-enable` compare against. ⚠️ Each client app has its own HWID scheme — a device bound in another client is a different HWID from the panel's point of view.
+All header names are case-insensitive.
 
 **`User-Agent` — one format on every platform:**
 
@@ -87,7 +79,7 @@ It is sent on every subscription fetch, on the check‑in, and when a routing pr
 ^SMProxy/[^/]+/(\d+)-(Android|iOS|macOS|tvOS|Windows|Linux)$
 ```
 
-Geo‑database downloads (`geoipurl` / `geositeurl`) and store update checks use the platform's default agent and carry no device headers.
+Store update checks use the platform's default agent.
 
 ## 4. Subscription response headers (reference)
 Sent as HTTP response headers on the subscription request. Only the headers the app **actually honors** are listed. **Text values** (`profile-title`, `s-title`, `announce`, `sub-expire-button-text`) accept **either plain UTF‑8 or a `base64:<base64>` prefix** — the app auto‑detects the format.
