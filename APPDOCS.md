@@ -320,10 +320,12 @@ Russian and English. Follows the system language and can be changed in-app; the 
 | **tvOS** | tvOS 17 | arm64 | App Store |
 | **Android** | Android 8.0 (API 26) | arm64-v8a, armeabi-v7a | Google Play + direct APK |
 | **Android TV** | Android 8.0 (API 26) | arm64-v8a, armeabi-v7a | Google Play + direct APK |
-| **Windows** | Windows 10 (64-bit) | x64 | Signed installer (.exe) |
+| **Windows** | Windows 10 or 11 (64-bit) | x64 | Signed installer (.exe) |
 | **Linux** | glibc-based distributions | x86_64, aarch64 | .deb, .rpm |
 
 **Windows** installs a TUN driver and therefore requires administrator rights during installation.
+
+**Windows 7, 8 and 8.1 are not supported, nor is 32-bit Windows.** The app is built on Electron 33, which runs only on Windows 10 and newer, 64-bit; on an older or 32-bit system the executable is not even recognised as a Windows application. From desktop build 202 the installer checks this first and stops with a clear message instead of installing a copy that cannot start.
 
 **Linux** packages install a small root helper service, so connecting does not prompt for a password every time. Proxy-only mode needs no root at all.
 
