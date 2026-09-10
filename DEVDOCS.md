@@ -818,7 +818,7 @@ The server address shown in the app is taken from `peers[0].endpoint`. WireGuard
 | `jmin` / `jmax` | Junk packet size bounds, bytes (about 8–80) |
 | `s1` / `s2` | Prefix size for the init and response packets (15–150) |
 | `s3` / `s4` | Prefix size for the cookie and transport packets (AmneziaWG 1.5+; omit when the server does not set them) |
-| `h1`–`h4` | Rewritten header types — without them the packets are recognised by signature |
+| `h1`–`h4` | Rewritten header types — without them the packets are recognised by signature. A single number or, for AmneziaWG 3.1 servers, a range `"a-b"` as a string (`"h1": "1000-2000"`); ranges are applied from Android 428, iOS/macOS/tvOS 2.0.10 (315) and desktop 203 — older builds accept numbers only |
 
 ⚠️ **`s1`–`s4` and `h1`–`h4` must be identical on the server and in the client config**, otherwise the connection silently fails. `jc`, `jmin` and `jmax` do not have to match — each side sends its own junk.
 
@@ -832,7 +832,7 @@ parameters your server actually uses; anything you leave out keeps its default a
 | 0.2.13 | `s3`, `s4` |
 | 0.2.16 | `i1`–`i5` |
 | 3.0 | `header_protection_key`, `content_padding_addition`, `rekey_after_time`, `rekey_timeout`, `reject_after_time`, `keepalive_timeout`, `max_handshake_attempts` |
-| 3.1 | `random_trailers`, `disable_cookies` |
+| 3.1 | `random_trailers`, `disable_cookies`, ranges `a-b` for `h1`–`h4` and `PersistentKeepalive` |
 
 A 3.1-only parameter sent to an older server is simply not understood by it, so keep the two
 sides in step: configure the client with exactly what the server runs.
@@ -901,7 +901,7 @@ S1 = 15           ; init packet prefix size
 S2 = 25           ; response packet prefix size
 S3 = 0            ; cookie packet prefix size — optional, omit unless the server sets it
 S4 = 0            ; transport packet prefix size — optional, same
-H1 = 1111111      ; rewritten header types — otherwise they are recognised by signature
+H1 = 1111111      ; rewritten header types — otherwise they are recognised by signature (3.1 servers may use a range: H1 = 1000-2000)
 H2 = 2222222
 H3 = 3333333
 H4 = 4444444
