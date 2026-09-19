@@ -6,26 +6,39 @@ Documentation for **[SMProxy](https://smproxy.io)** — a VPN client for VLESS, 
 VMess, Trojan, Shadowsocks and WireGuard/AmneziaWG. iOS, iPadOS, macOS, Apple TV,
 Android, Android TV, Windows and Linux.
 
-| File | For whom |
+**Read it online: [smproxy.gitbook.io/smproxy](https://smproxy.gitbook.io/smproxy/)** — the
+documentation site is built from this repository, with search and one page per topic.
+
+| Section | For whom |
 |---|---|
-| [DEVDOCS.md](DEVDOCS.md) | **Subscription providers and panel developers** — subscription formats, HTTP headers, deep links, routing profiles, WireGuard/AmneziaWG parameters, encrypted values |
-| [APPDOCS.md](APPDOCS.md) | **Users** — every setting in the app, what it does, which platforms have it, and system requirements |
+| [Developer documentation](https://smproxy.gitbook.io/smproxy/dev-docs) ([`developers/`](developers/)) | **Subscription providers and panel developers** — subscription formats, HTTP headers, deep links, routing profiles, WireGuard/AmneziaWG parameters, encrypted values |
+| [App settings](https://smproxy.gitbook.io/smproxy/settings) ([`app/`](app/)) | **Users** — every setting in the app, what it does, which platforms have it, and system requirements |
+
+The same content is also kept as two single files, [DEVDOCS.md](DEVDOCS.md) and
+[APPDOCS.md](APPDOCS.md), for anyone who prefers one long page.
 
 ## Use with an AI assistant
 
-These documents are plain Markdown, so an assistant can read them directly.
+The documentation site runs its own MCP server, so an assistant can search these docs and
+quote the exact page.
 
 **Claude Code:**
 
 ```
-claude mcp add --transport http smproxy-docs https://gitmcp.io/SMProxy/docs
+claude mcp add --transport http smproxy-docs https://smproxy.gitbook.io/smproxy/~gitbook/mcp
 ```
 
 **Cursor, Codex and other MCP clients:**
 
 ```json
-{ "mcpServers": { "smproxy-docs": { "url": "https://gitmcp.io/SMProxy/docs" } } }
+{ "mcpServers": { "smproxy-docs": { "url": "https://smproxy.gitbook.io/smproxy/~gitbook/mcp" } } }
 ```
+
+Without MCP, point the assistant at
+[llms-full.txt](https://smproxy.gitbook.io/smproxy/llms-full.txt) — the whole documentation
+in one file. An index of every page is at
+[llms.txt](https://smproxy.gitbook.io/smproxy/llms.txt), and any page can be fetched as
+Markdown by adding `.md` to its address.
 
 Then ask it things like "which subscription headers does SMProxy support?", "show me the
 deep-link format for importing a subscription", or "which AmneziaWG parameters work on a
