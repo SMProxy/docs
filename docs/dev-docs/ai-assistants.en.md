@@ -4,6 +4,31 @@ You can hand this documentation to an assistant as a whole, and it will answer i
 questions from the docs instead of guessing. Nothing to register, nothing to set up on our
 side.
 
+## Connect in one command (MCP)
+
+If your assistant supports MCP, you can attach the documentation as a source — it will find
+the right page and answer from it on its own.
+
+**Claude Code:**
+
+```
+claude mcp add --transport http smproxy-docs https://smproxy.gitbook.io/smproxy/~gitbook/mcp
+```
+
+**Cursor, Codex and other MCP clients** — in the config file:
+
+```json
+{ "mcpServers": { "smproxy-docs": { "url": "https://smproxy.gitbook.io/smproxy/~gitbook/mcp" } } }
+```
+
+Once connected, ask it something like "which subscription headers does SMProxy support?" or
+"show me the deep-link format for importing a subscription".
+
+!!! note "About the address"
+
+    The MCP server runs on our documentation mirror at GitBook. The content is the same —
+    both sites are built from one repository.
+
 ## The whole documentation in one file
 
 ```
