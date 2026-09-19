@@ -27,13 +27,18 @@ features.
 
 ## Documentation for AI assistants
 
-Building an assistant for your panel? Point it straight at the docs:
+The documentation has **its own MCP server**: an assistant connects in one command and then
+finds the right page by itself, instead of inventing header names.
 
 ```
-https://docs.smproxy.io/llms-full.txt
+claude mcp add --transport http smproxy-docs https://provider.smproxy.io/mcp
 ```
 
-The whole documentation in one file. A page index lives at
+Setup for Cursor, VS Code, Codex and others is on the
+[Documentation for AI](dev-docs/ai-assistants.md) page.
+
+If your assistant has no MCP support, point it at the whole documentation in one file:
+[llms-full.txt](https://docs.smproxy.io/llms-full.txt); the page index is at
 [llms.txt](https://docs.smproxy.io/llms.txt).
 
 ## The app

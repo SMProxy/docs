@@ -27,13 +27,19 @@ iOS, iPadOS, macOS, Apple TV, Android, Android TV, Windows и Linux.
 
 ## Документация для ИИ-ассистентов
 
-Если вы делаете ассистента для своей панели, подключите его к документации напрямую:
+У документации есть **свой MCP-сервер**: ассистент подключается одной командой и дальше сам
+ищет нужную страницу, вместо того чтобы выдумывать заголовки.
 
 ```
-https://docs.smproxy.io/llms-full.txt
+claude mcp add --transport http smproxy-docs https://provider.smproxy.io/mcp
 ```
 
-Вся документация одним файлом. Индекс страниц — [llms.txt](https://docs.smproxy.io/llms.txt).
+Настройка для Cursor, VS Code, Codex и других — на странице
+[Документация для ИИ](dev-docs/ai-assistants.md).
+
+Если ассистент не умеет MCP, дайте ему ссылку на всю документацию одним файлом:
+[llms-full.txt](https://docs.smproxy.io/llms-full.txt), индекс страниц —
+[llms.txt](https://docs.smproxy.io/llms.txt).
 
 ## Приложение
 
