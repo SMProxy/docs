@@ -1,6 +1,6 @@
 # SMProxy documentation
 
-> **This is the official GitLab mirror** of [github.com/SMProxy/docs](https://github.com/SMProxy/docs) — kept for regions where GitHub is blocked.
+> **This repository is the source of the documentation site** at [docs.smproxy.io](https://docs.smproxy.io/). A copy is mirrored to [github.com/SMProxy/docs](https://github.com/SMProxy/docs), which may be unreachable in some regions.
 
 Documentation for **[SMProxy](https://smproxy.io)** — a VPN client for VLESS, Reality,
 VMess, Trojan, Shadowsocks and WireGuard/AmneziaWG. iOS, iPadOS, macOS, Apple TV,
@@ -46,7 +46,7 @@ deep-link format for importing a subscription", or "which AmneziaWG parameters w
 
 ## Downloads
 
-Apps and release notes: **[smproxy-binary/releases](https://github.com/SMProxy/smproxy-binary/releases)** · GitLab mirror: **[smproxy/smproxy-binary](https://gitlab.com/smproxy/smproxy-binary)** (all builds via [generic packages](https://gitlab.com/smproxy/smproxy-binary/-/packages), current versions in `versions.json`)
+Apps and release notes: **[smproxy/smproxy-binary](https://gitlab.com/smproxy/smproxy-binary)** · GitHub mirror: **[smproxy-binary/releases](https://github.com/SMProxy/smproxy-binary/releases)** (all builds via [generic packages](https://gitlab.com/smproxy/smproxy-binary/-/packages), current versions in `versions.json`)
 
 ---
 
