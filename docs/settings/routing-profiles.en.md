@@ -1,6 +1,6 @@
 # Routing profiles
 
-All platforms · default off (none selected)
+**All platforms · default off (none selected)**
 
 A **routing profile** is a complete rule set — what goes straight out, what goes through the tunnel and what is blocked, plus optional DNS. Where the routing rules above are a short list of addresses you keep by hand, a profile is a ready-made set, usually supplied by your provider.
 

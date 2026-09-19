@@ -37,7 +37,7 @@ A provider can change a subscription's bypass settings and routing **without wai
 
 - Only the keys in the table below are read from the body; lines with other keys are ignored.
 
-base64 for non-ASCII (e.g. Cyrillic)
+**base64 for non-ASCII (e.g. Cyrillic)**
 
 Text fields can be encoded by prefixing `base64:` — works in both header and body. Applies to `profile-title`, `s-title`, `announce`, `sub-expire-button-text`.
 `#profile-title: base64:TXkgVlBO → “My VPN”`

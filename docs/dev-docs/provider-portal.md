@@ -1,32 +1,29 @@
 # Кабинет провайдера
 
-Самообслуживание на `provider.smproxy.io` — регистрация, статистика, сообщения и генераторы ссылок.
+Кабинет на **[provider.smproxy.io](https://provider.smproxy.io/provider/register?lang=ru)** —
+самообслуживание: регистрация, Provider ID, статистика, сообщения пользователям и генераторы
+ссылок. Бесплатно, регистрация занимает минуту.
 
-| URL | Назначение |
-|---|---|
-| `provider.smproxy.io/provider/register` | Регистрация (email + пароль или Google) |
-| `provider.smproxy.io/provider/login` | Вход |
-| `provider.smproxy.io/provider/dashboard` | Ваш Provider ID + установка своего ID |
-| `provider.smproxy.io/provider/stats` | Статистика использования |
-| `provider.smproxy.io/provider/messages` | Составление внутренних сообщений (раздел 06) |
-| `provider.smproxy.io/provider/hwid-link` | Генерация device-bound ссылки smproxy://addhw/… |
-| `provider.smproxy.io/provider/crypto-link` | Генерация зашифрованной ссылки smproxy://crypt1/… |
-
-Заведите аккаунт провайдера
-
-Регистрация занимает минуту и даёт Provider ID, статистику и рассылку сообщений. Бесплатно.
-
-[Создать аккаунт →](https://provider.smproxy.io/provider/register?lang=ru)
+[Создать аккаунт](https://provider.smproxy.io/provider/register?lang=ru) ·
 [Войти](https://provider.smproxy.io/provider/login?lang=ru)
 
-Статистика за 3 шага
+## Что там есть
 
-1Зарегистрируйтесь
+- **Provider ID** — ваш идентификатор, можно задать свой вместо выданного.
+- **Статистика** — сколько устройств пользуется вашими подписками.
+- **Сообщения** — рассылка внутри приложения, см. [Сообщения и уведомления](messages-notifications.md).
+- **Генераторы ссылок** — зашифрованные и привязанные к устройству, см. [Генераторы ссылок](tools.md).
+- **Подтверждение доменов** — статистика без Provider ID, см. [Подтверждение домена](domain-verification-statistics-without-a-provider-id.md).
 
-2Скопируйте свой Provider ID (или задайте свой)
+Разделы кабинета меняются вместе с приложением — актуальный список всегда в самом кабинете.
 
-3Добавьте его в подписку как заголовок ответа `providerid` / `s-providerid`
+## Статистика за три шага
+
+1. Зарегистрируйтесь.
+2. Скопируйте свой Provider ID или задайте собственный.
+3. Добавьте его в подписку как заголовок ответа `providerid` или `s-providerid`.
 
 Приложения ваших пользователей начнут наполнять статистику, которую вы видите в кабинете.
-
-[↑ К оглавлению](#toc)
+Подробности про идентификатор — в разделе [Provider ID](provider-id.md), а про то, какие
+возможности он включает, — в разделе
+[Что требует активного Provider ID](what-needs-an-active-provider-id.md).

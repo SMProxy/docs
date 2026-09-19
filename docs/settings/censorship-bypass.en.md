@@ -2,7 +2,7 @@
 
 ## TLS fragmentation
 
-All platforms · default off
+**All platforms · default off**
 
 Splits the TLS handshake so DPI systems can't match the SNI in a single packet. A provider can also drive it for its own users via a subscription header, and that value wins over your toggle — including when the provider turns it off. Your toggle applies only when the provider sends nothing. Defaults suit most blocking setups — change them only if a specific network needs it.
 
@@ -17,7 +17,7 @@ Full technical reference and the provider-side header are in the [developer docs
 
 ## Noise packets
 
-All platforms · default off
+**All platforms · default off**
 
 Sends junk data before the handshake so DPI can't recognise the start of the connection. Works alongside fragmentation — the two share the same egress and don't conflict.
 
@@ -32,7 +32,7 @@ As with fragmentation, **the provider's setting takes precedence over yours** �
 
 ## Server address over DoH
 
-All platforms · default off
+**All platforms · default off**
 
 Looks up the server's address over HTTPS **before** connecting. Use it where the local DNS returns a forged answer for the server's domain — without it the app would get a wrong address and never connect.
 

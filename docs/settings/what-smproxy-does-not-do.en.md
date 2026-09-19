@@ -1,11 +1,11 @@
 # What SMProxy does not do
 
-- **No servers, no VPN service** — SMProxy is a client. Connectivity comes entirely from the subscription the user imports.
+- No servers, no VPN service — SMProxy is a client. Connectivity comes entirely from the subscription the user imports.
 
-- **No traffic logging** — Statistics are byte counters kept on the device.
+- No traffic logging — Statistics are byte counters kept on the device.
 
-- **No account** — Nothing to register; the subscription is the only credential.
+- No account — Nothing to register; the subscription is the only credential.
 
-- **Everything is free** — No paid tier, no gated features.
+- Everything is free — No paid tier, no gated features.
 
 Everything above reflects what the apps do today. Defaults and platform availability may change as the apps evolve.

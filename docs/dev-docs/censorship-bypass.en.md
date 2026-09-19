@@ -1,6 +1,6 @@
 # Censorship bypass
 
-WHY IT MATTERS
+**WHY IT MATTERS**
 
 DPI systems often block by **SNI** (the destination domain) read from the **TLS ClientHello** — the first packet of every TLS/Reality handshake. **Fragmentation** splits that ClientHello into many tiny TCP segments with micro-delays, so DPI can't reassemble the SNI → can't see the domain → can't cut by domain. It runs entirely on the stock Xray core (a `freedom` outbound with `fragment` settings) — with no extra server or infrastructure.
 
@@ -69,6 +69,6 @@ A list beats the app's built-in set: you name the resolvers you *know* work on y
 
 Encrypts ordinary DNS queries inside the tunnel. Values: `on` / `1` enables the built-in default resolver (dnsforge.de); a URL such as `https://dnsforge.de/dns-query` sets your own; `off` / `0` disables it. Resolved DNS travels through the tunnel, not the physical network.
 
-Order of application
+**Order of application**
 
 Provider parameters **always outrank the user's own settings**, `off` included. When the user configures it themselves, the order is: fragmentation → noise → DoH.

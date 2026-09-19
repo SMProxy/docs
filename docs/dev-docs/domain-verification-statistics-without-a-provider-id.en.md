@@ -4,13 +4,11 @@ Statistics only work when the app knows your Provider ID. If a build does not se
 
 Verify the domain your subscriptions are served from, and check-ins **without** a Provider ID are attributed to you automatically, based on the subscription URL the app reports.
 
-How to verify
+**How to verify**
 
-1Open [provider.smproxy.io/provider/domains](https://provider.smproxy.io/provider/domains?lang=en) and add your domain. You can paste a full subscription URL — the domain is extracted for you.
-
-2Add the TXT record shown on the page.
-
-3Press **Check**. DNS does not propagate instantly — if the first attempt fails, wait a couple of minutes and try again.
+1. Open [provider.smproxy.io/provider/domains](https://provider.smproxy.io/provider/domains?lang=en) and add your domain. You can paste a full subscription URL — the domain is extracted for you.
+2. Add the TXT record shown on the page.
+3. Press **Check**. DNS does not propagate instantly — if the first attempt fails, wait a couple of minutes and try again.
 
 ```
 Name:  smproxy-verification.your-domain.com

@@ -4,7 +4,7 @@
 
 off · opt-in
 
-iOS, tvOS, macOS only
+**iOS, tvOS, macOS only**
 
 Apple platforms ask for consent before sending any diagnostic check-in. This gate is intentionally Apple-only, to satisfy App Store requirements.
 
@@ -12,7 +12,7 @@ Apple platforms ask for consent before sending any diagnostic check-in. This gat
 
 off
 
-All platforms
+**All platforms**
 
 Counts uploaded/downloaded bytes locally. Nothing is transmitted.
 
@@ -20,13 +20,13 @@ Counts uploaded/downloaded bytes locally. Nothing is transmitted.
 
 off
 
-All platforms
+**All platforms**
 
 Requires subscriptions to carry a valid provider signature; unsigned subscriptions are rejected.
 
 ### Logs
 
-All platforms
+**All platforms**
 
 Grouped into tabs — connections, subscriptions and statistics (plus per-connection core logs) — each viewable, copyable and clearable in the app. Trimmed automatically (oldest first) and never grow without bound. Nothing is uploaded.
 
@@ -34,19 +34,19 @@ Grouped into tabs — connections, subscriptions and statistics (plus per-connec
 
 System
 
-All platforms
+**All platforms**
 
 System (default), light, or dark.
 
 ### Language
 
-All platforms
+**All platforms**
 
 Russian and English. Follows the system language and can be changed in-app; the interface updates immediately.
 
 ### Reset
 
-Android, iOS, tvOS, macOS
+**Android, iOS, tvOS, macOS**
 
 Removes every subscription, setting and log, returning the app to a freshly installed state.
 

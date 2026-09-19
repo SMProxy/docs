@@ -2,13 +2,11 @@
 
 Provider ID links a subscription to a **provider account** so the provider can see **usage statistics** for their subscription. It **restricts nothing** — the app works fully without it. Free.
 
-How to send it (any method)
+**How to send it (any method)**
 
-1URL query — `…?providerid=<ProviderID>`
-
-2Comment in the subscription body — line `#providerid <ProviderID>`
-
-3HTTP response header — `providerid:` or `s-providerid:`
+1. URL query — `…?providerid=<ProviderID>`
+2. Comment in the subscription body — line `#providerid <ProviderID>`
+3. HTTP response header — `providerid:` or `s-providerid:`
 
 If several are provided, the **HTTP header** takes priority. You get your Provider ID (and the option to set a custom one) in the provider portal — see section 08.
 

@@ -4,7 +4,7 @@ Decide what actually goes through the tunnel and what goes straight out — by a
 
 ## By address
 
-All platforms · default “bypass list”
+**All platforms · default “bypass list”**
 
 Add domains, IP addresses and subnets (one field takes both a single address like `1.2.3.4` and a subnet like `10.0.0.0/8`), then pick a mode:
 
@@ -28,17 +28,17 @@ The default matches how the old exclusion list behaved, so nothing changes for e
 | `full:example.com` | That exact name only, no subdomains. |
 | `regexp:…` | A regular expression, for cases the forms above don't cover. |
 
-“Bank and government sites direct, everything else over VPN”
+**“Bank and government sites direct, everything else over VPN”**
 
 Mode: bypass list — add domain:yourbank.com to the list.
 
-“Only one service over VPN, the rest as usual”
+**“Only one service over VPN, the rest as usual”**
 
 Mode: only list — add just that service's domains, as domain:service.com.
 
 ## By app
 
-Android · default “off”
+**Android · default “off”**
 
 Choose which apps use the tunnel and which go around it, with the same three modes:
 
@@ -50,7 +50,7 @@ Choose which apps use the tunnel and which go around it, with the same three mod
 
 The picker shows each app's icon, name and package name, with search and a “show system apps” toggle — user apps only by default, system apps marked with an asterisk. On iOS, Mac and Windows, routing by address covers the same need using addresses instead of apps.
 
-Worth knowing
+**Worth knowing**
 
 - Changing the mode or the list takes effect after reconnecting — the app tells you instead of restarting the tunnel behind your back.
 

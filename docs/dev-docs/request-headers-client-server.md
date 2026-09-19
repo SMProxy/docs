@@ -35,5 +35,3 @@ SMProxy/<маркетинговая версия>/<билд>-<ОС>
 ```
 ^SMProxy/[^/]+/(\d+)-(Android|iOS|macOS|tvOS|Windows|Linux)$
 ```
-
-[↑ К оглавлению](#toc)

@@ -7,7 +7,7 @@ Multiplexing carries several logical connections over one physical connection to
 
 ## Mux
 
-All platforms · default off · works with any transport
+**All platforms · default off · works with any transport**
 
 | Parameter | Default · meaning |
 |---|---|
@@ -17,7 +17,7 @@ All platforms · default off · works with any transport
 
 ## XMUX
 
-All platforms · default off · applies only to the XHTTP transport
+**All platforms · default off · applies only to the XHTTP transport**
 
 On any transport other than XHTTP it does nothing.
 

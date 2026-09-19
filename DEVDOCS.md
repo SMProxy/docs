@@ -12,7 +12,7 @@ It's a universal client: it imports a config and connects. Everything else — b
 
 📘
 
-Reading these docs with an AI assistant
+**Reading these docs with an AI assistant**
 
 This documentation is published as a machine-readable source, so Claude Code, Cursor, Codex and other MCP clients can read the real header formats and deep links instead of guessing them.
 
@@ -100,19 +100,19 @@ Three import methods:
 
 🔗
 
-Subscription link
+**Subscription link**
 
 Paste an https://… link — the server returns the config body and headers.
 
 📷
 
-QR code
+**QR code**
 
 Scan a QR encoding a URL or an smproxy:// deep-link.
 
 ⚡
 
-Deep-link
+**Deep-link**
 
 An smproxy://… link opened from a browser/message or pasted into the add form — resolved on all platforms.
 
@@ -159,7 +159,7 @@ A provider can change a subscription's bypass settings and routing **without wai
 
 - Only the keys in the table below are read from the body; lines with other keys are ignored.
 
-base64 for non-ASCII (e.g. Cyrillic)
+**base64 for non-ASCII (e.g. Cyrillic)**
 
 Text fields can be encoded by prefixing `base64:` — works in both header and body. Applies to `profile-title`, `s-title`, `announce`, `sub-expire-button-text`.
 `#profile-title: base64:TXkgVlBO → “My VPN”`
@@ -393,13 +393,11 @@ In links, a value that isn't valid base64, or decodes to nothing, is ignored —
 
 Send a `subid` and that stops happening: the app treats a matching `subid` as **the same subscription**, replaces its URL with the new one and refreshes its servers in place.
 
-Where it can come from (any one — same rules as the other metadata)
+**Where it can come from (any one — same rules as the other metadata)**
 
-1HTTP header — `subid: my-sub-42`
-
-2Body comment — a line `#subid: my-sub-42` in the subscription body
-
-3URL query — `…?subid=my-sub-42`
+1. HTTP header — `subid: my-sub-42`
+2. Body comment — a line `#subid: my-sub-42` in the subscription body
+3. URL query — `…?subid=my-sub-42`
 
 An HTTP header wins over a body comment, which wins over the URL. **Format:** letters, digits, `-`, `_` and spaces (`[A-Za-z0-9 _-]+`). Anything else is ignored — the value is simply not stored.
 
@@ -413,7 +411,7 @@ An HTTP header wins over a body comment, which wins over the URL. **Format:** le
 
 Pick a value that **never changes** for a given user's subscription. It doesn't have to be secret — it is only compared with what the app already has — but it must be stable and unique per subscription. A UUID or your internal subscription id are both fine.
 
-Example
+**Example**
 
 `subid: 8f3a91c2-4b77-4c1e-9a02-5e6d1f0b7c33`
 
@@ -644,7 +642,7 @@ Order = priority: the core queries resolvers top-down, so the second entry is th
 ### Version guard — `LastUpdated`
 
 When a profile with the same `Name` arrives **automatically** (subscription headers, an `UpdateUrl` refresh, a link), it replaces the stored one **only if its `LastUpdated` is greater**. If either side has no timestamp, the profile is replaced unconditionally. Bump the value whenever you change the profile. Manual imports from the app UI always apply.
-[🧩 — Don't write the JSON by hand — The builder assembles a profile from plain fields and gives you the JSON, an smproxy://routing/onadd/… link and its QR code. Everything runs in your browser. — Routing builder →](https://smproxy.io/routing-link.html)
+[🧩 — **Don't write the JSON by hand** — The builder assembles a profile from plain fields and gives you the JSON, an smproxy://routing/onadd/… link and its QR code. Everything runs in your browser. — Routing builder →](https://smproxy.io/routing-link.html)
 
 ### Handing a profile to the user
 
@@ -715,7 +713,7 @@ When a subscription refreshes, several of the headers above can arrive at once. 
 
 **Changes apply on the next connect.** Profiles are read when the tunnel config is built, so a profile that arrives while connected takes effect after a reconnect — refreshing the subscription mid-session does not reroute live traffic.
 
-Which resolver is used, in order
+**Which resolver is used, in order**
 
 the `s-resolve` header → the `RemoteDNSDomain` field of the active routing profile → the user's own setting → the built-in list (if the user enabled it) → the system resolver.
 
@@ -725,7 +723,7 @@ the `s-resolve` header → the `RemoteDNSDomain` field of the active routing pro
 
 ## Censorship bypass
 
-WHY IT MATTERS
+**WHY IT MATTERS**
 
 DPI systems often block by **SNI** (the destination domain) read from the **TLS ClientHello** — the first packet of every TLS/Reality handshake. **Fragmentation** splits that ClientHello into many tiny TCP segments with micro-delays, so DPI can't reassemble the SNI → can't see the domain → can't cut by domain. It runs entirely on the stock Xray core (a `freedom` outbound with `fragment` settings) — with no extra server or infrastructure.
 
@@ -794,7 +792,7 @@ A list beats the app's built-in set: you name the resolvers you *know* work on y
 
 Encrypts ordinary DNS queries inside the tunnel. Values: `on` / `1` enables the built-in default resolver (dnsforge.de); a URL such as `https://dnsforge.de/dns-query` sets your own; `off` / `0` disables it. Resolved DNS travels through the tunnel, not the physical network.
 
-Order of application
+**Order of application**
 
 Provider parameters **always outrank the user's own settings**, `off` included. When the user configures it themselves, the order is: fragmentation → noise → DoH.
 
@@ -905,7 +903,7 @@ AllowedIPs = 0.0.0.0/0, ::/0
 
 This form works everywhere the other share links do: pasting into the add form, inside an encrypted `crypt1` link, or as a line in the subscription body.
 
-Build a link without writing code
+**Build a link without writing code**
 
 Paste a `.conf` into the helper page — it assembles the `wireguard://` link and a QR code right in your browser, with no outbound requests.
 [Open the link builder →](https://smproxy.io/wireguard-link.html)
@@ -916,13 +914,10 @@ Keys are passed to the core as-is — the app does not re-encode them.
 
 From Android 379, iOS/macOS 2.0.3 (277+) and desktop 169 the add screen takes a WireGuard/AmneziaWG config in four ways — you can hand configs to users in any of them:
 
-1**A `.conf` file** — the “Choose config file” button (Android, iOS, macOS, Windows, Linux; Apple TV has no file picker — it adds configs from the phone).
-
-2**Raw config text** — the `[Interface]…[Peer]` body pasted straight into the add field, on every platform.
-
-3**A link that serves the config** — an https address returning the `.conf` text itself. Many panels hand out configs exactly this way.
-
-4**A scheme link or QR** — `wireguard://` / `amneziawg://` / `awg://` / `wg://` carrying base64 of the config, as described above.
+1. **A `.conf` file** — the “Choose config file” button (Android, iOS, macOS, Windows, Linux; Apple TV has no file picker — it adds configs from the phone).
+2. **Raw config text** — the `[Interface]…[Peer]` body pasted straight into the add field, on every platform.
+3. **A link that serves the config** — an https address returning the `.conf` text itself. Many panels hand out configs exactly this way.
+4. **A scheme link or QR** — `wireguard://` / `amneziawg://` / `awg://` / `wg://` carrying base64 of the config, as described above.
 
 AmneziaWG obfuscation parameters (`Jc`, `Jmin`, `Jmax`, `S1`, `S2`, `H1`–`H4`) are picked up from `[Interface]` in all four. Older builds accept the scheme link and QR only.
 
@@ -962,7 +957,7 @@ AllowedIPs = 0.0.0.0/0,::/0
 ```
 
 Leave them out and you get plain WireGuard — the app and the core behave exactly as before. The same applies field by field: send only what your server runs. Any AmneziaWG version works, 3.1 and older — see the version table in section A.
-[🛠️ — Build the link from a .conf — The generator takes AmneziaWG configs too — obfuscation parameters carry over as-is. Everything runs in your browser. — Link generator →](https://smproxy.io/wireguard-link.html)
+[🛠️ — **Build the link from a .conf** — The generator takes AmneziaWG configs too — obfuscation parameters carry over as-is. Everything runs in your browser. — Link generator →](https://smproxy.io/wireguard-link.html)
 
 **Several locations in one file.** A subscription URL may return a JSON container instead of links:
 
@@ -1179,34 +1174,32 @@ Markdown by adding `.md` to its address.
 
 ## Provider portal
 
-Self-service at `provider.smproxy.io` — registration, statistics, messages and link generators.
+The portal at **[provider.smproxy.io](https://provider.smproxy.io/provider/register)** is
+self-service: registration, your Provider ID, usage statistics, in-app messages and link
+generators. It is free and takes a minute to set up.
 
-| URL | Purpose |
-|---|---|
-| `provider.smproxy.io/provider/register` | Registration (email + password or Google) |
-| `provider.smproxy.io/provider/login` | Sign in |
-| `provider.smproxy.io/provider/dashboard` | Your Provider ID + set a custom ID |
-| `provider.smproxy.io/provider/stats` | Usage statistics |
-| `provider.smproxy.io/provider/messages` | Compose in-app messages (section 06) |
-| `provider.smproxy.io/provider/hwid-link` | Generate a device-bound smproxy://addhw/… link |
-| `provider.smproxy.io/provider/crypto-link` | Generate an encrypted smproxy://crypt1/… link |
+[Create an account](https://provider.smproxy.io/provider/register) ·
+[Sign in](https://provider.smproxy.io/provider/login)
 
-Open a provider account
+### What you get
 
-Registration takes a minute and gives you a Provider ID, statistics and message broadcasting. Free.
+- **Provider ID** — your identifier; you can set a custom one instead of the generated value.
+- **Statistics** — how many devices use your subscriptions.
+- **Messages** — in-app broadcasts, see [Messages & notifications](messages-notifications.md).
+- **Link generators** — encrypted and device-bound links, see [Link generators](tools.md).
+- **Domain verification** — statistics without a Provider ID, see [Domain verification](domain-verification-statistics-without-a-provider-id.md).
 
-[Create account →](https://provider.smproxy.io/provider/register?lang=en)
-[Sign in](https://provider.smproxy.io/provider/login?lang=en)
+Portal sections change along with the app — the current list is always in the portal itself.
 
-Statistics in 3 steps
+### Statistics in three steps
 
-1Register
+1. Register.
+2. Copy your Provider ID, or set your own.
+3. Send it with the subscription as the `providerid` or `s-providerid` response header.
 
-2Copy your Provider ID (or set a custom one)
-
-3Add it to the subscription as the response header `providerid` / `s-providerid`
-
-Your users' apps will start populating the statistics you see in the portal.
+Your users' apps then start filling in the statistics you see in the portal. More about the
+identifier in [Provider ID](provider-id.md), and about what it unlocks in
+[What needs an active Provider ID](what-needs-an-active-provider-id.md).
 
 ---
 
@@ -1214,13 +1207,11 @@ Your users' apps will start populating the statistics you see in the portal.
 
 Provider ID links a subscription to a **provider account** so the provider can see **usage statistics** for their subscription. It **restricts nothing** — the app works fully without it. Free.
 
-How to send it (any method)
+**How to send it (any method)**
 
-1URL query — `…?providerid=<ProviderID>`
-
-2Comment in the subscription body — line `#providerid <ProviderID>`
-
-3HTTP response header — `providerid:` or `s-providerid:`
+1. URL query — `…?providerid=<ProviderID>`
+2. Comment in the subscription body — line `#providerid <ProviderID>`
+3. HTTP response header — `providerid:` or `s-providerid:`
 
 If several are provided, the **HTTP header** takes priority. You get your Provider ID (and the option to set a custom one) in the provider portal — see section 08.
 
@@ -1262,13 +1253,11 @@ Statistics only work when the app knows your Provider ID. If a build does not se
 
 Verify the domain your subscriptions are served from, and check-ins **without** a Provider ID are attributed to you automatically, based on the subscription URL the app reports.
 
-How to verify
+**How to verify**
 
-1Open [provider.smproxy.io/provider/domains](https://provider.smproxy.io/provider/domains?lang=en) and add your domain. You can paste a full subscription URL — the domain is extracted for you.
-
-2Add the TXT record shown on the page.
-
-3Press **Check**. DNS does not propagate instantly — if the first attempt fails, wait a couple of minutes and try again.
+1. Open [provider.smproxy.io/provider/domains](https://provider.smproxy.io/provider/domains?lang=en) and add your domain. You can paste a full subscription URL — the domain is extracted for you.
+2. Add the TXT record shown on the page.
+3. Press **Check**. DNS does not propagate instantly — if the first attempt fails, wait a couple of minutes and try again.
 
 ```
 Name:  smproxy-verification.your-domain.com

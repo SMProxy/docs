@@ -4,19 +4,19 @@ Three import methods:
 
 🔗
 
-Subscription link
+**Subscription link**
 
 Paste an https://… link — the server returns the config body and headers.
 
 📷
 
-QR code
+**QR code**
 
 Scan a QR encoding a URL or an smproxy:// deep-link.
 
 ⚡
 
-Deep-link
+**Deep-link**
 
 An smproxy://… link opened from a browser/message or pasted into the add form — resolved on all platforms.
 

@@ -97,7 +97,7 @@ AllowedIPs = 0.0.0.0/0, ::/0
 
 This form works everywhere the other share links do: pasting into the add form, inside an encrypted `crypt1` link, or as a line in the subscription body.
 
-Build a link without writing code
+**Build a link without writing code**
 
 Paste a `.conf` into the helper page — it assembles the `wireguard://` link and a QR code right in your browser, with no outbound requests.
 [Open the link builder →](https://smproxy.io/wireguard-link.html)
@@ -108,13 +108,10 @@ Keys are passed to the core as-is — the app does not re-encode them.
 
 From Android 379, iOS/macOS 2.0.3 (277+) and desktop 169 the add screen takes a WireGuard/AmneziaWG config in four ways — you can hand configs to users in any of them:
 
-1**A `.conf` file** — the “Choose config file” button (Android, iOS, macOS, Windows, Linux; Apple TV has no file picker — it adds configs from the phone).
-
-2**Raw config text** — the `[Interface]…[Peer]` body pasted straight into the add field, on every platform.
-
-3**A link that serves the config** — an https address returning the `.conf` text itself. Many panels hand out configs exactly this way.
-
-4**A scheme link or QR** — `wireguard://` / `amneziawg://` / `awg://` / `wg://` carrying base64 of the config, as described above.
+1. **A `.conf` file** — the “Choose config file” button (Android, iOS, macOS, Windows, Linux; Apple TV has no file picker — it adds configs from the phone).
+2. **Raw config text** — the `[Interface]…[Peer]` body pasted straight into the add field, on every platform.
+3. **A link that serves the config** — an https address returning the `.conf` text itself. Many panels hand out configs exactly this way.
+4. **A scheme link or QR** — `wireguard://` / `amneziawg://` / `awg://` / `wg://` carrying base64 of the config, as described above.
 
 AmneziaWG obfuscation parameters (`Jc`, `Jmin`, `Jmax`, `S1`, `S2`, `H1`–`H4`) are picked up from `[Interface]` in all four. Older builds accept the scheme link and QR only.
 
@@ -154,7 +151,7 @@ AllowedIPs = 0.0.0.0/0,::/0
 ```
 
 Leave them out and you get plain WireGuard — the app and the core behave exactly as before. The same applies field by field: send only what your server runs. Any AmneziaWG version works, 3.1 and older — see the version table in section A.
-[🛠️ — Build the link from a .conf — The generator takes AmneziaWG configs too — obfuscation parameters carry over as-is. Everything runs in your browser. — Link generator →](https://smproxy.io/wireguard-link.html)
+[🛠️ — **Build the link from a .conf** — The generator takes AmneziaWG configs too — obfuscation parameters carry over as-is. Everything runs in your browser. — Link generator →](https://smproxy.io/wireguard-link.html)
 
 **Several locations in one file.** A subscription URL may return a JSON container instead of links:
 

@@ -2,7 +2,7 @@
 
 ## Run mode — VPN or proxy only
 
-Android, Windows, Linux
+**Android, Windows, Linux**
 
 | Mode | Behaviour |
 |---|---|
@@ -19,7 +19,7 @@ Proxy-only mode is useful when another VPN or an MDM profile already owns the sy
 
 1280 · 1280–1500
 
-All platforms
+**All platforms**
 
 Leave at the default unless you have a reason to change it. Higher isn't automatically better: at 1500, large downloads can stall completely on some networks, because oversized packets are silently dropped rather than fragmented.
 
@@ -27,7 +27,7 @@ Leave at the default unless you have a reason to change it. Higher isn't automat
 
 auto
 
-All platforms
+**All platforms**
 
 auto / ipv4 / ipv6. On auto the app routes IPv6 into the tunnel only when the device genuinely has IPv6 upstream — advertising IPv6 with no real upstream makes apps prefer AAAA records and then fail on anything routed directly.
 
@@ -35,7 +35,7 @@ auto / ipv4 / ipv6. On auto the app routes IPv6 into the tunnel only when the de
 
 off
 
-All platforms
+**All platforms**
 
 When enabled, disconnecting is blocked while the tunnel is active, so traffic can't silently fall back to the open network.
 
@@ -43,7 +43,7 @@ When enabled, disconnecting is blocked while the tunnel is active, so traffic ca
 
 on
 
-Android, iOS, tvOS, macOS
+**Android, iOS, tvOS, macOS**
 
 Restores the connection after an unexpected drop, without notifications (still written to the connection log). An explicit Connect always takes over the VPN slot even from another VPN app; a silent reconnect deliberately does not — if another VPN took the slot, SMProxy stands down.
 
@@ -51,7 +51,7 @@ Restores the connection after an unexpected drop, without notifications (still w
 
 off
 
-All platforms
+**All platforms**
 
 Connects to the last used server when the app starts. Separate switches connect automatically on Wi-Fi or mobile data — see section 03d.
 
@@ -59,13 +59,13 @@ Connects to the last used server when the app starts. Separate switches connect 
 
 off
 
-Android · macOS · Windows · Linux
+**Android · macOS · Windows · Linux**
 
 On Windows this requires the signed build (section 06). Not available on iOS and tvOS — the system doesn't permit apps to launch themselves.
 
 ## “The server is not answering the handshake”
 
-WireGuard / AmneziaWG · Android 400, iOS / macOS / tvOS 295, desktop 182 and later
+**WireGuard / AmneziaWG · Android 400, iOS / macOS / tvOS 295, desktop 182 and later**
 
 When a WireGuard or AmneziaWG tunnel is up but the server stays silent, the main screen shows a banner: *“The server is not answering the handshake — still retrying. If it never connects, contact your provider: keys, Endpoint and AmneziaWG parameters must match the server.”*
 

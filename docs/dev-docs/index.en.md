@@ -6,7 +6,7 @@ It's a universal client: it imports a config and connects. Everything else — b
 
 📘
 
-Reading these docs with an AI assistant
+**Reading these docs with an AI assistant**
 
 This documentation is published as a machine-readable source, so Claude Code, Cursor, Codex and other MCP clients can read the real header formats and deep links instead of guessing them.
 

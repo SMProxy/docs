@@ -30,5 +30,3 @@ SMProxy App находится на этапе активного развити
 Если провайдер не активен (нет `providerid`, неизвестен или `provider_active == false`) — эти поля принудительно сбрасываются на каждом обновлении (чтобы чужой/устаревший провайдер не мог подменить кнопки или fallback). Восстанавливаются, как только провайдер снова активен.
 
 **Без гейта** (работают всегда): `profile-title`, `s-title`, `profile-update-interval`, `subscription-userinfo`, `announce`, `support-url`, `profile-web-page-url`, `providerid`, `geoipurl`/`geositeurl`.
-
-[↑ К оглавлению](#toc)

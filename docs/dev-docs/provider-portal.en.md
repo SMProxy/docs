@@ -1,30 +1,28 @@
 # Provider portal
 
-Self-service at `provider.smproxy.io` — registration, statistics, messages and link generators.
+The portal at **[provider.smproxy.io](https://provider.smproxy.io/provider/register)** is
+self-service: registration, your Provider ID, usage statistics, in-app messages and link
+generators. It is free and takes a minute to set up.
 
-| URL | Purpose |
-|---|---|
-| `provider.smproxy.io/provider/register` | Registration (email + password or Google) |
-| `provider.smproxy.io/provider/login` | Sign in |
-| `provider.smproxy.io/provider/dashboard` | Your Provider ID + set a custom ID |
-| `provider.smproxy.io/provider/stats` | Usage statistics |
-| `provider.smproxy.io/provider/messages` | Compose in-app messages (section 06) |
-| `provider.smproxy.io/provider/hwid-link` | Generate a device-bound smproxy://addhw/… link |
-| `provider.smproxy.io/provider/crypto-link` | Generate an encrypted smproxy://crypt1/… link |
+[Create an account](https://provider.smproxy.io/provider/register) ·
+[Sign in](https://provider.smproxy.io/provider/login)
 
-Open a provider account
+## What you get
 
-Registration takes a minute and gives you a Provider ID, statistics and message broadcasting. Free.
+- **Provider ID** — your identifier; you can set a custom one instead of the generated value.
+- **Statistics** — how many devices use your subscriptions.
+- **Messages** — in-app broadcasts, see [Messages & notifications](messages-notifications.md).
+- **Link generators** — encrypted and device-bound links, see [Link generators](tools.md).
+- **Domain verification** — statistics without a Provider ID, see [Domain verification](domain-verification-statistics-without-a-provider-id.md).
 
-[Create account →](https://provider.smproxy.io/provider/register?lang=en)
-[Sign in](https://provider.smproxy.io/provider/login?lang=en)
+Portal sections change along with the app — the current list is always in the portal itself.
 
-Statistics in 3 steps
+## Statistics in three steps
 
-1Register
+1. Register.
+2. Copy your Provider ID, or set your own.
+3. Send it with the subscription as the `providerid` or `s-providerid` response header.
 
-2Copy your Provider ID (or set a custom one)
-
-3Add it to the subscription as the response header `providerid` / `s-providerid`
-
-Your users' apps will start populating the statistics you see in the portal.
+Your users' apps then start filling in the statistics you see in the portal. More about the
+identifier in [Provider ID](provider-id.md), and about what it unlocks in
+[What needs an active Provider ID](what-needs-an-active-provider-id.md).

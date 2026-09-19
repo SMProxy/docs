@@ -21,7 +21,7 @@ SMProxy has two independent layers of configuration — don't confuse them. The 
 
 ### Run mode — VPN or proxy only
 
-Android, Windows, Linux
+**Android, Windows, Linux**
 
 | Mode | Behaviour |
 |---|---|
@@ -38,7 +38,7 @@ Proxy-only mode is useful when another VPN or an MDM profile already owns the sy
 
 1280 · 1280–1500
 
-All platforms
+**All platforms**
 
 Leave at the default unless you have a reason to change it. Higher isn't automatically better: at 1500, large downloads can stall completely on some networks, because oversized packets are silently dropped rather than fragmented.
 
@@ -46,7 +46,7 @@ Leave at the default unless you have a reason to change it. Higher isn't automat
 
 auto
 
-All platforms
+**All platforms**
 
 auto / ipv4 / ipv6. On auto the app routes IPv6 into the tunnel only when the device genuinely has IPv6 upstream — advertising IPv6 with no real upstream makes apps prefer AAAA records and then fail on anything routed directly.
 
@@ -54,7 +54,7 @@ auto / ipv4 / ipv6. On auto the app routes IPv6 into the tunnel only when the de
 
 off
 
-All platforms
+**All platforms**
 
 When enabled, disconnecting is blocked while the tunnel is active, so traffic can't silently fall back to the open network.
 
@@ -62,7 +62,7 @@ When enabled, disconnecting is blocked while the tunnel is active, so traffic ca
 
 on
 
-Android, iOS, tvOS, macOS
+**Android, iOS, tvOS, macOS**
 
 Restores the connection after an unexpected drop, without notifications (still written to the connection log). An explicit Connect always takes over the VPN slot even from another VPN app; a silent reconnect deliberately does not — if another VPN took the slot, SMProxy stands down.
 
@@ -70,7 +70,7 @@ Restores the connection after an unexpected drop, without notifications (still w
 
 off
 
-All platforms
+**All platforms**
 
 Connects to the last used server when the app starts. Separate switches connect automatically on Wi-Fi or mobile data — see section 03d.
 
@@ -78,13 +78,13 @@ Connects to the last used server when the app starts. Separate switches connect 
 
 off
 
-Android · macOS · Windows · Linux
+**Android · macOS · Windows · Linux**
 
 On Windows this requires the signed build (section 06). Not available on iOS and tvOS — the system doesn't permit apps to launch themselves.
 
 ### “The server is not answering the handshake”
 
-WireGuard / AmneziaWG · Android 400, iOS / macOS / tvOS 295, desktop 182 and later
+**WireGuard / AmneziaWG · Android 400, iOS / macOS / tvOS 295, desktop 182 and later**
 
 When a WireGuard or AmneziaWG tunnel is up but the server stays silent, the main screen shows a banner: *“The server is not answering the handshake — still retrying. If it never connects, contact your provider: keys, Endpoint and AmneziaWG parameters must match the server.”*
 
@@ -106,11 +106,11 @@ Turn the tunnel on and off without opening the app. On both platforms you add th
 
 ### Quick Settings tile
 
-Android 7 and later
+**Android 7 and later**
 
 A tile in the notification shade: swipe down and tap to connect or disconnect. It shows the current state, and you never leave the app you're in. The tile doesn't appear on its own — add it once by editing your shade.
 
-Where to add it
+**Where to add it**
 
 Pixel / stock Android — swipe down fully, then the ✏️ pencil
 
@@ -124,11 +124,11 @@ OnePlus / Oppo — swipe down, then pencil or ⋮ → Edit tiles
 
 ### Widget
 
-iOS 17 and later
+**iOS 17 and later**
 
 A widget with a single button, on the home screen or in Control Centre. Tap to connect or disconnect without opening the app. Connect from the app at least once first — that's when iOS asks permission for the VPN profile. The widget's state can lag a second or two behind.
 
-Where to add it
+**Where to add it**
 
 Home screen — touch and hold an empty area, tap +, find SMProxy
 
@@ -136,7 +136,7 @@ Control Centre — swipe down from the top-right corner, tap +, then Add a contr
 
 ### Connect automatically on Wi-Fi or mobile
 
-Android, iOS · both switches off by default
+**Android, iOS · both switches off by default**
 
 Two switches in settings — “on Wi-Fi” and “on mobile data”. Turn on the ones you want, and the VPN comes up by itself in those networks and goes down in the rest. Disconnecting by hand is always respected: the tunnel stays down until the network changes or you connect again yourself.
 
@@ -171,7 +171,7 @@ Ports are configurable and persist when the proxy is toggled off. Defaults sit o
 
 off · port 10853
 
-All platforms
+**All platforms**
 
 Resolves DNS inside the tunnel instead of through the system resolver. A subscription's own DNS section always takes precedence.
 
@@ -179,7 +179,7 @@ Resolves DNS inside the tunnel instead of through the system resolver. A subscri
 
 on
 
-All platforms
+**All platforms**
 
 Captures every DNS query the OS or an app makes (ports 53 and 853) into the tunnel, so lookups can't slip out to your ISP's resolver over the physical connection. Leave it on unless a specific setup needs the system resolver reachable directly.
 
@@ -187,7 +187,7 @@ Captures every DNS query the OS or an app makes (ports 53 and 853) into the tunn
 
 off
 
-All platforms
+**All platforms**
 
 Resolves DNS over an encrypted HTTPS connection (dnsforge.de by default) instead of plaintext UDP, so the network can't read or tamper with your lookups. You can point it at any DoH endpoint; the query goes through the tunnel, not the physical network. A subscription's own DNS section always takes precedence; a provider can also enable DoH via a subscription header, and your toggle overrides it locally.
 
@@ -195,13 +195,13 @@ Resolves DNS over an encrypted HTTPS connection (dnsforge.de by default) instead
 
 off
 
-All platforms
+**All platforms**
 
 If the resolver your provider specified doesn't answer, the address is looked up through a small built-in list of resolvers instead (dnsforge.de, 42l.fr, ffmuc.net and others — all known to work with the app). Off by default: with it off, a resolver that doesn't answer simply falls back to your system DNS.
 
 Turn it on if your network blocks the resolver your provider uses.
 
-Which resolver is used, in order:
+**Which resolver is used, in order:**
 
 the provider's `s-resolve` header → the `RemoteDNSDomain` field of the active routing profile → your own setting → the built-in fallback list (if enabled) → your system DNS.
 
@@ -216,7 +216,7 @@ Multiplexing carries several logical connections over one physical connection to
 
 ### Mux
 
-All platforms · default off · works with any transport
+**All platforms · default off · works with any transport**
 
 | Parameter | Default · meaning |
 |---|---|
@@ -226,7 +226,7 @@ All platforms · default off · works with any transport
 
 ### XMUX
 
-All platforms · default off · applies only to the XHTTP transport
+**All platforms · default off · applies only to the XHTTP transport**
 
 On any transport other than XHTTP it does nothing.
 
@@ -245,7 +245,7 @@ Decide what actually goes through the tunnel and what goes straight out — by a
 
 ### By address
 
-All platforms · default “bypass list”
+**All platforms · default “bypass list”**
 
 Add domains, IP addresses and subnets (one field takes both a single address like `1.2.3.4` and a subnet like `10.0.0.0/8`), then pick a mode:
 
@@ -269,17 +269,17 @@ The default matches how the old exclusion list behaved, so nothing changes for e
 | `full:example.com` | That exact name only, no subdomains. |
 | `regexp:…` | A regular expression, for cases the forms above don't cover. |
 
-“Bank and government sites direct, everything else over VPN”
+**“Bank and government sites direct, everything else over VPN”**
 
 Mode: bypass list — add domain:yourbank.com to the list.
 
-“Only one service over VPN, the rest as usual”
+**“Only one service over VPN, the rest as usual”**
 
 Mode: only list — add just that service's domains, as domain:service.com.
 
 ### By app
 
-Android · default “off”
+**Android · default “off”**
 
 Choose which apps use the tunnel and which go around it, with the same three modes:
 
@@ -291,7 +291,7 @@ Choose which apps use the tunnel and which go around it, with the same three mod
 
 The picker shows each app's icon, name and package name, with search and a “show system apps” toggle — user apps only by default, system apps marked with an asterisk. On iOS, Mac and Windows, routing by address covers the same need using addresses instead of apps.
 
-Worth knowing
+**Worth knowing**
 
 - Changing the mode or the list takes effect after reconnecting — the app tells you instead of restarting the tunnel behind your back.
 
@@ -303,7 +303,7 @@ Worth knowing
 
 ## Routing profiles
 
-All platforms · default off (none selected)
+**All platforms · default off (none selected)**
 
 A **routing profile** is a complete rule set — what goes straight out, what goes through the tunnel and what is blocked, plus optional DNS. Where the routing rules above are a short list of addresses you keep by hand, a profile is a ready-made set, usually supplied by your provider.
 
@@ -327,7 +327,7 @@ The routing rules above keep working independently of profiles. The profile form
 
 ### TLS fragmentation
 
-All platforms · default off
+**All platforms · default off**
 
 Splits the TLS handshake so DPI systems can't match the SNI in a single packet. A provider can also drive it for its own users via a subscription header, and that value wins over your toggle — including when the provider turns it off. Your toggle applies only when the provider sends nothing. Defaults suit most blocking setups — change them only if a specific network needs it.
 
@@ -342,7 +342,7 @@ Full technical reference and the provider-side header are in the [developer docs
 
 ### Noise packets
 
-All platforms · default off
+**All platforms · default off**
 
 Sends junk data before the handshake so DPI can't recognise the start of the connection. Works alongside fragmentation — the two share the same egress and don't conflict.
 
@@ -357,7 +357,7 @@ As with fragmentation, **the provider's setting takes precedence over yours** �
 
 ### Server address over DoH
 
-All platforms · default off
+**All platforms · default off**
 
 Looks up the server's address over HTTPS **before** connecting. Use it where the local DNS returns a forged answer for the server's domain — without it the app would get a wrong address and never connect.
 
@@ -395,7 +395,7 @@ Each server can carry a short caption from the provider, shown under its name in
 
 off · opt-in
 
-iOS, tvOS, macOS only
+**iOS, tvOS, macOS only**
 
 Apple platforms ask for consent before sending any diagnostic check-in. This gate is intentionally Apple-only, to satisfy App Store requirements.
 
@@ -403,7 +403,7 @@ Apple platforms ask for consent before sending any diagnostic check-in. This gat
 
 off
 
-All platforms
+**All platforms**
 
 Counts uploaded/downloaded bytes locally. Nothing is transmitted.
 
@@ -411,13 +411,13 @@ Counts uploaded/downloaded bytes locally. Nothing is transmitted.
 
 off
 
-All platforms
+**All platforms**
 
 Requires subscriptions to carry a valid provider signature; unsigned subscriptions are rejected.
 
 #### Logs
 
-All platforms
+**All platforms**
 
 Grouped into tabs — connections, subscriptions and statistics (plus per-connection core logs) — each viewable, copyable and clearable in the app. Trimmed automatically (oldest first) and never grow without bound. Nothing is uploaded.
 
@@ -425,19 +425,19 @@ Grouped into tabs — connections, subscriptions and statistics (plus per-connec
 
 System
 
-All platforms
+**All platforms**
 
 System (default), light, or dark.
 
 #### Language
 
-All platforms
+**All platforms**
 
 Russian and English. Follows the system language and can be changed in-app; the interface updates immediately.
 
 #### Reset
 
-Android, iOS, tvOS, macOS
+**Android, iOS, tvOS, macOS**
 
 Removes every subscription, setting and log, returning the app to a freshly installed state.
 
@@ -489,13 +489,13 @@ Sharing sends a file rather than pasted text, so long logs arrive as an attachme
 
 ## What SMProxy does not do
 
-- **No servers, no VPN service** — SMProxy is a client. Connectivity comes entirely from the subscription the user imports.
+- No servers, no VPN service — SMProxy is a client. Connectivity comes entirely from the subscription the user imports.
 
-- **No traffic logging** — Statistics are byte counters kept on the device.
+- No traffic logging — Statistics are byte counters kept on the device.
 
-- **No account** — Nothing to register; the subscription is the only credential.
+- No account — Nothing to register; the subscription is the only credential.
 
-- **Everything is free** — No paid tier, no gated features.
+- Everything is free — No paid tier, no gated features.
 
 Everything above reflects what the apps do today. Defaults and platform availability may change as the apps evolve.
 
