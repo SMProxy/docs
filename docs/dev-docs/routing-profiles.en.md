@@ -2,8 +2,7 @@
 
 A **routing profile** is a full rule set: what goes straight out, what goes through the tunnel and what is blocked, plus optional split-DNS. It answers *“my subscription is a single `vless://` link, so there is no routing inside it”* — the profile carries routing separately from the servers.
 
-★
-**Format compatibility.** The profile format is the same one Happ uses, field names included. That's deliberate: profiles travel between apps as links and files, and interoperability beats our own naming.
+★ **Format compatibility.** The profile format is the same one Happ uses, field names included. That's deliberate: profiles travel between apps as links and files, and interoperability beats our own naming.
 
 ## The profile
 

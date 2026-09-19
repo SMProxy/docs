@@ -27,8 +27,7 @@ Sends junk data before the handshake so DPI can't recognise the start of the con
 | `Packet` | 50-100 — Junk packet size range, bytes |
 | `Delay` | 10-20 — Delay before the handshake, ms |
 
-⚠
-As with fragmentation, **the provider's setting takes precedence over yours** — including when the provider turns it off. That's deliberate: noise has to match what the server expects.
+⚠ As with fragmentation, **the provider's setting takes precedence over yours** — including when the provider turns it off. That's deliberate: noise has to match what the server expects.
 
 ## Server address over DoH
 

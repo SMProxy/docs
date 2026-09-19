@@ -11,19 +11,41 @@ The app ships no servers and provides no VPN service: the user imports a subscri
 a provider and connects. **Everything is free** — there are no paid tiers and no gated
 features.
 
-<div class="grid cards" markdown>
+## Developer documentation
 
--   :material-code-braces: **[Developer documentation](dev-docs/index.md)**
+Integration for subscription providers and panels.
 
-    Integration for subscription providers and panels: subscription formats, HTTP headers,
-    deep links, routing profiles, WireGuard/AmneziaWG parameters, encrypted values.
+**Subscriptions & servers**
 
--   :material-cog: **[App settings](settings/index.md)**
+- [Adding a subscription](dev-docs/adding-a-subscription.md) — three ways to import
+- [Subscription metadata](dev-docs/subscription-metadata.md) — response headers: branding, expiry, updates
+- [Request headers](dev-docs/request-headers-client-server.md) — what the app tells you about itself
+- [Link formats](dev-docs/link-formats.md) — VLESS, VMess, Trojan, Shadowsocks, WireGuard, deep links
+- [Hiding the subscription URL](dev-docs/hiding-the-subscription-url-hide-settings.md) — `hide-settings`
 
-    Every setting in the app: what it does, its default, and which platforms have it —
-    plus operating system requirements.
+**Routing & censorship bypass**
 
-</div>
+- [Routing profiles](dev-docs/routing-profiles.md) — rules, DNS, auto-updating profiles
+- [Censorship bypass](dev-docs/censorship-bypass.md) — TLS fragmentation, noise packets, DoH
+- [WireGuard & AmneziaWG](dev-docs/wireguard-amneziawg.md) — obfuscation parameters by version
+- [GeoIP / GeoSite](dev-docs/geoip-geosite.md) — your own databases for rules
+
+**Account & tools**
+
+- [What needs an active Provider ID](dev-docs/what-needs-an-active-provider-id.md) — what works without one and what doesn't
+- [Provider portal](dev-docs/provider-portal.md) — statistics, messages, Provider ID
+- [Link generators](dev-docs/tools.md) — WireGuard converter, routing builder, encrypted links
+- [Documentation for AI](dev-docs/ai-assistants.md) — connect the MCP server in one command
+
+## App settings
+
+What is configured inside the app, and on which platforms.
+
+- [What's configured where](settings/index.md) — the map: subscription, settings, profile
+- [Connection](settings/connection.md) — run mode, MTU, auto-connect, kill switch
+- [Split routing](settings/split-routing.md) — which apps and sites bypass the tunnel
+- [DNS](settings/dns.md) · [Local proxy](settings/local-proxy.md) · [Multiplexing](settings/multiplexing.md)
+- [System requirements](settings/system-requirements.md) — minimum OS versions
 
 ## Documentation for AI assistants
 

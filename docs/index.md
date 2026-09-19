@@ -11,19 +11,41 @@ iOS, iPadOS, macOS, Apple TV, Android, Android TV, Windows и Linux.
 подписку от провайдера и подключается. **Все возможности бесплатны** — платных тарифов и
 ограниченных функций нет.
 
-<div class="grid cards" markdown>
+## Для разработчиков
 
--   :material-code-braces: **[Для разработчиков](dev-docs/index.md)**
+Интеграция для провайдеров подписок и панелей.
 
-    Интеграция для провайдеров подписок и панелей: форматы подписок, HTTP-заголовки,
-    deep-links, профили маршрутизации, параметры WireGuard/AmneziaWG, шифрование значений.
+**Подписки и серверы**
 
--   :material-cog: **[Настройки приложения](settings/index.md)**
+- [Добавление подписки](dev-docs/adding-a-subscription.md) — три способа импорта
+- [Метаданные подписки](dev-docs/subscription-metadata.md) — заголовки ответа: брендинг, срок действия, обновления
+- [Заголовки запроса](dev-docs/request-headers-client-server.md) — что приложение сообщает о себе
+- [Форматы ссылок](dev-docs/link-formats.md) — VLESS, VMess, Trojan, Shadowsocks, WireGuard, deep-links
+- [Скрытие URL подписки](dev-docs/hiding-the-subscription-url-hide-settings.md) — `hide-settings`
 
-    Каждая настройка приложения: что делает, значение по умолчанию, на каких платформах
-    есть. Плюс требования к операционным системам.
+**Маршрутизация и обход**
 
-</div>
+- [Профили маршрутизации](dev-docs/routing-profiles.md) — правила, DNS, автообновление профиля
+- [Обход блокировок](dev-docs/censorship-bypass.md) — фрагментация TLS, шумовые пакеты, DoH
+- [WireGuard и AmneziaWG](dev-docs/wireguard-amneziawg.md) — параметры обфускации по версиям
+- [GeoIP / GeoSite](dev-docs/geoip-geosite.md) — свои базы для правил
+
+**Аккаунт и инструменты**
+
+- [Что требует активного Provider ID](dev-docs/what-needs-an-active-provider-id.md) — что работает без него, а что нет
+- [Кабинет провайдера](dev-docs/provider-portal.md) — статистика, сообщения, Provider ID
+- [Генераторы ссылок](dev-docs/tools.md) — конвертер WireGuard, конструктор маршрутизации, крипто-ссылки
+- [Документация для ИИ](dev-docs/ai-assistants.md) — подключение MCP-сервера одной командой
+
+## Настройки приложения
+
+Что настраивается внутри приложения и на каких платформах.
+
+- [Что где настраивается](settings/index.md) — карта: подписка, настройки, профиль
+- [Подключение](settings/connection.md) — режим работы, MTU, автоподключение, аварийное отключение
+- [Раздельная маршрутизация](settings/split-routing.md) — какие приложения и сайты идут мимо туннеля
+- [DNS](settings/dns.md) · [Локальный прокси](settings/local-proxy.md) · [Мультиплексирование](settings/multiplexing.md)
+- [Системные требования](settings/system-requirements.md) — минимальные версии ОС
 
 ## Документация для ИИ-ассистентов
 

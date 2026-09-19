@@ -10,8 +10,7 @@ Provider ID links a subscription to a **provider account** so the provider can s
 
 If several are provided, the **HTTP header** takes priority. You get your Provider ID (and the option to set a custom one) in the provider portal — see section 08.
 
-✓
-Without a Provider ID the subscription still works fully; the provider just gets no statistics. What **does** depend on an active Provider ID is listed below — the same tables are repeated at the [end of this page](#gating) for quick reference.
+✓ Without a Provider ID the subscription still works fully; the provider just gets no statistics. What **does** depend on an active Provider ID is listed below — the same tables are repeated at the [end of this page](#gating) for quick reference.
 
 ## 🔒Requires an active Provider ID
 

@@ -16,8 +16,7 @@ Add domains, IP addresses and subnets (one field takes both a single address lik
 
 The default matches how the old exclusion list behaved, so nothing changes for existing users after an update.
 
-⚠
-**Asterisks don't work.** `*.example.com` is treated as literal text and simply never matches. To cover a domain together with its subdomains, write `domain:example.com`.
+⚠ **Asterisks don't work.** `*.example.com` is treated as literal text and simply never matches. To cover a domain together with its subdomains, write `domain:example.com`.
 
 ### How domain entries match
 

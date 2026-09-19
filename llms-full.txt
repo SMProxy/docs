@@ -114,9 +114,7 @@ Paste an https://… link — the server returns the config body and headers.
 
 Scan a QR encoding a URL or an smproxy:// deep-link.
 
-⚡
-
-**Deep-link**
+⚡ **Deep-link**
 
 An smproxy://… link opened from a browser/message or pasted into the add form — resolved on all platforms.
 
@@ -128,22 +126,19 @@ The subscription body can be a list of `vless://…`, base64links, a base64 blob
 
 The subscription endpoint response is the **body** (server list) plus **metadata** (branding, expiry, updates). Metadata can be delivered **two ways**, and the client reads both.
 
-AHTTP response header
+**A.** HTTP response header
 
 `Profile-Title: My VPN`
 
-BComment line in the body
+**B.** Comment line in the body
 
 `#profile-title: My VPN`
 
-★
-**The HTTP header wins.** A `#key: value` line in the body is used only if there's no header of the same name. This lets you deliver metadata when you can't set headers (static hosting, Telegram files, etc.).
+★ **The HTTP header wins.** A `#key: value` line in the body is used only if there's no header of the same name. This lets you deliver metadata when you can't set headers (static hosting, Telegram files, etc.).
 
-⇄
-**On/off values.** Any header that switches a feature on or off accepts a family of equivalents, case-insensitive: `1` / `on` / `true` / `yes` all mean *enabled*, and `0` / `off` / `false` / `no` all mean *disabled*.
+⇄ **On/off values.** Any header that switches a feature on or off accepts a family of equivalents, case-insensitive: `1` / `on` / `true` / `yes` all mean *enabled*, and `0` / `off` / `false` / `no` all mean *disabled*.
 
-⚠
-**Bypass features: your setting wins over the user's.** For all four bypass headers — `s-fragment`, `s-dns`, `s-noise`, `s-resolve` — the value you send takes precedence over the user's own toggle, `off` included. The user's toggle only applies when you send nothing at all. This is deliberate: these parameters have to match what your server expects, and a user switching them on their own would simply break the connection.
+⚠ **Bypass features: your setting wins over the user's.** For all four bypass headers — `s-fragment`, `s-dns`, `s-noise`, `s-resolve` — the value you send takes precedence over the user's own toggle, `off` included. The user's toggle only applies when you send nothing at all. This is deliberate: these parameters have to match what your server expects, and a user switching them on their own would simply break the connection.
 
 ### Live subscription updates
 
@@ -231,8 +226,7 @@ Each key works both as a header `Key: value` and as a body line `#key: value`. *
 | `s-fragment`🔒 | TLS ClientHello fragmentation against SNI-based DPI (full reference — section 08). |
 | `s-dns`🔒 | DNS-over-HTTPS inside the tunnel: on / 1 — the built-in default resolver (dnsforge.de); a URL — that resolver; off / 0 — disable. → full details in section 08 |
 
-🔒
-Locked keys work **only with an active provider** — [see the full list](#gating).
+🔒 Locked keys work **only with an active provider** — [see the full list](#gating).
 
 ### Provider banner — `banner-*`
 
@@ -349,8 +343,7 @@ It is sent on every subscription fetch and whenever a routing profile is downloa
 
 A per-server caption shown under the server name **instead of** the default protocol label (`VLESS | TCP | Reality`). Use it to say something the label can't — *Netflix / streaming*, *for gaming*, *10 Gbps*. Unlike the keys above it is not sent per subscription: it rides with each individual server.
 
-🔒
-**Honored only while the provider id is active** — the same gating as `s-fragment` and `s-dns`. Without an active provider id the app falls back to the protocol label.
+🔒 **Honored only while the provider id is active** — the same gating as `s-fragment` and `s-dns`. Without an active provider id the app falls back to the protocol label.
 
 | Rule | Value |
 |---|---|
@@ -549,8 +542,7 @@ s-dns: crypt1/AbCd…
 
 Both separators are accepted — `crypt1/<base64>` and `crypt1:<base64>` — but **use the slash**: it matches the deep links, so there is one format to remember.
 
-⚠
-**This is obfuscation, not secrecy.** The key ships inside every client, so anyone who takes the app apart can read these values. It keeps the profile URL out of plain sight — away from a casual glance at traffic, or from being pasted into a chat — and nothing more. Do not put anything genuinely sensitive behind it.
+⚠ **This is obfuscation, not secrecy.** The key ships inside every client, so anyone who takes the app apart can read these values. It keeps the profile URL out of plain sight — away from a casual glance at traffic, or from being pasted into a chat — and nothing more. Do not put anything genuinely sensitive behind it.
 
 ### Deep links
 
@@ -574,8 +566,7 @@ The payload may also be passed as `?data=<base64>`. For routing links the target
 
 A **routing profile** is a full rule set: what goes straight out, what goes through the tunnel and what is blocked, plus optional split-DNS. It answers *“my subscription is a single `vless://` link, so there is no routing inside it”* — the profile carries routing separately from the servers.
 
-★
-**Format compatibility.** The profile format is the same one Happ uses, field names included. That's deliberate: profiles travel between apps as links and files, and interoperability beats our own naming.
+★ **Format compatibility.** The profile format is the same one Happ uses, field names included. That's deliberate: profiles travel between apps as links and files, and interoperability beats our own naming.
 
 ### The profile
 
@@ -732,12 +723,11 @@ the `s-resolve` header → the `RemoteDNSDomain` field of the active routing pro
 
 **WHY IT MATTERS**
 
-DPI systems often block by **SNI** (the destination domain) read from the **TLS ClientHello** — the first packet of every TLS/Reality handshake. **Fragmentation** splits that ClientHello into many tiny TCP segments with micro-delays, so DPI can't reassemble the SNI → can't see the domain → can't cut by domain. It runs entirely on the stock Xray core (a `freedom` outbound with `fragment` settings) — with no extra server or infrastructure.
+**D.** PI systems often block by **SNI** (the destination domain) read from the **TLS ClientHello** — the first packet of every TLS/Reality handshake. **Fragmentation** splits that ClientHello into many tiny TCP segments with micro-delays, so DPI can't reassemble the SNI → can't see the domain → can't cut by domain. It runs entirely on the stock Xray core (a `freedom` outbound with `fragment` settings) — with no extra server or infrastructure.
 
 The four parameters below solve different problems and are often used together.
 
-✓
-**The app configures everything for you.** You do NOT need to add a `fragment` outbound manually: when enabled, the app inserts it and routes all direct TLS/Reality traffic through it on ANY config, leaving multi-hop chains untouched — only the hop the DPI sees gets fragmented.
+✓ **The app configures everything for you.** You do NOT need to add a `fragment` outbound manually: when enabled, the app inserts it and routes all direct TLS/Reality traffic through it on ANY config, leaving multi-hop chains untouched — only the hop the DPI sees gets fragmented.
 
 ### 08.1 · `s-fragment` — TLS fragmentation
 
@@ -751,8 +741,7 @@ The four parameters below solve different problems and are often used together.
 
 Sent as the HTTP response header `s-fragment:` or as a body comment line `#s-fragment: packets=tlshello;length=50-100;interval=10-20`.
 
-🔒
-**Requires an active Provider ID.** Like any provider-controlled field, `s-fragment` is honoured only while your Provider ID is active. An inactive or unknown provider can't enable fragmentation on users' devices.
+🔒 **Requires an active Provider ID.** Like any provider-controlled field, `s-fragment` is honoured only while your Provider ID is active. An inactive or unknown provider can't enable fragmentation on users' devices.
 
 ### Parameters
 
@@ -870,8 +859,7 @@ The server address shown in the app comes from `peers[0].endpoint`. WireGuard ha
 | `s3 / s4` | Prefix size for the cookie and transport packets; optional — omit when the server does not set them |
 | `h1–h4` | Rewritten header types — without them the packets are recognised by signature. A single number or, for AmneziaWG 3.1 servers, a range "a-b" as a string ("h1": "1000-2000"); ranges are applied from Android 428, iOS/macOS/tvOS 2.0.10 (315) and desktop 203 — older builds accept numbers only |
 
-⚠
-`s1`–`s4` and `h1`–`h4` **must be identical on the server and in the client config**, otherwise the connection silently fails: the tunnel comes up but no traffic passes. `jc`, `jmin` and `jmax` do not have to match — each side sends its own junk.
+⚠ `s1`–`s4` and `h1`–`h4` **must be identical on the server and in the client config**, otherwise the connection silently fails: the tunnel comes up but no traffic passes. `jc`, `jmin` and `jmax` do not have to match — each side sends its own junk.
 
 **Server version — 3.1 and older.** The app is built on the AmneziaWG 3.1 branch and stays compatible with every earlier one, so there is nothing to upgrade on your side. Send only the parameters your server actually uses; anything you leave out keeps its default and is ignored.
 
@@ -1222,8 +1210,7 @@ Provider ID links a subscription to a **provider account** so the provider can s
 
 If several are provided, the **HTTP header** takes priority. You get your Provider ID (and the option to set a custom one) in the provider portal — see section 08.
 
-✓
-Without a Provider ID the subscription still works fully; the provider just gets no statistics. What **does** depend on an active Provider ID is listed below — the same tables are repeated at the [end of this page](#gating) for quick reference.
+✓ Without a Provider ID the subscription still works fully; the provider just gets no statistics. What **does** depend on an active Provider ID is listed below — the same tables are repeated at the [end of this page](#gating) for quick reference.
 
 ### 🔒Requires an active Provider ID
 
@@ -1562,8 +1549,7 @@ the provider's `s-resolve` header → the `RemoteDNSDomain` field of the active 
 
 Multiplexing carries several logical connections over one physical connection to the server. It can reduce handshake overhead, but it is not automatically better — leave both toggles off unless you have a reason.
 
-★
-**Mux and XMUX are independent mechanisms**, which is why there are two switches. Turning Mux off does not disable XMUX, and vice versa.
+★ **Mux and XMUX are independent mechanisms**, which is why there are two switches. Turning Mux off does not disable XMUX, and vice versa.
 
 ### Mux
 
@@ -1608,8 +1594,7 @@ Add domains, IP addresses and subnets (one field takes both a single address lik
 
 The default matches how the old exclusion list behaved, so nothing changes for existing users after an update.
 
-⚠
-**Asterisks don't work.** `*.example.com` is treated as literal text and simply never matches. To cover a domain together with its subdomains, write `domain:example.com`.
+⚠ **Asterisks don't work.** `*.example.com` is treated as literal text and simply never matches. To cover a domain together with its subdomains, write `domain:example.com`.
 
 #### How domain entries match
 
@@ -1703,8 +1688,7 @@ Sends junk data before the handshake so DPI can't recognise the start of the con
 | `Packet` | 50-100 — Junk packet size range, bytes |
 | `Delay` | 10-20 — Delay before the handshake, ms |
 
-⚠
-As with fragmentation, **the provider's setting takes precedence over yours** — including when the provider turns it off. That's deliberate: noise has to match what the server expects.
+⚠ As with fragmentation, **the provider's setting takes precedence over yours** — including when the provider turns it off. That's deliberate: noise has to match what the server expects.
 
 ### Server address over DoH
 

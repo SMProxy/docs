@@ -14,9 +14,7 @@ Paste an https://… link — the server returns the config body and headers.
 
 Scan a QR encoding a URL or an smproxy:// deep-link.
 
-⚡
-
-**Deep-link**
+⚡ **Deep-link**
 
 An smproxy://… link opened from a browser/message or pasted into the add form — resolved on all platforms.
 

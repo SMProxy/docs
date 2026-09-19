@@ -211,8 +211,7 @@ the provider's `s-resolve` header → the `RemoteDNSDomain` field of the active 
 
 Multiplexing carries several logical connections over one physical connection to the server. It can reduce handshake overhead, but it is not automatically better — leave both toggles off unless you have a reason.
 
-★
-**Mux and XMUX are independent mechanisms**, which is why there are two switches. Turning Mux off does not disable XMUX, and vice versa.
+★ **Mux and XMUX are independent mechanisms**, which is why there are two switches. Turning Mux off does not disable XMUX, and vice versa.
 
 ### Mux
 
@@ -257,8 +256,7 @@ Add domains, IP addresses and subnets (one field takes both a single address lik
 
 The default matches how the old exclusion list behaved, so nothing changes for existing users after an update.
 
-⚠
-**Asterisks don't work.** `*.example.com` is treated as literal text and simply never matches. To cover a domain together with its subdomains, write `domain:example.com`.
+⚠ **Asterisks don't work.** `*.example.com` is treated as literal text and simply never matches. To cover a domain together with its subdomains, write `domain:example.com`.
 
 #### How domain entries match
 
@@ -352,8 +350,7 @@ Sends junk data before the handshake so DPI can't recognise the start of the con
 | `Packet` | 50-100 — Junk packet size range, bytes |
 | `Delay` | 10-20 — Delay before the handshake, ms |
 
-⚠
-As with fragmentation, **the provider's setting takes precedence over yours** — including when the provider turns it off. That's deliberate: noise has to match what the server expects.
+⚠ As with fragmentation, **the provider's setting takes precedence over yours** — including when the provider turns it off. That's deliberate: noise has to match what the server expects.
 
 ### Server address over DoH
 
