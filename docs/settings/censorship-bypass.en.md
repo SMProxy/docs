@@ -13,7 +13,7 @@ Splits the TLS handshake so DPI systems can't match the SNI in a single packet. 
 | `interval` | 10-20 — delay between fragments, ms |
 | `maxSplit` | empty — optional cap on the number of fragments |
 
-Full technical reference and the provider-side header are in the [developer docs → TLS fragmentation](../dev-docs/index.md).
+Full technical reference and the provider-side header are in the [developer docs → TLS fragmentation](index.md).
 
 ## Noise packets
 

@@ -28,3 +28,5 @@ One place to check instead of hunting for the 🔒 marks. **Active** means the P
 | `geoipurl / geositeurl` | Geo database addresses — subscription response only |
 
 The same gating applies however the value arrives — an HTTP header, a `#key:` line in the body, or the provider account.
+
+This reference reflects current app behaviour. Verify exact format/base64 rules for individual headers against the server before publishing.

@@ -13,23 +13,32 @@
 ## В share-ссылках
 
 Внутри `#fragment`, после названия, через `?`:
-`vless://uuid@host:443?security=reality&type=tcp#🇳🇱 Нидерланды?serverDescription=0J3QsNC00ZHQttC90YvQuQ==`
+
+```
+vless://uuid@host:443?security=reality&type=tcp#🇳🇱 Нидерланды?serverDescription=0J3QsNC00ZHQttC90YvQuQ==
+```
 
 Тот же синтаксис работает для `vless://`, `trojan://`, `ss://` и `socks://`.
 
 ## В vmess-ссылках
 
 Поле внутри base64-закодированного JSON:
-`{ "ps": "🇳🇱 Нидерланды", "add": "host", "port": "443", "serverDescription": "0J3QsNC00ZHQttC90YvQuQ==" }`
+
+```
+{ "ps": "🇳🇱 Нидерланды", "add": "host", "port": "443", "serverDescription": "0J3QsNC00ZHQttC90YvQuQ==" }
+```
 
 ## В JSON-конфигах
 
 Внутри объекта `meta` рядом с `remarks` — здесь значение указывается **обычным текстом**, без base64:
-`{
-"remarks": "🇳🇱 Нидерланды",
-"meta": { "serverDescription": "Netflix / стриминг" },
-"outbounds": [ … ]
-}`
+
+```
+{
+  "remarks": "🇳🇱 Нидерланды",
+  "meta": { "serverDescription": "Netflix / стриминг" },
+  "outbounds": [ … ]
+}
+```
 
 В ссылках значение, которое не является корректным base64 или декодируется в пустоту, игнорируется — сервер сохраняет метку протокола, а не показывает сломанный текст.
 

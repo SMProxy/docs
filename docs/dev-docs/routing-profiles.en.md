@@ -7,21 +7,23 @@ A **routing profile** is a full rule set: what goes straight out, what goes thro
 
 ## The profile
 
-`{
-"Name": "Bypass RU",
-"GlobalProxy": true,
-"DirectSites": ["geosite:category-ru", "domain:gosuslugi.ru"],
-"DirectIp": ["geoip:ru", "192.168.0.0/16"],
-"ProxySites": ["geosite:youtube"],
-"BlockSites": ["geosite:category-ads-all"],
-"RemoteDNSType": "DoH", "RemoteDNSDomain": "https://dnsforge.de/dns-query",
-"DomesticDNSType": "DoU", "DomesticDNSIP": "77.88.8.8",
-"DnsHosts": { "example.com": "1.2.3.4" },
-"DomainStrategy": "IPIfNonMatch",
-"UpdateUrl": "https://example.com/routing.json",
-"UpdateInterval": 24,
-"LastUpdated": 1756600000
-}`
+```
+{
+  "Name": "Bypass RU",
+  "GlobalProxy": true,
+  "DirectSites": ["geosite:category-ru", "domain:gosuslugi.ru"],
+  "DirectIp":    ["geoip:ru", "192.168.0.0/16"],
+  "ProxySites":  ["geosite:youtube"],
+  "BlockSites":  ["geosite:category-ads-all"],
+  "RemoteDNSType": "DoH", "RemoteDNSDomain": "https://dnsforge.de/dns-query",
+  "DomesticDNSType": "DoU", "DomesticDNSIP": "77.88.8.8",
+  "DnsHosts": { "example.com": "1.2.3.4" },
+  "DomainStrategy": "IPIfNonMatch",
+  "UpdateUrl": "https://example.com/routing.json",
+  "UpdateInterval": 24,
+  "LastUpdated": 1756600000
+}
+```
 
 | Field | Meaning |
 |---|---|
@@ -64,22 +66,18 @@ How the resolvers are used:
 - **Client support for arrays:** SMProxy from Android 411 / iOS, macOS, tvOS 305 / Windows, Linux 193. Happ, INCY and older SMProxy builds read only the string form — send a string unless you know your users are updated.
 
 **String or array — an SMProxy extension.** `RemoteDNSDomain`, `RemoteDNSIP`, `DomesticDNSDomain` and `DomesticDNSIP` each accept a single string (the classic form, compatible with Happ/INCY) or an array of strings:
-`"RemoteDNSDomain": ["https://dns1.example/dns-query", "https://dns2.example/dns-query"],
-"RemoteDNSIP": ["1.2.3.4", "5.6.7.8"]`
+
+```
+"RemoteDNSDomain": ["https://dns1.example/dns-query", "https://dns2.example/dns-query"],
+"RemoteDNSIP":     ["1.2.3.4", "5.6.7.8"]
+```
 
 Order = priority: the core queries resolvers top-down, so the second entry is the fallback for the first. `*DNSIP[i]` is the bootstrap address for `*DNSDomain[i]`; an IP without a paired domain acts as a plain resolver.
 
 ## Version guard — `LastUpdated`
 
 When a profile with the same `Name` arrives **automatically** (subscription headers, an `UpdateUrl` refresh, a link), it replaces the stored one **only if its `LastUpdated` is greater**. If either side has no timestamp, the profile is replaced unconditionally. Bump the value whenever you change the profile. Manual imports from the app UI always apply.
-[
-🧩
-
-Don't write the JSON by hand
-The builder assembles a profile from plain fields and gives you the JSON, an smproxy://routing/onadd/… link and its QR code. Everything runs in your browser.
-
-Routing builder →
-](routing-link.html)
+[🧩 — Don't write the JSON by hand — The builder assembles a profile from plain fields and gives you the JSON, an smproxy://routing/onadd/… link and its QR code. Everything runs in your browser. — Routing builder →](https://smproxy.io/routing-link.html)
 
 ## Handing a profile to the user
 
@@ -118,9 +116,12 @@ A profile arriving from a subscription is **added to the list but not switched o
 The payload may be `crypt1/<base64>`-encrypted, like any other header value.
 
 The same commands are also accepted as a **bare line in the subscription body**, right among the server links (INCY-compatible):
-`vless://uuid@server1:443?security=tls#Server1
+
+```
+vless://uuid@server1:443?security=tls#Server1
 vmess://eyJhZGQiOiAic2VydmVyMi...
-incy://routing/onadd/ewogICJOYW1lIjogIl...`
+incy://routing/onadd/ewogICJOYW1lIjogIl...
+```
 
 A real HTTP header, or an explicit `#routing:` body header, takes precedence over a bare line.
 

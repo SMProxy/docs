@@ -10,8 +10,10 @@ How to verify
 2Add the TXT record shown on the page.
 3Press **Check**. DNS does not propagate instantly — if the first attempt fails, wait a couple of minutes and try again.
 
-`Name: smproxy-verification.your-domain.com
-Value: 8f3a91c24b774c1e9a025e6d1f0b7c33`
+```
+Name:  smproxy-verification.your-domain.com
+Value: 8f3a91c24b774c1e9a025e6d1f0b7c33
+```
 
 ☁️
 **Cloudflare shortcut.** If your DNS is on Cloudflare, press **Add via Cloudflare** instead. You are taken to Cloudflare's consent screen, we create the TXT record for you, and the domain is verified straight away — no copying required. We ask for DNS access only, and the record stays in place afterwards.

@@ -58,7 +58,10 @@ Values: `on` / `1` uses the default resolver (dnsforge.de); `off` / `0` disables
 Where even the resolver's own domain is poisoned, add a bootstrap IP with `;ip=…` — for example `https://dnsforge.de/dns-query;ip=49.12.67.122`. The original domain stays as SNI, so TLS/Reality still validate. If the resolver doesn't answer within a second and a half the normal lookup is used — the parameter can only help, never block the connection.
 
 **Several resolvers** can be listed, separated by commas, each with its own bootstrap IP — they are tried in order until one answers. A single address behaves exactly as before: it is the same format without commas.
-`s-resolve: https://a.example/dns-query;ip=1.2.3.4, https://b.example/dns-query;ip=5.6.7.8`
+
+```
+s-resolve: https://a.example/dns-query;ip=1.2.3.4, https://b.example/dns-query;ip=5.6.7.8
+```
 
 A list beats the app's built-in set: you name the resolvers you *know* work on your users' networks, which the built-in list cannot know. It also can't be switched on by a header at all — only by the user's own toggle.
 

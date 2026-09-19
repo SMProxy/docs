@@ -7,21 +7,23 @@
 
 ## Профиль
 
-`{
-"Name": "Bypass RU",
-"GlobalProxy": true,
-"DirectSites": ["geosite:category-ru", "domain:gosuslugi.ru"],
-"DirectIp": ["geoip:ru", "192.168.0.0/16"],
-"ProxySites": ["geosite:youtube"],
-"BlockSites": ["geosite:category-ads-all"],
-"RemoteDNSType": "DoH", "RemoteDNSDomain": "https://dnsforge.de/dns-query",
-"DomesticDNSType": "DoU", "DomesticDNSIP": "77.88.8.8",
-"DnsHosts": { "example.com": "1.2.3.4" },
-"DomainStrategy": "IPIfNonMatch",
-"UpdateUrl": "https://example.com/routing.json",
-"UpdateInterval": 24,
-"LastUpdated": 1756600000
-}`
+```
+{
+  "Name": "Bypass RU",
+  "GlobalProxy": true,
+  "DirectSites": ["geosite:category-ru", "domain:gosuslugi.ru"],
+  "DirectIp":    ["geoip:ru", "192.168.0.0/16"],
+  "ProxySites":  ["geosite:youtube"],
+  "BlockSites":  ["geosite:category-ads-all"],
+  "RemoteDNSType": "DoH", "RemoteDNSDomain": "https://dnsforge.de/dns-query",
+  "DomesticDNSType": "DoU", "DomesticDNSIP": "77.88.8.8",
+  "DnsHosts": { "example.com": "1.2.3.4" },
+  "DomainStrategy": "IPIfNonMatch",
+  "UpdateUrl": "https://example.com/routing.json",
+  "UpdateInterval": 24,
+  "LastUpdated": 1756600000
+}
+```
 
 | Поле | Значение |
 |---|---|
@@ -64,22 +66,18 @@
 - **Поддержка массивов клиентами:** SMProxy начиная с Android 411 / iOS, macOS, tvOS 305 / Windows, Linux 193. Happ, INCY и старые сборки SMProxy читают только строку — присылайте строку, если не уверены, что пользователи обновились.
 
 **Строка или массив — расширение SMProxy.** `RemoteDNSDomain`, `RemoteDNSIP`, `DomesticDNSDomain` и `DomesticDNSIP` принимают либо одну строку (классический формат, совместимый с Happ/INCY), либо массив строк:
-`"RemoteDNSDomain": ["https://dns1.example/dns-query", "https://dns2.example/dns-query"],
-"RemoteDNSIP": ["1.2.3.4", "5.6.7.8"]`
+
+```
+"RemoteDNSDomain": ["https://dns1.example/dns-query", "https://dns2.example/dns-query"],
+"RemoteDNSIP":     ["1.2.3.4", "5.6.7.8"]
+```
 
 Порядок = приоритет: ядро опрашивает резолверы сверху вниз, вторая запись — запасная для первой. `*DNSIP[i]` — bootstrap-адрес для `*DNSDomain[i]`; IP без парного домена работает как обычный резолвер.
 
 ## Защита от отката — `LastUpdated`
 
 Когда профиль с тем же `Name` приходит **автоматически** (заголовки подписки, обновление по `UpdateUrl`, ссылка), он заменяет сохранённый **только если его `LastUpdated` больше**. Если метки нет с одной из сторон, профиль заменяется безусловно. Увеличивайте значение при каждом изменении профиля. Ручной импорт из интерфейса приложения применяется всегда.
-[
-🧩
-
-Не пишите JSON руками
-Конструктор соберёт профиль из обычных полей и сразу даст JSON, ссылку smproxy://routing/onadd/… и QR-код. Всё считается в браузере.
-
-Конструктор профиля →
-](routing-link-ru.html)
+[🧩 — Не пишите JSON руками — Конструктор соберёт профиль из обычных полей и сразу даст JSON, ссылку smproxy://routing/onadd/… и QR-код. Всё считается в браузере. — Конструктор профиля →](https://smproxy.io/routing-link-ru.html)
 
 ## Как передать профиль пользователю
 
@@ -118,9 +116,12 @@
 Полезная нагрузка может быть зашифрована как `crypt1/<base64>` — как и любое другое значение заголовка.
 
 Те же команды принимаются и **отдельной строкой в теле подписки**, прямо среди ссылок на серверы (совместимо с INCY):
-`vless://uuid@server1:443?security=tls#Server1
+
+```
+vless://uuid@server1:443?security=tls#Server1
 vmess://eyJhZGQiOiAic2VydmVyMi...
-incy://routing/onadd/ewogICJOYW1lIjogIl...`
+incy://routing/onadd/ewogICJOYW1lIjogIl...
+```
 
 Настоящий HTTP-заголовок или явный заголовок в теле `#routing:` важнее строки без префикса.
 

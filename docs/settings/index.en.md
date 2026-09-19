@@ -2,7 +2,7 @@
 
 SMProxy has two independent layers of configuration — don't confuse them. The **provider's** configuration always owns routing, chains, balancers and DNS rules. **App settings** only adjust how the client behaves around that configuration.
 
-[](../dev-docs/index.md)
+[](index.md)
 
 | Layer | Controlled by · documented in |
 |---|---|

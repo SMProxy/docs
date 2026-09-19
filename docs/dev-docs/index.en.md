@@ -9,5 +9,9 @@ It's a universal client: it imports a config and connects. Everything else — b
 Reading these docs with an AI assistant
 
 This documentation is published as a machine-readable source, so Claude Code, Cursor, Codex and other MCP clients can read the real header formats and deep links instead of guessing them.
-`claude mcp add --transport http smproxy-docs https://smproxy.gitbook.io/smproxy/~gitbook/mcp`
+
+```
+claude mcp add --transport http smproxy-docs https://gitmcp.io/SMProxy/docs
+```
+
 [Setup for other clients →](ai-assistants.md)

@@ -8,7 +8,7 @@
 
 SMProxy has two independent layers of configuration — don't confuse them. The **provider's** configuration always owns routing, chains, balancers and DNS rules. **App settings** only adjust how the client behaves around that configuration.
 
-[](../dev-docs/index.md)
+[](index.md)
 
 | Layer | Controlled by · documented in |
 |---|---|
@@ -88,13 +88,13 @@ WireGuard / AmneziaWG · Android 400, iOS / macOS / tvOS 295, desktop 182 and la
 
 When a WireGuard or AmneziaWG tunnel is up but the server stays silent, the main screen shows a banner: *“The server is not answering the handshake — still retrying. If it never connects, contact your provider: keys, Endpoint and AmneziaWG parameters must match the server.”*
 
-- •Appears about 20–30 seconds after connecting; the app keeps retrying in the background.
+- Appears about 20–30 seconds after connecting; the app keeps retrying in the background.
 
-- •Disappears on its own as soon as real traffic starts flowing, on disconnect, or when you switch servers.
+- Disappears on its own as soon as real traffic starts flowing, on disconnect, or when you switch servers.
 
-- •The check is passive: the app reads its own traffic counters and never sends probe requests.
+- The check is passive: the app reads its own traffic counters and never sends probe requests.
 
-- •If the banner never goes away, the config does not match the server — wrong keys, Endpoint, or AmneziaWG obfuscation parameters (`S1`/`S2`, `H1`–`H4`, `Jc`…). Ask your provider for a corrected config.
+- If the banner never goes away, the config does not match the server — wrong keys, Endpoint, or AmneziaWG obfuscation parameters (`S1`/`S2`, `H1`–`H4`, `Jc`…). Ask your provider for a corrected config.
 
 ---
 
@@ -288,14 +288,11 @@ The picker shows each app's icon, name and package name, with search and a “sh
 
 Worth knowing
 
-•
-Changing the mode or the list takes effect after reconnecting — the app tells you instead of restarting the tunnel behind your back.
+- Changing the mode or the list takes effect after reconnecting — the app tells you instead of restarting the tunnel behind your back.
 
-•
-In “only list” mode with an empty list, nothing goes through the tunnel at all and the VPN is effectively off. The app warns about this in the interface.
+- In “only list” mode with an empty list, nothing goes through the tunnel at all and the VPN is effectively off. The app warns about this in the interface.
 
-•
-Whatever the mode, the app's own service addresses and the hosts of your subscriptions always stay in the tunnel — otherwise a subscription refresh would leave over the direct connection. You don't need to add them by hand.
+- Whatever the mode, the app's own service addresses and the hosts of your subscriptions always stay in the tunnel — otherwise a subscription refresh would leave over the direct connection. You don't need to add them by hand.
 
 ---
 
@@ -317,7 +314,7 @@ A **routing profile** is a complete rule set — what goes straight out, what go
 | **Do not apply** | No routing at all for this subscription, even if a global profile is on |
 | **A profile name** | That profile applies whenever you connect to this subscription's servers |
 
-The routing rules above keep working independently of profiles. The profile format and how providers hand them out are in the [developer docs → routing profiles](../dev-docs/index.md).
+The routing rules above keep working independently of profiles. The profile format and how providers hand them out are in the [developer docs → routing profiles](index.md).
 
 ---
 
@@ -336,7 +333,7 @@ Splits the TLS handshake so DPI systems can't match the SNI in a single packet. 
 | `interval` | 10-20 — delay between fragments, ms |
 | `maxSplit` | empty — optional cap on the number of fragments |
 
-Full technical reference and the provider-side header are in the [developer docs → TLS fragmentation](../dev-docs/index.md).
+Full technical reference and the provider-side header are in the [developer docs → TLS fragmentation](index.md).
 
 ### Noise packets
 
@@ -466,13 +463,13 @@ Sharing sends a file rather than pasted text, so long logs arrive as an attachme
 | **Windows** | Windows 10 or 11 (64-bit) | x64 | Signed installer (.exe) |
 | **Linux** | glibc-based distros | x86_64, aarch64 | .deb, .rpm |
 
-- •Windows installs a TUN driver and therefore requires administrator rights during installation.
+- Windows installs a TUN driver and therefore requires administrator rights during installation.
 
-- •**Windows 7, 8 and 8.**1 are not supported, nor is 32-bit Windows. The app is built on Electron 33, which runs only on Windows 10 and newer, 64-bit; on an older or 32-bit system the executable is not even recognised as a Windows application. From desktop build 202 the installer checks this first and stops with a clear message instead of installing a copy that cannot start.
+- Windows 7, 8 and 8.1 are not supported, nor is 32-bit Windows. The app is built on Electron 33, which runs only on Windows 10 and newer, 64-bit; on an older or 32-bit system the executable is not even recognised as a Windows application. From desktop build 202 the installer checks this first and stops with a clear message instead of installing a copy that cannot start.
 
-- •Linux packages install a small root helper service, so connecting doesn't prompt for a password every time. Proxy-only mode needs no root at all.
+- Linux packages install a small root helper service, so connecting doesn't prompt for a password every time. Proxy-only mode needs no root at all.
 
-- •Android requires the system VPN permission, granted once on first connect. Devices with aggressive battery management may need SMProxy excluded from optimisation for the tunnel to survive long background periods; the always-on option makes this more robust.
+- Android requires the system VPN permission, granted once on first connect. Devices with aggressive battery management may need SMProxy excluded from optimisation for the tunnel to survive long background periods; the always-on option makes this more robust.
 
 ### Code signing
 

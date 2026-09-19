@@ -16,4 +16,4 @@ A **routing profile** is a complete rule set — what goes straight out, what go
 | **Do not apply** | No routing at all for this subscription, even if a global profile is on |
 | **A profile name** | That profile applies whenever you connect to this subscription's servers |
 
-The routing rules above keep working independently of profiles. The profile format and how providers hand them out are in the [developer docs → routing profiles](../dev-docs/index.md).
+The routing rules above keep working independently of profiles. The profile format and how providers hand them out are in the [developer docs → routing profiles](index.md).

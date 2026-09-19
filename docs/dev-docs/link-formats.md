@@ -26,15 +26,19 @@
 - **base64** того же списка;
 - **JSON** — полный конфиг xray или контейнер с несколькими серверами WireGuard/AmneziaWG:
 
-`{"type":"amneziawg","version":1,"servers":[
-{"name":"Germany","config":"<base64 of .conf>"}]}`
+```
+{"type":"amneziawg","version":1,"servers":[
+  {"name":"Germany","config":"<base64 of .conf>"}]}
+```
 
 `type` принимается как `amneziawg`, `awg`, `wireguard` или `wg`. Битая запись пропускается, а не рушит всю подписку.
 
 ## Зашифрованные значения заголовков
 
 Значения заголовков можно передавать в закрытом виде — чтобы ссылки и настройки не расходились в открытую. **Любой** заголовок подписки может нести значение в зашифрованном виде — с тем же префиксом `crypt1/`, что и deep-links:
-`routing-update-url: crypt1/<base64>
+
+```
+routing-update-url: crypt1/<base64>
 routing: crypt1/<base64>
 autorouting: crypt1/<base64>
 s-dns: crypt1/<base64>
@@ -42,20 +46,25 @@ s-fragment: crypt1/<base64>
 s-resolve: crypt1/<base64>
 s-noise: crypt1/<base64>
 new-url: crypt1/<base64>
-s-siteurl: crypt1/<base64>`
+s-siteurl: crypt1/<base64>
+```
 
 Клиент отрезает префикс, расшифровывает и дальше работает с результатом так же, как если бы он пришёл открытым текстом. **Без префикса ничего не меняется** — существующие подписки продолжают работать как есть. Шифрование **необязательное и по-заголовочное**: в одном ответе можно свободно смешивать зашифрованные и открытые значения.
 
 **Шифрование — ровно то же, что у ссылок `smproxy://crypt1/…`**: AES-256-GCM, `nonce || ciphertext || tag`, base64, под тем же общим ключом. Панели, которая уже выдаёт такие ссылки, новый код не нужен: зашифруйте значение, добавьте префикс `crypt1/` и положите в заголовок.
 
 Чтобы получить зашифрованное значение вообще без кода, используйте тот же генератор, что делает ссылки — он вернёт `smproxy://crypt1/<encrypted>`; возьмите всё после `smproxy://`, это и есть `crypt1/<base64>`, что ждёт заголовок.
-`POST https://provider.smproxy.io/public/crypto-link
+
+```
+POST https://provider.smproxy.io/public/crypto-link
 { "url": "https://example.com/routing.json" }
 
 → { "link": "smproxy://crypt1/AbCd…" }
 
 routing-update-url: crypt1/AbCd…
-s-dns: crypt1/AbCd…`
+s-dns: crypt1/AbCd…
+```
+
 [Генератор зашифрованных ссылок →](https://provider.smproxy.io/provider/crypto-link?lang=ru)
 
 Принимаются оба разделителя — `crypt1/<base64>` и `crypt1:<base64>` — но **используйте слэш**: так же, как в deep-links, и формат один на всё.

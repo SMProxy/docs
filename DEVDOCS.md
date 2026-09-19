@@ -15,7 +15,11 @@ It's a universal client: it imports a config and connects. Everything else — b
 Reading these docs with an AI assistant
 
 This documentation is published as a machine-readable source, so Claude Code, Cursor, Codex and other MCP clients can read the real header formats and deep links instead of guessing them.
-`claude mcp add --transport http smproxy-docs https://smproxy.gitbook.io/smproxy/~gitbook/mcp`
+
+```
+claude mcp add --transport http smproxy-docs https://gitmcp.io/SMProxy/docs
+```
+
 [Setup for other clients →](ai-assistants.md)
 
 ---
@@ -85,6 +89,8 @@ One place to check instead of hunting for the 🔒 marks. **Active** means the P
 | `geoipurl / geositeurl` | Geo database addresses — subscription response only |
 
 The same gating applies however the value arrives — an HTTP header, a `#key:` line in the body, or the provider account.
+
+This reference reflects current app behaviour. Verify exact format/base64 rules for individual headers against the server before publishing.
 
 ---
 
@@ -303,7 +309,9 @@ All header names are case-insensitive.
 
 ### `User-Agent` — one format on every platform
 
-`SMProxy/<marketing version>/<build>-<OS>`
+```
+SMProxy/<marketing version>/<build>-<OS>
+```
 
 | Platform | Example |
 |---|---|
@@ -315,7 +323,10 @@ All header names are case-insensitive.
 | Linux | `SMProxy/2.0.2/198-Linux` |
 
 It is sent on every subscription fetch and whenever a routing profile is downloaded by URL. **The build number is what you gate on** — the third segment grows on every release and never repeats, while the marketing version can stay the same across several builds. A panel that serves different content to different builds should parse it like this:
-`^SMProxy/[^/]+/(\d+)-(Android|iOS|macOS|tvOS|Windows|Linux)$`
+
+```
+^SMProxy/[^/]+/(\d+)-(Android|iOS|macOS|tvOS|Windows|Linux)$
+```
 
 ---
 
@@ -334,23 +345,32 @@ A per-server caption shown under the server name **instead of** the default prot
 ### In share links
 
 Inside the `#fragment`, after the title, separated by `?`:
-`vless://uuid@host:443?security=reality&type=tcp#🇳🇱 Netherlands?serverDescription=TmV0ZmxpeCAvIHN0cmVhbWluZw==`
+
+```
+vless://uuid@host:443?security=reality&type=tcp#🇳🇱 Netherlands?serverDescription=TmV0ZmxpeCAvIHN0cmVhbWluZw==
+```
 
 The same syntax works for `vless://`, `trojan://`, `ss://` and `socks://`.
 
 ### In vmess links
 
 A field inside the base64-encoded JSON body:
-`{ "ps": "🇳🇱 Netherlands", "add": "host", "port": "443", "serverDescription": "TmV0ZmxpeCAvIHN0cmVhbWluZw==" }`
+
+```
+{ "ps": "🇳🇱 Netherlands", "add": "host", "port": "443", "serverDescription": "TmV0ZmxpeCAvIHN0cmVhbWluZw==" }
+```
 
 ### In JSON configs
 
 Inside a `meta` object next to `remarks` — here the value is **plain text**, not base64:
-`{
-"remarks": "🇳🇱 Netherlands",
-"meta": { "serverDescription": "Netflix / streaming" },
-"outbounds": [ … ]
-}`
+
+```
+{
+  "remarks": "🇳🇱 Netherlands",
+  "meta": { "serverDescription": "Netflix / streaming" },
+  "outbounds": [ … ]
+}
+```
 
 In links, a value that isn't valid base64, or decodes to nothing, is ignored — the server keeps its protocol label rather than showing broken text.
 
@@ -465,15 +485,19 @@ A subscription URL may return:
 - **base64** of that same list;
 - **JSON** — a full xray config, or a container with several WireGuard/AmneziaWG servers:
 
-`{"type":"amneziawg","version":1,"servers":[
-{"name":"Germany","config":"<base64 of .conf>"}]}`
+```
+{"type":"amneziawg","version":1,"servers":[
+  {"name":"Germany","config":"<base64 of .conf>"}]}
+```
 
 `type` is accepted as `amneziawg`, `awg`, `wireguard` or `wg`. A broken entry is skipped rather than failing the whole subscription.
 
 ### Encrypted header values
 
 Header values can be sent in a closed form, so links and settings don't travel around in the open. **Any** subscription header may carry its value encrypted, using the same `crypt1/` prefix as the deep links:
-`routing-update-url: crypt1/<base64>
+
+```
+routing-update-url: crypt1/<base64>
 routing: crypt1/<base64>
 autorouting: crypt1/<base64>
 s-dns: crypt1/<base64>
@@ -481,20 +505,25 @@ s-fragment: crypt1/<base64>
 s-resolve: crypt1/<base64>
 s-noise: crypt1/<base64>
 new-url: crypt1/<base64>
-s-siteurl: crypt1/<base64>`
+s-siteurl: crypt1/<base64>
+```
 
 The client strips the prefix, decrypts the payload and then treats the result exactly as if it had arrived in the clear. **Without the prefix nothing changes** — existing subscriptions keep working untouched. Encryption is **optional and per-header**: a single response can freely mix encrypted and plain values.
 
 **The encryption is exactly the one used by `smproxy://crypt1/…` links** — AES-256-GCM, `nonce || ciphertext || tag`, base64-encoded, under the same shared key. A panel that already issues those links needs no new code: encrypt the value, prefix it with `crypt1/`, and put it in the header.
 
 To get an encrypted value without writing any code, use the same generator that produces the links — it returns `smproxy://crypt1/<encrypted>`; take everything after `smproxy://`, that is `crypt1/<base64>`, exactly what the header expects.
-`POST https://provider.smproxy.io/public/crypto-link
+
+```
+POST https://provider.smproxy.io/public/crypto-link
 { "url": "https://example.com/routing.json" }
 
 → { "link": "smproxy://crypt1/AbCd…" }
 
 routing-update-url: crypt1/AbCd…
-s-dns: crypt1/AbCd…`
+s-dns: crypt1/AbCd…
+```
+
 [Encrypted link generator →](https://provider.smproxy.io/provider/crypto-link?lang=en)
 
 Both separators are accepted — `crypt1/<base64>` and `crypt1:<base64>` — but **use the slash**: it matches the deep links, so there is one format to remember.
@@ -529,21 +558,23 @@ A **routing profile** is a full rule set: what goes straight out, what goes thro
 
 ### The profile
 
-`{
-"Name": "Bypass RU",
-"GlobalProxy": true,
-"DirectSites": ["geosite:category-ru", "domain:gosuslugi.ru"],
-"DirectIp": ["geoip:ru", "192.168.0.0/16"],
-"ProxySites": ["geosite:youtube"],
-"BlockSites": ["geosite:category-ads-all"],
-"RemoteDNSType": "DoH", "RemoteDNSDomain": "https://dnsforge.de/dns-query",
-"DomesticDNSType": "DoU", "DomesticDNSIP": "77.88.8.8",
-"DnsHosts": { "example.com": "1.2.3.4" },
-"DomainStrategy": "IPIfNonMatch",
-"UpdateUrl": "https://example.com/routing.json",
-"UpdateInterval": 24,
-"LastUpdated": 1756600000
-}`
+```
+{
+  "Name": "Bypass RU",
+  "GlobalProxy": true,
+  "DirectSites": ["geosite:category-ru", "domain:gosuslugi.ru"],
+  "DirectIp":    ["geoip:ru", "192.168.0.0/16"],
+  "ProxySites":  ["geosite:youtube"],
+  "BlockSites":  ["geosite:category-ads-all"],
+  "RemoteDNSType": "DoH", "RemoteDNSDomain": "https://dnsforge.de/dns-query",
+  "DomesticDNSType": "DoU", "DomesticDNSIP": "77.88.8.8",
+  "DnsHosts": { "example.com": "1.2.3.4" },
+  "DomainStrategy": "IPIfNonMatch",
+  "UpdateUrl": "https://example.com/routing.json",
+  "UpdateInterval": 24,
+  "LastUpdated": 1756600000
+}
+```
 
 | Field | Meaning |
 |---|---|
@@ -586,22 +617,18 @@ How the resolvers are used:
 - **Client support for arrays:** SMProxy from Android 411 / iOS, macOS, tvOS 305 / Windows, Linux 193. Happ, INCY and older SMProxy builds read only the string form — send a string unless you know your users are updated.
 
 **String or array — an SMProxy extension.** `RemoteDNSDomain`, `RemoteDNSIP`, `DomesticDNSDomain` and `DomesticDNSIP` each accept a single string (the classic form, compatible with Happ/INCY) or an array of strings:
-`"RemoteDNSDomain": ["https://dns1.example/dns-query", "https://dns2.example/dns-query"],
-"RemoteDNSIP": ["1.2.3.4", "5.6.7.8"]`
+
+```
+"RemoteDNSDomain": ["https://dns1.example/dns-query", "https://dns2.example/dns-query"],
+"RemoteDNSIP":     ["1.2.3.4", "5.6.7.8"]
+```
 
 Order = priority: the core queries resolvers top-down, so the second entry is the fallback for the first. `*DNSIP[i]` is the bootstrap address for `*DNSDomain[i]`; an IP without a paired domain acts as a plain resolver.
 
 ### Version guard — `LastUpdated`
 
 When a profile with the same `Name` arrives **automatically** (subscription headers, an `UpdateUrl` refresh, a link), it replaces the stored one **only if its `LastUpdated` is greater**. If either side has no timestamp, the profile is replaced unconditionally. Bump the value whenever you change the profile. Manual imports from the app UI always apply.
-[
-🧩
-
-Don't write the JSON by hand
-The builder assembles a profile from plain fields and gives you the JSON, an smproxy://routing/onadd/… link and its QR code. Everything runs in your browser.
-
-Routing builder →
-](routing-link.html)
+[🧩 — Don't write the JSON by hand — The builder assembles a profile from plain fields and gives you the JSON, an smproxy://routing/onadd/… link and its QR code. Everything runs in your browser. — Routing builder →](https://smproxy.io/routing-link.html)
 
 ### Handing a profile to the user
 
@@ -640,9 +667,12 @@ A profile arriving from a subscription is **added to the list but not switched o
 The payload may be `crypt1/<base64>`-encrypted, like any other header value.
 
 The same commands are also accepted as a **bare line in the subscription body**, right among the server links (INCY-compatible):
-`vless://uuid@server1:443?security=tls#Server1
+
+```
+vless://uuid@server1:443?security=tls#Server1
 vmess://eyJhZGQiOiAic2VydmVyMi...
-incy://routing/onadd/ewogICJOYW1lIjogIl...`
+incy://routing/onadd/ewogICJOYW1lIjogIl...
+```
 
 A real HTTP header, or an explicit `#routing:` body header, takes precedence over a bare line.
 
@@ -735,7 +765,10 @@ Values: `on` / `1` uses the default resolver (dnsforge.de); `off` / `0` disables
 Where even the resolver's own domain is poisoned, add a bootstrap IP with `;ip=…` — for example `https://dnsforge.de/dns-query;ip=49.12.67.122`. The original domain stays as SNI, so TLS/Reality still validate. If the resolver doesn't answer within a second and a half the normal lookup is used — the parameter can only help, never block the connection.
 
 **Several resolvers** can be listed, separated by commas, each with its own bootstrap IP — they are tried in order until one answers. A single address behaves exactly as before: it is the same format without commas.
-`s-resolve: https://a.example/dns-query;ip=1.2.3.4, https://b.example/dns-query;ip=5.6.7.8`
+
+```
+s-resolve: https://a.example/dns-query;ip=1.2.3.4, https://b.example/dns-query;ip=5.6.7.8
+```
 
 A list beats the app's built-in set: you name the resolvers you *know* work on your users' networks, which the built-in list cannot know. It also can't be switched on by a header at all — only by the user's own toggle.
 
@@ -761,43 +794,49 @@ WireGuard and AmneziaWG servers behave like any others: they sit in the same lis
 ### Option A — in a JSON subscription
 
 A normal Xray config whose outbound has `"protocol": "wireguard"`:
-`{
-"remarks": "🇳🇱 Netherlands — WG",
-"outbounds": [{
-"tag": "proxy",
-"protocol": "wireguard",
-"settings": {
-"secretKey": "<client private key>",
-"address": ["10.0.0.2/32"],
-"mtu": 1420,
-"peers": [{
-"publicKey": "<server public key>",
-"preSharedKey": "<optional>",
-"endpoint": "example.com:51820",
-"allowedIPs": ["0.0.0.0/0", "::/0"],
-"keepAlive": 25
-}]
+
+```
+{
+  "remarks": "🇳🇱 Netherlands — WG",
+  "outbounds": [{
+    "tag": "proxy",
+    "protocol": "wireguard",
+    "settings": {
+      "secretKey": "<client private key>",
+      "address": ["10.0.0.2/32"],
+      "mtu": 1420,
+      "peers": [{
+        "publicKey": "<server public key>",
+        "preSharedKey": "<optional>",
+        "endpoint": "example.com:51820",
+        "allowedIPs": ["0.0.0.0/0", "::/0"],
+        "keepAlive": 25
+      }]
+    }
+  }]
 }
-}]
-}`
+```
 
 The server address shown in the app comes from `peers[0].endpoint`. WireGuard has no `vnext` or `servers` block — the endpoint string is the only place the host lives.
 
 **AmneziaWG fields.** The same outbound accepts obfuscation parameters — add them next to the usual ones. They are **only for AmneziaWG**; for plain WireGuard leave them out entirely (any zero value is ignored and the connection behaves exactly as before).
-`{
-"protocol": "wireguard",
-"settings": {
-"secretKey": "…",
-"address": ["10.66.66.17/32"],
-"mtu": 1420,
-"jc": 4, "jmin": 40, "jmax": 70,
-"s1": 15, "s2": 25, "s3": 0, "s4": 0,
-"h1": 1111111, "h2": 2222222, "h3": 3333333, "h4": 4444444,
-"peers": [
-{ "publicKey": "…", "endpoint": "1.2.3.4:51820", "allowedIPs": ["0.0.0.0/0"] }
-]
+
+```
+{
+  "protocol": "wireguard",
+  "settings": {
+    "secretKey": "…",
+    "address": ["10.66.66.17/32"],
+    "mtu": 1420,
+    "jc": 4, "jmin": 40, "jmax": 70,
+    "s1": 15, "s2": 25, "s3": 0, "s4": 0,
+    "h1": 1111111, "h2": 2222222, "h3": 3333333, "h4": 4444444,
+    "peers": [
+      { "publicKey": "…", "endpoint": "1.2.3.4:51820", "allowedIPs": ["0.0.0.0/0"] }
+    ]
+  }
 }
-}`
+```
 
 | Field | Meaning |
 |---|---|
@@ -825,10 +864,15 @@ A 3.1-only parameter sent to an older server is simply not understood by it, so 
 ### Option B — a wireguard:// link
 
 `wireguard://<base64 of a standard .conf>` — the base64 holds an **ordinary WireGuard configuration file**, exactly the text you hand to the official client. An optional `#Name` anchor sets the displayed title:
-`wireguard://W0ludGVyZmFjZV0K…#🇳🇱%20Netherlands`
+
+```
+wireguard://W0ludGVyZmFjZV0K…#🇳🇱%20Netherlands
+```
 
 The decoded payload is simply:
-`[Interface]
+
+```
+[Interface]
 PrivateKey = <client private key>
 Address = 10.0.0.2/32
 DNS = 1.1.1.1
@@ -837,7 +881,8 @@ DNS = 1.1.1.1
 PublicKey = <server public key>
 PresharedKey = <optional>
 Endpoint = example.com:51820
-AllowedIPs = 0.0.0.0/0, ::/0`
+AllowedIPs = 0.0.0.0/0, ::/0
+```
 
 This form works everywhere the other share links do: pasting into the add form, inside an encrypted `crypt1` link, or as a line in the subscription body.
 
@@ -864,22 +909,26 @@ AmneziaWG obfuscation parameters (`Jc`, `Jmin`, `Jmax`, `S1`, `S2`, `H1`–`H4`)
 **AmneziaWG** is the same WireGuard plus obfuscation: junk packets and rewritten header types that keep DPI from recognising a WireGuard handshake.
 
 **Link schemes.** `wireguard://`, `amneziawg://`, `awg://` and `wg://` are all accepted and parsed the same way — the payload is base64 of a standard `.conf`, with an optional `#Name` fragment.
-`amneziawg://<base64url of the .conf>#Germany`
+
+```
+amneziawg://<base64url of the .conf>#Germany
+```
 
 **Obfuscation parameters** live in `[Interface]` of that `.conf`, next to the usual keys:
 
-`[Interface]
+```
+[Interface]
 PrivateKey = …
 Address = 10.66.66.17/32
 MTU = 1420
-Jc = 4 ; how many junk packets to send before the handshake
-Jmin = 40 ; junk packet size, lower bound
-Jmax = 70 ; junk packet size, upper bound
-S1 = 15 ; init packet prefix size
-S2 = 25 ; response packet prefix size
-S3 = 0 ; cookie packet prefix size — optional, omit unless the server sets it
-S4 = 0 ; transport packet prefix size — same
-H1 = 1111111 ; rewritten header types — otherwise recognised by signature (3.1 servers may use a range: H1 = 1000-2000)
+Jc = 4            ; how many junk packets to send before the handshake
+Jmin = 40         ; junk packet size, lower bound
+Jmax = 70         ; junk packet size, upper bound
+S1 = 15           ; init packet prefix size
+S2 = 25           ; response packet prefix size
+S3 = 0            ; cookie packet prefix size — optional, omit unless the server sets it
+S4 = 0            ; transport packet prefix size — same
+H1 = 1111111      ; rewritten header types — otherwise recognised by signature (3.1 servers may use a range: H1 = 1000-2000)
 H2 = 2222222
 H3 = 3333333
 H4 = 4444444
@@ -887,28 +936,24 @@ H4 = 4444444
 [Peer]
 PublicKey = …
 Endpoint = 194.61.120.25:57932
-AllowedIPs = 0.0.0.0/0,::/0`
+AllowedIPs = 0.0.0.0/0,::/0
+```
 
 Leave them out and you get plain WireGuard — the app and the core behave exactly as before. The same applies field by field: send only what your server runs. Any AmneziaWG version works, 3.1 and older — see the version table in section A.
-[
-🛠️
-
-Build the link from a .conf
-The generator takes AmneziaWG configs too — obfuscation parameters carry over as-is. Everything runs in your browser.
-
-Link generator →
-](https://smproxy.io/wireguard-link.html)
+[🛠️ — Build the link from a .conf — The generator takes AmneziaWG configs too — obfuscation parameters carry over as-is. Everything runs in your browser. — Link generator →](https://smproxy.io/wireguard-link.html)
 
 **Several locations in one file.** A subscription URL may return a JSON container instead of links:
 
-`{
-"type": "amneziawg",
-"version": 1,
-"servers": [
-{ "name": "Germany", "config": "<base64url of the .conf>" },
-{ "name": "Netherlands", "config": "<base64url of the .conf>" }
-]
-}`
+```
+{
+  "type": "amneziawg",
+  "version": 1,
+  "servers": [
+    { "name": "Germany",     "config": "<base64url of the .conf>" },
+    { "name": "Netherlands", "config": "<base64url of the .conf>" }
+  ]
+}
+```
 
 `type` is accepted as `amneziawg`, `awg`, `wireguard` or `wg`. A malformed entry is skipped without taking the rest of the list down with it.
 
@@ -984,23 +1029,17 @@ Paste a HWID to send the message to exactly one device — useful when you are w
 
 ## Link generators
 
-Ready-made tools on the website — nothing to write yourself. No registration, no sign-in
-required.
+Ready-made tools on the website: no registration, everything is computed in the browser.
 
 | Tool | What it does |
 |---|---|
-| [WireGuard converter](https://smproxy.io/wireguard-link.html) | Turns a WireGuard or AmneziaWG `.conf` file into a `wireguard://` link ready to serve in a subscription |
+| [WireGuard / AmneziaWG link](https://smproxy.io/wireguard-link.html) | A `.conf` file → a `wireguard://` link ready to serve in a subscription |
+| [Routing builder](https://smproxy.io/routing-link.html) | Builds a routing profile from plain fields: JSON, an `smproxy://routing/onadd/…` link and a QR code — no hand-written JSON |
 | [Encrypted link](https://smproxy.io/link-crypto.html) | Hides the real subscription address inside an `smproxy://crypt1/…` link |
-| [Device-bound link](https://smproxy.io/link-hwid.html) | Binds a subscription to one device — it opens only there (anti-sharing) |
+| [Device-bound link](https://smproxy.io/link-hwid.html) | Binds a subscription to one device — it opens only there |
 
-The same operations are available as an API — see [Subscription metadata](subscription-metadata.md)
-and the link-generation section of the [provider portal](provider-portal.md).
-
-### Routing profiles
-
-A profile is easiest to build in the in-app editor: **Settings → Routing profiles**. The
-finished profile exports to a file and is served through the `routing-update-url` header —
-see [Routing profiles](routing-profiles.md).
+The same operations are available as an API, see [Provider portal](provider-portal.md).
+More about profiles in [Routing profiles](routing-profiles.md).
 
 ---
 
@@ -1203,8 +1242,10 @@ How to verify
 2Add the TXT record shown on the page.
 3Press **Check**. DNS does not propagate instantly — if the first attempt fails, wait a couple of minutes and try again.
 
-`Name: smproxy-verification.your-domain.com
-Value: 8f3a91c24b774c1e9a025e6d1f0b7c33`
+```
+Name:  smproxy-verification.your-domain.com
+Value: 8f3a91c24b774c1e9a025e6d1f0b7c33
+```
 
 ☁️
 **Cloudflare shortcut.** If your DNS is on Cloudflare, press **Add via Cloudflare** instead. You are taken to Cloudflare's consent screen, we create the TXT record for you, and the domain is verified straight away — no copying required. We ask for DNS access only, and the record stays in place afterwards.
@@ -1253,7 +1294,10 @@ Open [provider.smproxy.io/provider/domains](https://provider.smproxy.io/provider
 - **To** — the new host. It has to be verified in the same account, so nobody can point your users at a domain they do not own.
 
 From then on, every subscription request that arrives at the old host gets a `new-domain` header, and the app rewrites the address itself. Each user keeps their own path and token:
-`old.example.com/sub/abc123 → new.example.com/sub/abc123`
+
+```
+old.example.com/sub/abc123  →  new.example.com/sub/abc123
+```
 
 ⛔
 **Chains are refused.** If `b.example.com` already has a migration of its own, you cannot make it the destination of another one — users would be handed an address that immediately moves again.

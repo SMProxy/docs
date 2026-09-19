@@ -26,15 +26,19 @@ A subscription URL may return:
 - **base64** of that same list;
 - **JSON** — a full xray config, or a container with several WireGuard/AmneziaWG servers:
 
-`{"type":"amneziawg","version":1,"servers":[
-{"name":"Germany","config":"<base64 of .conf>"}]}`
+```
+{"type":"amneziawg","version":1,"servers":[
+  {"name":"Germany","config":"<base64 of .conf>"}]}
+```
 
 `type` is accepted as `amneziawg`, `awg`, `wireguard` or `wg`. A broken entry is skipped rather than failing the whole subscription.
 
 ## Encrypted header values
 
 Header values can be sent in a closed form, so links and settings don't travel around in the open. **Any** subscription header may carry its value encrypted, using the same `crypt1/` prefix as the deep links:
-`routing-update-url: crypt1/<base64>
+
+```
+routing-update-url: crypt1/<base64>
 routing: crypt1/<base64>
 autorouting: crypt1/<base64>
 s-dns: crypt1/<base64>
@@ -42,20 +46,25 @@ s-fragment: crypt1/<base64>
 s-resolve: crypt1/<base64>
 s-noise: crypt1/<base64>
 new-url: crypt1/<base64>
-s-siteurl: crypt1/<base64>`
+s-siteurl: crypt1/<base64>
+```
 
 The client strips the prefix, decrypts the payload and then treats the result exactly as if it had arrived in the clear. **Without the prefix nothing changes** — existing subscriptions keep working untouched. Encryption is **optional and per-header**: a single response can freely mix encrypted and plain values.
 
 **The encryption is exactly the one used by `smproxy://crypt1/…` links** — AES-256-GCM, `nonce || ciphertext || tag`, base64-encoded, under the same shared key. A panel that already issues those links needs no new code: encrypt the value, prefix it with `crypt1/`, and put it in the header.
 
 To get an encrypted value without writing any code, use the same generator that produces the links — it returns `smproxy://crypt1/<encrypted>`; take everything after `smproxy://`, that is `crypt1/<base64>`, exactly what the header expects.
-`POST https://provider.smproxy.io/public/crypto-link
+
+```
+POST https://provider.smproxy.io/public/crypto-link
 { "url": "https://example.com/routing.json" }
 
 → { "link": "smproxy://crypt1/AbCd…" }
 
 routing-update-url: crypt1/AbCd…
-s-dns: crypt1/AbCd…`
+s-dns: crypt1/AbCd…
+```
+
 [Encrypted link generator →](https://provider.smproxy.io/provider/crypto-link?lang=en)
 
 Both separators are accepted — `crypt1/<base64>` and `crypt1:<base64>` — but **use the slash**: it matches the deep links, so there is one format to remember.

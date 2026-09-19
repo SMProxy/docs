@@ -17,7 +17,9 @@ All header names are case-insensitive.
 
 ## `User-Agent` — one format on every platform
 
-`SMProxy/<marketing version>/<build>-<OS>`
+```
+SMProxy/<marketing version>/<build>-<OS>
+```
 
 | Platform | Example |
 |---|---|
@@ -29,4 +31,7 @@ All header names are case-insensitive.
 | Linux | `SMProxy/2.0.2/198-Linux` |
 
 It is sent on every subscription fetch and whenever a routing profile is downloaded by URL. **The build number is what you gate on** — the third segment grows on every release and never repeats, while the marketing version can stay the same across several builds. A panel that serves different content to different builds should parse it like this:
-`^SMProxy/[^/]+/(\d+)-(Android|iOS|macOS|tvOS|Windows|Linux)$`
+
+```
+^SMProxy/[^/]+/(\d+)-(Android|iOS|macOS|tvOS|Windows|Linux)$
+```

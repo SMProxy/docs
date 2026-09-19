@@ -13,7 +13,10 @@ Open [provider.smproxy.io/provider/domains](https://provider.smproxy.io/provider
 - **To** — the new host. It has to be verified in the same account, so nobody can point your users at a domain they do not own.
 
 From then on, every subscription request that arrives at the old host gets a `new-domain` header, and the app rewrites the address itself. Each user keeps their own path and token:
-`old.example.com/sub/abc123 → new.example.com/sub/abc123`
+
+```
+old.example.com/sub/abc123  →  new.example.com/sub/abc123
+```
 
 ⛔
 **Chains are refused.** If `b.example.com` already has a migration of its own, you cannot make it the destination of another one — users would be handed an address that immediately moves again.

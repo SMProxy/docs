@@ -9,7 +9,11 @@ SMProxy App — это **бесплатный кроссплатформенны
 Читать эти доки через ИИ-ассистента
 
 Документация опубликована в машинно-читаемом виде: Claude Code, Cursor, Codex и другие MCP-клиенты читают настоящие форматы заголовков и ссылок, а не выдумывают их.
-`claude mcp add --transport http smproxy-docs https://smproxy.gitbook.io/smproxy/~gitbook/mcp`
+
+```
+claude mcp add --transport http smproxy-docs https://gitmcp.io/SMProxy/docs
+```
+
 [Настройка для других клиентов →](ai-assistants.md)
 
 [↑ К оглавлению](#toc)

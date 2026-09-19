@@ -13,22 +13,31 @@ A per-server caption shown under the server name **instead of** the default prot
 ## In share links
 
 Inside the `#fragment`, after the title, separated by `?`:
-`vless://uuid@host:443?security=reality&type=tcp#🇳🇱 Netherlands?serverDescription=TmV0ZmxpeCAvIHN0cmVhbWluZw==`
+
+```
+vless://uuid@host:443?security=reality&type=tcp#🇳🇱 Netherlands?serverDescription=TmV0ZmxpeCAvIHN0cmVhbWluZw==
+```
 
 The same syntax works for `vless://`, `trojan://`, `ss://` and `socks://`.
 
 ## In vmess links
 
 A field inside the base64-encoded JSON body:
-`{ "ps": "🇳🇱 Netherlands", "add": "host", "port": "443", "serverDescription": "TmV0ZmxpeCAvIHN0cmVhbWluZw==" }`
+
+```
+{ "ps": "🇳🇱 Netherlands", "add": "host", "port": "443", "serverDescription": "TmV0ZmxpeCAvIHN0cmVhbWluZw==" }
+```
 
 ## In JSON configs
 
 Inside a `meta` object next to `remarks` — here the value is **plain text**, not base64:
-`{
-"remarks": "🇳🇱 Netherlands",
-"meta": { "serverDescription": "Netflix / streaming" },
-"outbounds": [ … ]
-}`
+
+```
+{
+  "remarks": "🇳🇱 Netherlands",
+  "meta": { "serverDescription": "Netflix / streaming" },
+  "outbounds": [ … ]
+}
+```
 
 In links, a value that isn't valid base64, or decodes to nothing, is ignored — the server keeps its protocol label rather than showing broken text.
