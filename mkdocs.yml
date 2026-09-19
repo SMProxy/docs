@@ -75,7 +75,6 @@ plugins:
             Главная: Home
             Для разработчиков: Developer documentation
             Настройки приложения: App settings
-            Документация SMProxy: Главная
             Обзор: Overview
             Добавление конфигурации / подписки: Adding a configuration / subscription
             Схемы deep-link (`smproxy://`): Deep‑link schemes (`smproxy://`)
