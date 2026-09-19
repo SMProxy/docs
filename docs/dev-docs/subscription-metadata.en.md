@@ -3,9 +3,11 @@
 The subscription endpoint response is the **body** (server list) plus **metadata** (branding, expiry, updates). Metadata can be delivered **two ways**, and the client reads both.
 
 AHTTP response header
+
 `Profile-Title: My VPN`
 
 BComment line in the body
+
 `#profile-title: My VPN`
 
 ★

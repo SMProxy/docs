@@ -37,4 +37,5 @@ If the resolver your provider specified doesn't answer, the address is looked up
 Turn it on if your network blocks the resolver your provider uses.
 
 Which resolver is used, in order:
+
 the provider's `s-resolve` header → the `RemoteDNSDomain` field of the active routing profile → your own setting → the built-in fallback list (if enabled) → your system DNS.

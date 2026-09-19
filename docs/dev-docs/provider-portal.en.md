@@ -22,7 +22,9 @@ Registration takes a minute and gives you a Provider ID, statistics and message 
 Statistics in 3 steps
 
 1Register
+
 2Copy your Provider ID (or set a custom one)
+
 3Add it to the subscription as the response header `providerid` / `s-providerid`
 
 Your users' apps will start populating the statistics you see in the portal.

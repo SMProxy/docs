@@ -70,4 +70,5 @@ A list beats the app's built-in set: you name the resolvers you *know* work on y
 Encrypts ordinary DNS queries inside the tunnel. Values: `on` / `1` enables the built-in default resolver (dnsforge.de); a URL such as `https://dnsforge.de/dns-query` sets your own; `off` / `0` disables it. Resolved DNS travels through the tunnel, not the physical network.
 
 Order of application
+
 Provider parameters **always outrank the user's own settings**, `off` included. When the user configures it themselves, the order is: fragmentation → noise → DoH.

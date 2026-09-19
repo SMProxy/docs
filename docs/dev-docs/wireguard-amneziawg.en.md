@@ -109,8 +109,11 @@ Keys are passed to the core as-is — the app does not re-encode them.
 From Android 379, iOS/macOS 2.0.3 (277+) and desktop 169 the add screen takes a WireGuard/AmneziaWG config in four ways — you can hand configs to users in any of them:
 
 1**A `.conf` file** — the “Choose config file” button (Android, iOS, macOS, Windows, Linux; Apple TV has no file picker — it adds configs from the phone).
+
 2**Raw config text** — the `[Interface]…[Peer]` body pasted straight into the add field, on every platform.
+
 3**A link that serves the config** — an https address returning the `.conf` text itself. Many panels hand out configs exactly this way.
+
 4**A scheme link or QR** — `wireguard://` / `amneziawg://` / `awg://` / `wg://` carrying base64 of the config, as described above.
 
 AmneziaWG obfuscation parameters (`Jc`, `Jmin`, `Jmax`, `S1`, `S2`, `H1`–`H4`) are picked up from `[Interface]` in all four. Older builds accept the scheme link and QR only.

@@ -9,6 +9,7 @@ Turn the tunnel on and off without opening the app. On both platforms you add th
 Android 7 and later
 
 A tile in the notification shade: swipe down and tap to connect or disconnect. It shows the current state, and you never leave the app you're in. The tile doesn't appear on its own — add it once by editing your shade.
+
 Where to add it
 
 Pixel / stock Android — swipe down fully, then the ✏️ pencil
@@ -26,6 +27,7 @@ OnePlus / Oppo — swipe down, then pencil or ⋮ → Edit tiles
 iOS 17 and later
 
 A widget with a single button, on the home screen or in Control Centre. Tap to connect or disconnect without opening the app. Connect from the app at least once first — that's when iOS asks permission for the VPN profile. The widget's state can lag a second or two behind.
+
 Where to add it
 
 Home screen — touch and hold an empty area, tap +, find SMProxy

@@ -149,5 +149,7 @@ When a subscription refreshes, several of the headers above can arrive at once. 
 **Changes apply on the next connect.** Profiles are read when the tunnel config is built, so a profile that arrives while connected takes effect after a reconnect — refreshing the subscription mid-session does not reroute live traffic.
 
 Which resolver is used, in order
+
 the `s-resolve` header → the `RemoteDNSDomain` field of the active routing profile → the user's own setting → the built-in list (if the user enabled it) → the system resolver.
+
 `s-resolve: off` disables pre-resolving altogether — the profile is not picked up in that case.

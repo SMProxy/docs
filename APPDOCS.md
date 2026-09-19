@@ -109,6 +109,7 @@ Turn the tunnel on and off without opening the app. On both platforms you add th
 Android 7 and later
 
 A tile in the notification shade: swipe down and tap to connect or disconnect. It shows the current state, and you never leave the app you're in. The tile doesn't appear on its own — add it once by editing your shade.
+
 Where to add it
 
 Pixel / stock Android — swipe down fully, then the ✏️ pencil
@@ -126,6 +127,7 @@ OnePlus / Oppo — swipe down, then pencil or ⋮ → Edit tiles
 iOS 17 and later
 
 A widget with a single button, on the home screen or in Control Centre. Tap to connect or disconnect without opening the app. Connect from the app at least once first — that's when iOS asks permission for the VPN profile. The widget's state can lag a second or two behind.
+
 Where to add it
 
 Home screen — touch and hold an empty area, tap +, find SMProxy
@@ -200,6 +202,7 @@ If the resolver your provider specified doesn't answer, the address is looked up
 Turn it on if your network blocks the resolver your provider uses.
 
 Which resolver is used, in order:
+
 the provider's `s-resolve` header → the `RemoteDNSDomain` field of the active routing profile → your own setting → the built-in fallback list (if enabled) → your system DNS.
 
 ---
@@ -267,9 +270,11 @@ The default matches how the old exclusion list behaved, so nothing changes for e
 | `regexp:…` | A regular expression, for cases the forms above don't cover. |
 
 “Bank and government sites direct, everything else over VPN”
+
 Mode: bypass list — add domain:yourbank.com to the list.
 
 “Only one service over VPN, the rest as usual”
+
 Mode: only list — add just that service's domains, as domain:service.com.
 
 ### By app
@@ -484,17 +489,13 @@ Sharing sends a file rather than pasted text, so long logs arrive as an attachme
 
 ## What SMProxy does not do
 
-✕
-No servers, no VPN serviceSMProxy is a client. Connectivity comes entirely from the subscription the user imports.
+- **No servers, no VPN service** — SMProxy is a client. Connectivity comes entirely from the subscription the user imports.
 
-✕
-No traffic loggingStatistics are byte counters kept on the device.
+- **No traffic logging** — Statistics are byte counters kept on the device.
 
-✕
-No accountNothing to register; the subscription is the only credential.
+- **No account** — Nothing to register; the subscription is the only credential.
 
-✕
-Everything is freeNo paid tier, no gated features.
+- **Everything is free** — No paid tier, no gated features.
 
 Everything above reflects what the apps do today. Defaults and platform availability may change as the apps evolve.
 

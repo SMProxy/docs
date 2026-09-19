@@ -7,7 +7,9 @@ Verify the domain your subscriptions are served from, and check-ins **without** 
 How to verify
 
 1Open [provider.smproxy.io/provider/domains](https://provider.smproxy.io/provider/domains?lang=en) and add your domain. You can paste a full subscription URL — the domain is extracted for you.
+
 2Add the TXT record shown on the page.
+
 3Press **Check**. DNS does not propagate instantly — if the first attempt fails, wait a couple of minutes and try again.
 
 ```

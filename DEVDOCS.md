@@ -99,13 +99,22 @@ This reference reflects current app behaviour. Verify exact format/base64 rules 
 Three import methods:
 
 🔗
-Subscription linkPaste an https://… link — the server returns the config body and headers.
+
+Subscription link
+
+Paste an https://… link — the server returns the config body and headers.
 
 📷
-QR codeScan a QR encoding a URL or an smproxy:// deep-link.
+
+QR code
+
+Scan a QR encoding a URL or an smproxy:// deep-link.
 
 ⚡
-Deep-linkAn smproxy://… link opened from a browser/message or pasted into the add form — resolved on all platforms.
+
+Deep-link
+
+An smproxy://… link opened from a browser/message or pasted into the add form — resolved on all platforms.
 
 The subscription body can be a list of `vless://…`, base64links, a base64 blob or JSON configs. All routing, branding and expiry arrive in the **response headers** (section 04).
 
@@ -116,9 +125,11 @@ The subscription body can be a list of `vless://…`, base64links, a base64 blob
 The subscription endpoint response is the **body** (server list) plus **metadata** (branding, expiry, updates). Metadata can be delivered **two ways**, and the client reads both.
 
 AHTTP response header
+
 `Profile-Title: My VPN`
 
 BComment line in the body
+
 `#profile-title: My VPN`
 
 ★
@@ -385,7 +396,9 @@ Send a `subid` and that stops happening: the app treats a matching `subid` as **
 Where it can come from (any one — same rules as the other metadata)
 
 1HTTP header — `subid: my-sub-42`
+
 2Body comment — a line `#subid: my-sub-42` in the subscription body
+
 3URL query — `…?subid=my-sub-42`
 
 An HTTP header wins over a body comment, which wins over the URL. **Format:** letters, digits, `-`, `_` and spaces (`[A-Za-z0-9 _-]+`). Anything else is ignored — the value is simply not stored.
@@ -401,6 +414,7 @@ An HTTP header wins over a body comment, which wins over the URL. **Format:** le
 Pick a value that **never changes** for a given user's subscription. It doesn't have to be secret — it is only compared with what the app already has — but it must be stable and unique per subscription. A UUID or your internal subscription id are both fine.
 
 Example
+
 `subid: 8f3a91c2-4b77-4c1e-9a02-5e6d1f0b7c33`
 
 Available on all platforms: iOS, Android, macOS, Windows, Linux and Apple TV.
@@ -482,7 +496,9 @@ The client applies one simple rule: **if the link carries base64, it shows the d
 A subscription URL may return:
 
 - **plain text** — one link per line;
+
 - **base64** of that same list;
+
 - **JSON** — a full xray config, or a container with several WireGuard/AmneziaWG servers:
 
 ```
@@ -700,7 +716,9 @@ When a subscription refreshes, several of the headers above can arrive at once. 
 **Changes apply on the next connect.** Profiles are read when the tunnel config is built, so a profile that arrives while connected takes effect after a reconnect — refreshing the subscription mid-session does not reroute live traffic.
 
 Which resolver is used, in order
+
 the `s-resolve` header → the `RemoteDNSDomain` field of the active routing profile → the user's own setting → the built-in list (if the user enabled it) → the system resolver.
+
 `s-resolve: off` disables pre-resolving altogether — the profile is not picked up in that case.
 
 ---
@@ -777,6 +795,7 @@ A list beats the app's built-in set: you name the resolvers you *know* work on y
 Encrypts ordinary DNS queries inside the tunnel. Values: `on` / `1` enables the built-in default resolver (dnsforge.de); a URL such as `https://dnsforge.de/dns-query` sets your own; `off` / `0` disables it. Resolved DNS travels through the tunnel, not the physical network.
 
 Order of application
+
 Provider parameters **always outrank the user's own settings**, `off` included. When the user configures it themselves, the order is: fragmentation → noise → DoH.
 
 ---
@@ -898,8 +917,11 @@ Keys are passed to the core as-is — the app does not re-encode them.
 From Android 379, iOS/macOS 2.0.3 (277+) and desktop 169 the add screen takes a WireGuard/AmneziaWG config in four ways — you can hand configs to users in any of them:
 
 1**A `.conf` file** — the “Choose config file” button (Android, iOS, macOS, Windows, Linux; Apple TV has no file picker — it adds configs from the phone).
+
 2**Raw config text** — the `[Interface]…[Peer]` body pasted straight into the add field, on every platform.
+
 3**A link that serves the config** — an https address returning the `.conf` text itself. Many panels hand out configs exactly this way.
+
 4**A scheme link or QR** — `wireguard://` / `amneziawg://` / `awg://` / `wg://` carrying base64 of the config, as described above.
 
 AmneziaWG obfuscation parameters (`Jc`, `Jmin`, `Jmax`, `S1`, `S2`, `H1`–`H4`) are picked up from `[Interface]` in all four. Older builds accept the scheme link and QR only.
@@ -1179,7 +1201,9 @@ Registration takes a minute and gives you a Provider ID, statistics and message 
 Statistics in 3 steps
 
 1Register
+
 2Copy your Provider ID (or set a custom one)
+
 3Add it to the subscription as the response header `providerid` / `s-providerid`
 
 Your users' apps will start populating the statistics you see in the portal.
@@ -1193,7 +1217,9 @@ Provider ID links a subscription to a **provider account** so the provider can s
 How to send it (any method)
 
 1URL query — `…?providerid=<ProviderID>`
+
 2Comment in the subscription body — line `#providerid <ProviderID>`
+
 3HTTP response header — `providerid:` or `s-providerid:`
 
 If several are provided, the **HTTP header** takes priority. You get your Provider ID (and the option to set a custom one) in the provider portal — see section 08.
@@ -1239,7 +1265,9 @@ Verify the domain your subscriptions are served from, and check-ins **without** 
 How to verify
 
 1Open [provider.smproxy.io/provider/domains](https://provider.smproxy.io/provider/domains?lang=en) and add your domain. You can paste a full subscription URL — the domain is extracted for you.
+
 2Add the TXT record shown on the page.
+
 3Press **Check**. DNS does not propagate instantly — if the first attempt fails, wait a couple of minutes and try again.
 
 ```

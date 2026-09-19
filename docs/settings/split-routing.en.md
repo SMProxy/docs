@@ -29,9 +29,11 @@ The default matches how the old exclusion list behaved, so nothing changes for e
 | `regexp:…` | A regular expression, for cases the forms above don't cover. |
 
 “Bank and government sites direct, everything else over VPN”
+
 Mode: bypass list — add domain:yourbank.com to the list.
 
 “Only one service over VPN, the rest as usual”
+
 Mode: only list — add just that service's domains, as domain:service.com.
 
 ## By app

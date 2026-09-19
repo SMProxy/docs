@@ -23,7 +23,9 @@ The client applies one simple rule: **if the link carries base64, it shows the d
 A subscription URL may return:
 
 - **plain text** — one link per line;
+
 - **base64** of that same list;
+
 - **JSON** — a full xray config, or a container with several WireGuard/AmneziaWG servers:
 
 ```
