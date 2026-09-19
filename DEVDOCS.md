@@ -526,13 +526,16 @@ The client strips the prefix, decrypts the payload and then treats the result ex
 
 **The encryption is exactly the one used by `smproxy://crypt1/…` links** — AES-256-GCM, `nonce || ciphertext || tag`, base64-encoded, under the same shared key. A panel that already issues those links needs no new code: encrypt the value, prefix it with `crypt1/`, and put it in the header.
 
-To get an encrypted value without writing any code, use the same generator that produces the links — it returns `smproxy://crypt1/<encrypted>`; take everything after `smproxy://`, that is `crypt1/<base64>`, exactly what the header expects.
+To get an encrypted value without writing any code, use the public generator — no authentication needed. The response has two fields: `link` is the full ready-made link, and `cryptedPart` is just the encrypted payload, which is what goes into a header after the `crypt1/` prefix.
 
 ```
 POST https://provider.smproxy.io/public/crypto-link
 { "url": "https://example.com/routing.json" }
 
-→ { "link": "smproxy://crypt1/AbCd…" }
+→ {
+    "link": "smproxy://crypt1/AbCd…",
+    "cryptedPart": "AbCd…"
+  }
 
 routing-update-url: crypt1/AbCd…
 s-dns: crypt1/AbCd…

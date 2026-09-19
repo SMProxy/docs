@@ -74,6 +74,17 @@ markdown_extensions:
           case: lower
 
 plugins:
+  # ⭐Старые адреса разделов: на них ведут ссылки с smproxy.io и из писем провайдерам.
+  # Без редиректов они отдают 404 — так и случилось с generating-links-api.
+  - redirects:
+      redirect_maps:
+        dev-docs/generating-links-api.md: dev-docs/link-formats.md
+        dev-docs/ai-mcp.md: dev-docs/ai-assistants.md
+        dev-docs/subscription-response-headers-reference.md: dev-docs/subscription-metadata.md
+        settings/connection-settings.md: settings/connection.md
+        settings/routing-rules-exclusions.md: settings/split-routing.md
+        settings/privacy-data-and-appearance.md: settings/privacy-data-appearance.md
+        settings/what-is-configured-where.md: settings/index.md
   - search:
       lang: [ru, en]
   # RU — язык по умолчанию (файлы без суффикса), EN — копии *.en.md рядом.
