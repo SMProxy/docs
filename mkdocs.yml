@@ -69,6 +69,8 @@ plugins:
         - locale: en
           name: English
           build: true
+          site_name: SMProxy documentation
+          site_description: SMProxy documentation — provider integration and app settings
           nav_translations:
             Главная: Home
             Для разработчиков: Developer documentation
