@@ -1,5 +1,13 @@
 # Overview
 
-SMProxy is a **free, cross‑platform client** for VLESS/Reality, VMess, Trojan, Shadowsocks, Socks, WireGuard and AmneziaWG, built on the Xray core. It ships **no servers** and provides **no VPN service** — the user imports a subscription (configuration) from a provider and connects. Available on iOS, iPadOS, macOS, Apple TV, Android, Android TV, Windows and Linux.
+SMProxy App is a **free cross-platform client** for Vless/Reality, VMess, Trojan, Shadowsocks, Socks, WireGuard and AmneziaWG, built on the Xray core. The app **does not provide servers** and **is not a VPN service** — the user imports a subscription (config) from a provider and connects. Available on iOS, iPadOS, macOS, Apple TV, Android, Android TV, Windows and Linux.
 
-The app is a generic client (like Happ / V2Box): it just imports a configuration and connects. Everything below — branding, routing, expiry, statistics — is driven by what the **provider** sends in the subscription response and by the provider's account.
+It's a universal client: it imports a config and connects. Everything else — branding, routing, expiry, statistics — is determined by what the **provider** returns in the subscription response and by the provider account settings.
+
+📘
+
+Reading these docs with an AI assistant
+
+This documentation is published as a machine-readable source, so Claude Code, Cursor, Codex and other MCP clients can read the real header formats and deep links instead of guessing them.
+`claude mcp add --transport http smproxy-docs https://smproxy.gitbook.io/smproxy/~gitbook/mcp`
+[Setup for other clients →](ai-assistants.md)

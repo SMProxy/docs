@@ -1,17 +1,30 @@
-# Портал провайдера
+# Кабинет провайдера
 
-Самообслуживание на **provider.smproxy.io**:
+Самообслуживание на `provider.smproxy.io` — регистрация, статистика, сообщения и генераторы ссылок.
 
 | URL | Назначение |
 |---|---|
 | `provider.smproxy.io/provider/register` | Регистрация (email + пароль или Google) |
 | `provider.smproxy.io/provider/login` | Вход |
-| `provider.smproxy.io/provider/dashboard` | Ваш Provider ID и назначение своего ID |
+| `provider.smproxy.io/provider/dashboard` | Ваш Provider ID + установка своего ID |
 | `provider.smproxy.io/provider/stats` | Статистика использования |
-| `provider.smproxy.io/provider/messages` | Составление сообщений в приложении ([Сообщения и уведомления (только в SMProxy)](messages-notifications-smproxyexclusive.md)) |
-| `provider.smproxy.io/provider/hwid-link` | Генерация привязанной к устройству ссылки `smproxy://addhw/…` |
-| `provider.smproxy.io/provider/crypto-link` | Генерация зашифрованной ссылки `smproxy://crypt1/…` |
-| `provider.smproxy.io/provider/domains` | Подтверждение доменов подписки ([Подтверждение домена — статистика без Provider ID](domain-verification-statistics-without-a-provider-id.md)) |
-| `provider.smproxy.io/provider/notices` | Уведомления, которые вы получаете от нас |
+| `provider.smproxy.io/provider/messages` | Составление внутренних сообщений (раздел 06) |
+| `provider.smproxy.io/provider/hwid-link` | Генерация device-bound ссылки smproxy://addhw/… |
+| `provider.smproxy.io/provider/crypto-link` | Генерация зашифрованной ссылки smproxy://crypt1/… |
 
-**Статистика за 3 шага:** зарегистрируйтесь → скопируйте свой Provider ID (или задайте собственный) → передайте его в подписке в заголовке ответа `providerid` / `s-providerid`. После этого приложения ваших пользователей начнут наполнять статистику, которую вы видите в панели.
+Заведите аккаунт провайдера
+
+Регистрация занимает минуту и даёт Provider ID, статистику и рассылку сообщений. Бесплатно.
+
+[Создать аккаунт →](https://provider.smproxy.io/provider/register?lang=ru)
+[Войти](https://provider.smproxy.io/provider/login?lang=ru)
+
+Статистика за 3 шага
+
+1Зарегистрируйтесь
+2Скопируйте свой Provider ID (или задайте свой)
+3Добавьте его в подписку как заголовок ответа `providerid` / `s-providerid`
+
+Приложения ваших пользователей начнут наполнять статистику, которую вы видите в кабинете.
+
+[↑ К оглавлению](#toc)

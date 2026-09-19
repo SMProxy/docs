@@ -6,6 +6,21 @@ repo_name: smproxy/docs
 edit_uri: edit/main/docs/
 copyright: © 2026 SMProxy App · RB Media FZC LLC
 
+extra:
+  social:
+    - icon: material/web
+      link: https://smproxy.io
+      name: smproxy.io
+    - icon: material/domain
+      link: https://rbmedia.io
+      name: RB Media FZC LLC
+    - icon: material/gitlab
+      link: https://gitlab.com/smproxy
+      name: GitLab
+    - icon: material/send
+      link: https://t.me/SMProxy_Support_bot
+      name: Поддержка в Telegram
+
 docs_dir: docs
 
 theme:
@@ -27,6 +42,7 @@ theme:
   features:
     # navigation.instant НЕ включаем: ломает контекстную ссылку переключателя RU↔EN.
     - navigation.tracking
+    - search.share
     - navigation.expand
     - navigation.top
     - navigation.indexes
@@ -76,88 +92,92 @@ plugins:
             Для разработчиков: Developer documentation
             Настройки приложения: App settings
             Обзор: Overview
-            Тарифы — всё бесплатно: Pricing — everything is free
+            Стоимость — сейчас всё бесплатно: Pricing — everything is free right now
+            Что требует активного Provider ID: What needs an active Provider ID
             Подписки и серверы: Subscriptions & servers
-            Добавление конфигурации / подписки: Adding a configuration / subscription
-            Заголовки ответа подписки: Subscription response headers
+            Добавление подписки: Adding a subscription
+            Метаданные подписки: Subscription metadata
             Заголовки запроса: Request headers
             Описание сервера: Server description
-            Идентификатор подписки — subid: Subscription ID — subid
+            Идентификатор подписки: Subscription ID — subid
+            Скрытие URL подписки: Hiding the subscription URL
+            Два канала, одно правило: Two channels, one rule
             Форматы ссылок: Link formats
             Маршрутизация и обход: Routing & censorship bypass
             Профили маршрутизации: Routing profiles
-            Фрагментация TLS: TLS fragmentation
+            Обход блокировок: Censorship bypass
             GeoIP / GeoSite: GeoIP / GeoSite
-            WireGuard и AmneziaWG: WireGuard & AmneziaWG
+            WireGuard и AmneziaWG: WireGuard/AmneziaWG
             Ссылки и интеграция: Links & integration
-            Схемы deep-link: Deep-link schemes
-            Генерация ссылок (API): Generating links (API)
+            Deep-links: Deep-links
             Сообщения и уведомления: Messages & notifications
+            Генераторы ссылок: Link generators
             Документация для ИИ: Documentation for AI assistants
             Аккаунт провайдера: Provider account
-            Портал провайдера: Provider portal
+            Кабинет провайдера: Provider portal
             Provider ID: Provider ID
             Подтверждение домена: Domain verification
-            Перенос на другой домен: Moving users to another domain
-            Что где настраивается: What is configured where
+            Перевод на другой домен: Moving users to another domain
+            Что где настраивается: What's configured where
             Подключение: Connection
-            Настройки подключения: Connection settings
+            Быстрое переключение: Quick toggle
             Локальный прокси: Local proxy
             DNS: DNS
             Мультиплексирование: Multiplexing
             Маршрутизация: Routing
-            Правила маршрутизации: Routing rules (exclusions)
-            Обход блокировок: Censorship bypass
+            Раздельная маршрутизация: Split routing
             Подписки и данные: Subscriptions & data
             Подписки: Subscriptions
-            Приватность, данные и внешний вид: Privacy, data and appearance
+            Приватность, данные и внешний вид: Privacy, data & appearance
             Справка: Reference
             Системные требования: System requirements
             Чего SMProxy не делает: What SMProxy does not do
-            Поддержка и новости: Support and news
 
 nav:
   - Главная: index.md
   - Для разработчиков:
       - Обзор: dev-docs/index.md
-      - Тарифы — всё бесплатно: dev-docs/pricing-everything-is-free.md
+      - Стоимость — сейчас всё бесплатно: dev-docs/pricing-everything-is-free-right-now.md
+      - Что требует активного Provider ID: dev-docs/what-needs-an-active-provider-id.md
       - Подписки и серверы:
-          - Добавление конфигурации / подписки: dev-docs/adding-a-configuration-subscription.md
-          - Заголовки ответа подписки: dev-docs/subscription-response-headers-reference.md
+          - Добавление подписки: dev-docs/adding-a-subscription.md
+          - Метаданные подписки: dev-docs/subscription-metadata.md
           - Заголовки запроса: dev-docs/request-headers-client-server.md
           - Описание сервера: dev-docs/server-description.md
-          - Идентификатор подписки — subid: dev-docs/subscription-id-subid.md
+          - Идентификатор подписки: dev-docs/subscription-id-subid.md
+          - Скрытие URL подписки: dev-docs/hiding-the-subscription-url-hide-settings.md
+          - Два канала, одно правило: dev-docs/two-channels-one-rule-who-set-a-value-can-clear-it.md
           - Форматы ссылок: dev-docs/link-formats.md
       - Маршрутизация и обход:
           - Профили маршрутизации: dev-docs/routing-profiles.md
-          - Фрагментация TLS: dev-docs/tls-fragmentation-dpi-bypass.md
+          - Обход блокировок: dev-docs/censorship-bypass.md
           - GeoIP / GeoSite: dev-docs/geoip-geosite.md
-          - WireGuard и AmneziaWG: dev-docs/wireguard.md
+          - WireGuard и AmneziaWG: dev-docs/wireguard-amneziawg.md
       - Ссылки и интеграция:
-          - Схемы deep-link: dev-docs/deeplink-schemes-smproxy.md
-          - Генерация ссылок (API): dev-docs/generating-links-api.md
-          - Сообщения и уведомления: dev-docs/messages-notifications-smproxyexclusive.md
+          - Deep-links: dev-docs/deep-links-smproxy.md
+          - Сообщения и уведомления: dev-docs/messages-notifications.md
+          - Генераторы ссылок: dev-docs/tools.md
           - Документация для ИИ: dev-docs/ai-assistants.md
       - Аккаунт провайдера:
-          - Портал провайдера: dev-docs/provider-portal.md
+          - Кабинет провайдера: dev-docs/provider-portal.md
           - Provider ID: dev-docs/provider-id.md
           - Подтверждение домена: dev-docs/domain-verification-statistics-without-a-provider-id.md
-          - Перенос на другой домен: dev-docs/moving-users-to-another-domain.md
+          - Перевод на другой домен: dev-docs/moving-users-to-another-domain.md
   - Настройки приложения:
       - Что где настраивается: settings/index.md
       - Подключение:
-          - Настройки подключения: settings/connection-settings.md
+          - Подключение: settings/connection.md
+          - Быстрое переключение: settings/quick-toggle.md
           - Локальный прокси: settings/local-proxy.md
           - DNS: settings/dns.md
           - Мультиплексирование: settings/multiplexing.md
       - Маршрутизация:
-          - Правила маршрутизации: settings/routing-rules-exclusions.md
+          - Раздельная маршрутизация: settings/split-routing.md
           - Профили маршрутизации: settings/routing-profiles.md
           - Обход блокировок: settings/censorship-bypass.md
       - Подписки и данные:
           - Подписки: settings/subscriptions.md
-          - Приватность, данные и внешний вид: settings/privacy-data-and-appearance.md
+          - Приватность, данные и внешний вид: settings/privacy-data-appearance.md
       - Справка:
           - Системные требования: settings/system-requirements.md
           - Чего SMProxy не делает: settings/what-smproxy-does-not-do.md
-          - Поддержка и новости: settings/support-and-news.md

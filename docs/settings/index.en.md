@@ -1,10 +1,10 @@
-# What is configured where
+# What's configured where
 
-SMProxy has two independent layers of configuration, and they should not be confused:
+SMProxy has two independent layers of configuration — don't confuse them. The **provider's** configuration always owns routing, chains, balancers and DNS rules. **App settings** only adjust how the client behaves around that configuration.
 
-| Layer | Controlled by | Documented in |
-|---|---|---|
-| **Subscription / routing / branding** | The **provider**, via subscription response headers and the config body | `DEVDOCS.md` |
-| **App settings** | The **user**, in the app's Settings screen | this document |
+[](../dev-docs/index.md)
 
-The provider's configuration always owns routing, chains, balancers and DNS rules. App settings only adjust how the **client** behaves around that configuration.
+| Layer | Controlled by · documented in |
+|---|---|
+| **Subscription / routing / branding** | The **provider**, via subscription response headers and the config body — see the developer docs. |
+| **App settings** | The **user**, in the app's Settings screen — this page. |

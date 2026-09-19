@@ -1,40 +1,44 @@
 # Censorship bypass
 
-### TLS fragmentation
-*All platforms.* Default **off**.
+## TLS fragmentation
 
-Splits the TLS handshake so DPI systems cannot match the SNI in a single packet. Parameters:
+All platforms · default off
 
-| Parameter | Default | Meaning |
-|---|---|---|
-| Packets | `tlshello` | Which packets to fragment |
-| Length | `50-100` | Fragment size range, bytes |
-| Interval | `10-20` | Delay between fragments, ms |
-| Max split | *(empty)* | Optional cap on the number of fragments |
+Splits the TLS handshake so DPI systems can't match the SNI in a single packet. A provider can also drive it for its own users via a subscription header, and that value wins over your toggle — including when the provider turns it off. Your toggle applies only when the provider sends nothing. Defaults suit most blocking setups — change them only if a specific network needs it.
 
-A provider can enable fragmentation for its own users via a subscription header (or via a check-in response). **The provider's value takes precedence over this toggle** — including when the provider turns fragmentation off; your own switch applies only when the provider sends nothing. That is deliberate: these parameters have to match what the server expects. Defaults suit most blocking setups — change them only if a specific network needs it.
+| Parameter | Default · meaning |
+|---|---|
+| `packets` | tlshello — which packets to fragment |
+| `length` | 50-100 — fragment size range, bytes |
+| `interval` | 10-20 — delay between fragments, ms |
+| `maxSplit` | empty — optional cap on the number of fragments |
 
-### Noise packets
-*All platforms.* Default **off**.
+Full technical reference and the provider-side header are in the [developer docs → TLS fragmentation](../dev-docs/index.md).
 
-Sends junk data before the handshake so DPI cannot recognise the start of the connection. Works alongside fragmentation — the two use the same egress and do not conflict.
+## Noise packets
 
-| Parameter | Default | Meaning |
-|---|---|---|
-| Type | `rand` | Junk content: `rand`, `str` or `hex` |
-| Packet | `50-100` | Junk packet size range, bytes |
-| Delay | `10-20` | Delay before the handshake, ms |
+All platforms · default off
 
-⚠️ As with fragmentation, **the provider's setting takes precedence over yours** — including when the provider turns it off. That is deliberate: noise has to match what the server expects. The same order applies to all four bypass features (`s-fragment`, `s-noise`, `s-dns`, `s-resolve`).
+Sends junk data before the handshake so DPI can't recognise the start of the connection. Works alongside fragmentation — the two share the same egress and don't conflict.
 
-### Server address over DoH
-*All platforms.* Default **off**.
+| Parameter | Default · meaning |
+|---|---|
+| `Type` | rand — Junk content: rand, str or hex |
+| `Packet` | 50-100 — Junk packet size range, bytes |
+| `Delay` | 10-20 — Delay before the handshake, ms |
+
+⚠
+As with fragmentation, **the provider's setting takes precedence over yours** — including when the provider turns it off. That's deliberate: noise has to match what the server expects.
+
+## Server address over DoH
+
+All platforms · default off
 
 Looks up the server's address over HTTPS **before** connecting. Use it where the local DNS returns a forged answer for the server's domain — without it the app would get a wrong address and never connect.
 
-| Parameter | Default | Meaning |
-|---|---|---|
-| DoH resolver | dnsforge.de | Which resolver to ask |
-| Resolver IP | *(empty)* | Address of the resolver itself, for networks where even its domain is poisoned |
+| Parameter | Default · meaning |
+|---|---|
+| `DoH resolver` | dnsforge.de — Which resolver to ask |
+| `Resolver IP` | empty — Address of the resolver itself, for networks where even its domain is poisoned |
 
-If the resolver does not answer within a second and a half, the normal lookup is used — the setting can only help, never block a connection. The provider's setting takes precedence over yours.
+If the resolver doesn't answer within a second and a half the normal lookup is used — the setting can only help, never block a connection. The provider's setting takes precedence over yours.

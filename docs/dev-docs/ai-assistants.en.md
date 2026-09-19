@@ -66,7 +66,7 @@ https://gitlab.com/smproxy/docs/-/raw/main/docs/dev-docs/wireguard.md
 ## How to check the assistant is really reading the docs
 
 Ask it which AmneziaWG version introduced the `i1`–`i5` parameters. The correct answer is
-**0.2.16**. That fact is not in a model's general knowledge: if the assistant gets it right,
+0.2.16. That fact is not in a model's general knowledge: if the assistant gets it right,
 it genuinely read our pages instead of inventing an answer.
 
 ## If you are building an assistant for your own panel
