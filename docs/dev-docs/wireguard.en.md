@@ -176,7 +176,3 @@ The same applies field by field: send only what your server runs. Any AmneziaWG 
 - **Routing on the node matters.** `ip route get <client-ip>` must resolve via `wg0`. If it points at your default gateway, the handshake still succeeds (the daemon answers it directly) but no data ever reaches the client — a failure that looks like blocking but isn't.
 
 ---
-
-*Draft content — refine wording per brand voice before publishing. Header list reflects what the app actually honors today; confirm exact formats before finalizing the public reference.*
-
----
