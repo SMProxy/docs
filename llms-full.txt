@@ -198,7 +198,7 @@ Shown on the subscription card **only while the provider id is active**. Colors 
 
 ### Compatibility aliases (Happ / INCY)
 
-Headers other clients use are read as their SMProxy counterparts when the SMProxy header is absent — a panel written for Happ or INCY works without changes. Aliases are accepted in HTTP headers, in the `#key: value` body form and in check‑in `sub-headers`.
+Headers other clients use are read as their SMProxy counterparts when the SMProxy header is absent — a panel written for Happ or INCY works without changes. Aliases are accepted both in HTTP headers and in the `#key: value` body form.
 
 | Other client sends | Read as | Notes |
 |---|---|---|
@@ -515,15 +515,14 @@ Both rules reach the app in two independent ways:
 
 - **Subscription response headers** — `new-domain` / `fallback-domains`, as described
   above. Requires the request to still reach one of your domains.
-- **The app's service check-in** — the app periodically reports which subscription URL it
-  uses (`X-Suburl`), and the check-in response carries the `new-domain` /
-  `fallback-domains` you configured for that domain. The app applies them on the next
+- **Live updates from your provider panel** — the rules you configure for a domain also
+  reach the app without a subscription request. The app applies them on the next
   subscription refresh: `new-domain` re-points the stored URL permanently, backup hosts
   are saved and tried whenever the main host stops answering.
 
-The second channel matters when your subscription domain is **already unreachable**: the
-check-in goes to the app's own service endpoints, so existing users still receive the
-migration or the backup list even though they cannot fetch the subscription itself.
+The second channel matters when your subscription domain is **already unreachable**: it
+does not depend on your host, so existing users still receive the migration or the backup
+list even though they cannot fetch the subscription itself.
 Requires an app build from late August 2026 or newer; older builds keep using headers only.
 
 ---

@@ -1,0 +1,15 @@
+# Table of contents
+
+* [App settings](README.md)
+* [Connection settings](connection-settings.md)
+* [Local proxy](local-proxy.md)
+* [DNS](dns.md)
+* [Subscriptions](subscriptions.md)
+* [Routing rules (exclusions)](routing-rules-exclusions.md)
+* [Routing profiles](routing-profiles.md)
+* [Censorship bypass](censorship-bypass.md)
+* [Multiplexing](multiplexing.md)
+* [Privacy, data and appearance](privacy-data-and-appearance.md)
+* [System requirements](system-requirements.md)
+* [What SMProxy does not do](what-smproxy-does-not-do.md)
+* [Support and news](support-and-news.md)

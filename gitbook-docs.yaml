@@ -1,0 +1,19 @@
+$schema: https://api.gitbook.com/gitbook-docs.yaml
+site:
+  title: SMProxy
+  structure:
+    - type: space
+      key: developers
+      title: Developer documentation
+      path: dev-docs
+      default: true
+      content:
+        directory: ./developers
+        language: en
+    - type: space
+      key: app
+      title: App settings
+      path: settings
+      content:
+        directory: ./app
+        language: en
