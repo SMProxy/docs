@@ -70,7 +70,7 @@ routing-update-url: crypt1/AbCd…
 s-dns: crypt1/AbCd…
 ```
 
-[Encrypted link generator →](https://provider.smproxy.io/provider/crypto-link?lang=en)
+[Encrypted link generator →](https://smproxy.io/link-crypto.html) — public, no sign-in needed. All tools: [Link generators](tools.md).
 
 Both separators are accepted — `crypt1/<base64>` and `crypt1:<base64>` — but **use the slash**: it matches the deep links, so there is one format to remember.
 

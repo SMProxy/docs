@@ -70,7 +70,7 @@ routing-update-url: crypt1/AbCd…
 s-dns: crypt1/AbCd…
 ```
 
-[Генератор зашифрованных ссылок →](https://provider.smproxy.io/provider/crypto-link?lang=ru)
+[Генератор зашифрованных ссылок →](https://smproxy.io/link-crypto.html) — публичный, без регистрации. Все инструменты: [Генераторы ссылок](tools.md).
 
 Принимаются оба разделителя — `crypt1/<base64>` и `crypt1:<base64>` — но **используйте слэш**: так же, как в deep-links, и формат один на всё.
 
