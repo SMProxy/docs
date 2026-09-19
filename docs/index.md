@@ -1,3 +1,7 @@
+---
+title: Главная
+---
+
 # Документация SMProxy
 
 **SMProxy** — клиент для VLESS, Reality, VMess, Trojan, Shadowsocks и WireGuard/AmneziaWG.

@@ -1,3 +1,7 @@
+---
+title: Home
+---
+
 # SMProxy documentation
 
 **SMProxy** is a client for VLESS, Reality, VMess, Trojan, Shadowsocks and
