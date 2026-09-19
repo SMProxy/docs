@@ -130,17 +130,17 @@ A provider can change a subscription's bypass settings and routing **without wai
 
 ### Body line syntax
 
-- •Starts with # , then a key [A-Za-z0-9-]+ , then the value.
+- Starts with # , then a key [A-Za-z0-9-]+ , then the value.
 
-- •The colon is optional — #profile-title My VPN also works.
+- The colon is optional — #profile-title My VPN also works.
 
-- •The key is case-insensitive.
+- The key is case-insensitive.
 
-- •The first occurrence of a key wins; duplicates are ignored.
+- The first occurrence of a key wins; duplicates are ignored.
 
-- •The body is scanned both as-is and after full base64 decoding — it works for plain text and for a single base64 blob (the usual vless-link format).
+- The body is scanned both as-is and after full base64 decoding — it works for plain text and for a single base64 blob (the usual vless-link format).
 
-- •Only the keys in the table below are read from the body; lines with other keys are ignored.
+- Only the keys in the table below are read from the body; lines with other keys are ignored.
 
 base64 for non-ASCII (e.g. Cyrillic)
 
@@ -256,9 +256,9 @@ Text values accept plain UTF-8 or a `base64:` prefix; any header value may also 
 
 Re-point the saved subscription URL — the provider can move without the user having to re-add the subscription.
 
-- •`new-url` — replaces the whole URL (any format), the same for all subscriptions.
+- `new-url` — replaces the whole URL (any format), the same for all subscriptions.
 
-- •`new-domain` — changes only the host (scheme, port, path, query are kept); each subscription keeps its own path/token — safe for personal URLs. If both are sent, `new-url` wins.
+- `new-domain` — changes only the host (scheme, port, path, query are kept); each subscription keeps its own path/token — safe for personal URLs. If both are sent, `new-url` wins.
 
 Applies only if the same response contains `providerid` AND that provider has `provider_active == true`. All local subscriptions with that providerId are migrated. The `locked` flag is preserved: a subscription from `crypt1`/`addhw` stays locked on the new URL.
 
@@ -461,9 +461,9 @@ The client applies one simple rule: **if the link carries base64, it shows the d
 
 A subscription URL may return:
 
-•**plain text** — one link per line;
-•**base64** of that same list;
-•**JSON** — a full xray config, or a container with several WireGuard/AmneziaWG servers:
+- **plain text** — one link per line;
+- **base64** of that same list;
+- **JSON** — a full xray config, or a container with several WireGuard/AmneziaWG servers:
 
 `{"type":"amneziawg","version":1,"servers":[
 {"name":"Germany","config":"<base64 of .conf>"}]}`
@@ -575,15 +575,15 @@ Rules are applied in the order **block → direct → proxy**, and they sit **ah
 
 How the resolvers are used:
 
-- •**Which resolver answers what.** Remote — names that go through the tunnel, domestic — names routed direct (`DirectSites`). The remote resolver is queried through the tunnel, the domestic one over the physical network.
+- **Which resolver answers what.** Remote — names that go through the tunnel, domestic — names routed direct (`DirectSites`). The remote resolver is queried through the tunnel, the domestic one over the physical network.
 
-- •**`RemoteDNSDomain` is also the client's own resolver** for its service requests (subscription refresh, profile download) when the subscription sends no `s-resolve`. A routing profile therefore sets DNS for everything, not just for traffic inside the tunnel.
+- **`RemoteDNSDomain` is also the client's own resolver** for its service requests (subscription refresh, profile download) when the subscription sends no `s-resolve`. A routing profile therefore sets DNS for everything, not just for traffic inside the tunnel.
 
-- •**Bootstrap.** The `;ip=…` suffix of `s-resolve` does **not** work inside `RemoteDNSDomain` — there is no parsing there, the address would go out with junk at the end. Put the bootstrap address into `RemoteDNSIP`.
+- **Bootstrap.** The `;ip=…` suffix of `s-resolve` does **not** work inside `RemoteDNSDomain` — there is no parsing there, the address would go out with junk at the end. Put the bootstrap address into `RemoteDNSIP`.
 
-- •**Fallback chain.** The profile's resolvers go first, then the DNS servers from the connection config itself (their own `domains` / `skipFallback` splits are kept). If every profile resolver is unreachable, resolution falls through to the config's servers.
+- **Fallback chain.** The profile's resolvers go first, then the DNS servers from the connection config itself (their own `domains` / `skipFallback` splits are kept). If every profile resolver is unreachable, resolution falls through to the config's servers.
 
-- •**Client support for arrays:** SMProxy from Android 411 / iOS, macOS, tvOS 305 / Windows, Linux 193. Happ, INCY and older SMProxy builds read only the string form — send a string unless you know your users are updated.
+- **Client support for arrays:** SMProxy from Android 411 / iOS, macOS, tvOS 305 / Windows, Linux 193. Happ, INCY and older SMProxy builds read only the string form — send a string unless you know your users are updated.
 
 **String or array — an SMProxy extension.** `RemoteDNSDomain`, `RemoteDNSIP`, `DomesticDNSDomain` and `DomesticDNSIP` each accept a single string (the classic form, compatible with Happ/INCY) or an array of strings:
 `"RemoteDNSDomain": ["https://dns1.example/dns-query", "https://dns2.example/dns-query"],
@@ -982,83 +982,137 @@ Paste a HWID to send the message to exactly one device — useful when you are w
 
 ---
 
-## Documentation for AI assistants
+## Link generators
 
-You can hand this documentation to an assistant as a whole, and it will answer integration
-questions from the docs instead of guessing. Nothing to register, nothing to set up on our
-side.
+Ready-made tools on the website — nothing to write yourself. No registration, no sign-in
+required.
 
-### Connect in one command (MCP)
+| Tool | What it does |
+|---|---|
+| [WireGuard converter](https://smproxy.io/wireguard-link.html) | Turns a WireGuard or AmneziaWG `.conf` file into a `wireguard://` link ready to serve in a subscription |
+| [Encrypted link](https://smproxy.io/link-crypto.html) | Hides the real subscription address inside an `smproxy://crypt1/…` link |
+| [Device-bound link](https://smproxy.io/link-hwid.html) | Binds a subscription to one device — it opens only there (anti-sharing) |
 
-If your assistant supports MCP, you can attach the documentation as a source — it will find
-the right page and answer from it on its own.
+The same operations are available as an API — see [Subscription metadata](subscription-metadata.md)
+and the link-generation section of the [provider portal](provider-portal.md).
 
-**Claude Code:**
+### Routing profiles
 
-```
-claude mcp add --transport http smproxy-docs https://smproxy.gitbook.io/smproxy/~gitbook/mcp
-```
+A profile is easiest to build in the in-app editor: **Settings → Routing profiles**. The
+finished profile exports to a file and is served through the `routing-update-url` header —
+see [Routing profiles](routing-profiles.md).
 
-**Cursor, Codex and other MCP clients** — in the config file:
+---
 
-```json
-{ "mcpServers": { "smproxy-docs": { "url": "https://smproxy.gitbook.io/smproxy/~gitbook/mcp" } } }
-```
+## Documentation for AI
 
-Once connected, ask it something like "which subscription headers does SMProxy support?" or
-"show me the deep-link format for importing a subscription".
+You can connect the SMProxy documentation to an AI assistant, and it will answer questions
+about headers, deep links and parameters from the real pages instead of inventing them. No
+registration, the server is public.
 
-!!! note "About the address"
+### Connect in one command
 
-    The MCP server runs on our documentation mirror at GitBook. The content is the same —
-    both sites are built from one repository.
+The server address is `https://provider.smproxy.io/mcp`.
 
-### The whole documentation in one file
+=== "Claude Code"
+
+    ```bash
+    claude mcp add --transport http smproxy-docs https://provider.smproxy.io/mcp
+    ```
+
+=== "Claude Desktop"
+
+    In **Settings → Developer → Edit config**, file `claude_desktop_config.json`:
+
+    ```json
+    {
+      "mcpServers": {
+        "smproxy-docs": {
+          "command": "npx",
+          "args": ["-y", "mcp-remote", "https://provider.smproxy.io/mcp"]
+        }
+      }
+    }
+    ```
+
+=== "Cursor"
+
+    In `~/.cursor/mcp.json`, or `.cursor/mcp.json` inside the project:
+
+    ```json
+    {
+      "mcpServers": {
+        "smproxy-docs": { "url": "https://provider.smproxy.io/mcp" }
+      }
+    }
+    ```
+
+=== "VS Code"
+
+    In `.vscode/mcp.json` inside the project:
+
+    ```json
+    {
+      "servers": {
+        "smproxy-docs": { "type": "http", "url": "https://provider.smproxy.io/mcp" }
+      }
+    }
+    ```
+
+=== "Codex CLI"
+
+    In `~/.codex/config.toml`:
+
+    ```toml
+    [mcp_servers.smproxy-docs]
+    command = "npx"
+    args = ["-y", "mcp-remote", "https://provider.smproxy.io/mcp"]
+    ```
+
+=== "Windsurf"
+
+    In `~/.codeium/windsurf/mcp_config.json`:
+
+    ```json
+    {
+      "mcpServers": {
+        "smproxy-docs": { "serverUrl": "https://provider.smproxy.io/mcp" }
+      }
+    }
+    ```
+
+Restart your editor after connecting.
+
+### What the server can do
+
+| Tool | What it does |
+|---|---|
+| `search_docs` | Search the documentation, with snippets around each match |
+| `get_page` | One page in full, as Markdown |
+| `list_pages` | Table of contents: every page with its section and description |
+
+The default language is Russian; pass `lang=en` for English.
+
+### What to ask
+
+- "which subscription response headers does SMProxy support?"
+- "what stops working without an active Provider ID?"
+- "show me the deep-link format for importing a subscription"
+- "which AmneziaWG version introduced the i1–i5 parameters?"
+
+The last one doubles as a check: the correct answer is **0.2.16**. That fact is not in a
+model's general knowledge, so a correct answer means the assistant is really reading the docs.
+
+### Without MCP
+
+If your assistant has no MCP support, point it at the whole documentation in one file:
 
 ```
 https://docs.smproxy.io/llms-full.txt
 ```
 
-A plain text file with every page in sequence, about 95 KB. It fits into the context of any
-current model. Use it when your assistant can read a URL but cannot search a website.
-
-A page index with short descriptions, for when you need one section rather than the whole
-corpus:
-
-```
-https://docs.smproxy.io/llms.txt
-```
-
-Both files follow the [llms.txt](https://llmstxt.org/) format, which common assistants and
-developer tools understand.
-
-### A single page as Markdown
-
-Any page is available in its source form, without the site layout — less for an assistant to
-trip over. The files live in the documentation repository:
-
-```
-https://gitlab.com/smproxy/docs/-/raw/main/docs/dev-docs/wireguard.en.md
-```
-
-The Russian version of the same page has no `.en` suffix:
-
-```
-https://gitlab.com/smproxy/docs/-/raw/main/docs/dev-docs/wireguard.md
-```
-
-### How to check the assistant is really reading the docs
-
-Ask it which AmneziaWG version introduced the `i1`–`i5` parameters. The correct answer is
-**0.2.16**. That fact is not in a model's general knowledge: if the assistant gets it right,
-it genuinely read our pages instead of inventing an answer.
-
-### If you are building an assistant for your own panel
-
-The simplest arrangement that works: put `llms-full.txt` into the context when a
-conversation starts, and refresh it once a day. The documentation changes along with the
-app, and the file always matches the current state — it is rebuilt automatically on every
-edit.
+A page index lives at [llms.txt](https://docs.smproxy.io/llms.txt). Any page is available as
+Markdown by adding `.md` to its address.
 
 ---
 
@@ -1176,9 +1230,9 @@ Domain verification never overrides an explicit Provider ID — it only fills th
 
 ### Where the domain shows up
 
-- •**Statistics** — a *Subscription domains* breakdown showing how many devices use each host, and the host under each device's `subid`. Full hosts are shown, so you can tell `sub.example.com` from `sub3.example.com`.
+- **Statistics** — a *Subscription domains* breakdown showing how many devices use each host, and the host under each device's `subid`. Full hosts are shown, so you can tell `sub.example.com` from `sub3.example.com`.
 
-- •**Messages** — you can target a message at a domain: `*.example.com` for the domain and all its subdomains, or a single host for just its users.
+- **Messages** — you can target a message at a domain: `*.example.com` for the domain and all its subdomains, or a single host for just its users.
 
 Only the host is ever displayed — subscription tokens in the URL are never shown.
 
@@ -1194,9 +1248,9 @@ Both rules are keyed on the **domain the request arrived at**, so you can run se
 
 Open [provider.smproxy.io/provider/domains](https://provider.smproxy.io/provider/domains?lang=en), press **Move** next to a verified domain and pick:
 
-- •**From** — `*.example.com` to move subscriptions from the whole domain including its subdomains, or a single host such as `sub.example.com` to move only that one.
+- **From** — `*.example.com` to move subscriptions from the whole domain including its subdomains, or a single host such as `sub.example.com` to move only that one.
 
-- •**To** — the new host. It has to be verified in the same account, so nobody can point your users at a domain they do not own.
+- **To** — the new host. It has to be verified in the same account, so nobody can point your users at a domain they do not own.
 
 From then on, every subscription request that arrives at the old host gets a `new-domain` header, and the app rewrites the address itself. Each user keeps their own path and token:
 `old.example.com/sub/abc123 → new.example.com/sub/abc123`
@@ -1214,9 +1268,9 @@ Use a migration when you have actually moved; use backups when the main address 
 
 Both rules reach the app in two independent ways:
 
-- •**Subscription response headers** — `new-domain` / `fallback-domains`, as described above. Requires the request to still reach one of your domains.
+- **Subscription response headers** — `new-domain` / `fallback-domains`, as described above. Requires the request to still reach one of your domains.
 
-- •**The app's own service channel** — the app also picks up the `new-domain` / `fallback-domains` you configured for your domain over its own service connection, without fetching the subscription. They are applied on the next subscription refresh: `new-domain` re-points the stored URL permanently, backup hosts are saved and tried whenever the main host stops answering.
+- **The app's own service channel** — the app also picks up the `new-domain` / `fallback-domains` you configured for your domain over its own service connection, without fetching the subscription. They are applied on the next subscription refresh: `new-domain` re-points the stored URL permanently, backup hosts are saved and tried whenever the main host stops answering.
 
 The second channel matters when your subscription domain is **already unreachable**: it runs over the app's own service endpoints, so existing users still receive the migration or the backup list even though they cannot fetch the subscription itself.
 

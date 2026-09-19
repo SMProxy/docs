@@ -1,77 +1,109 @@
-# Documentation for AI assistants
+# Documentation for AI
 
-You can hand this documentation to an assistant as a whole, and it will answer integration
-questions from the docs instead of guessing. Nothing to register, nothing to set up on our
-side.
+You can connect the SMProxy documentation to an AI assistant, and it will answer questions
+about headers, deep links and parameters from the real pages instead of inventing them. No
+registration, the server is public.
 
-## Connect in one command (MCP)
+## Connect in one command
 
-If your assistant supports MCP, you can attach the documentation as a source — it will find
-the right page and answer from it on its own.
+The server address is `https://provider.smproxy.io/mcp`.
 
-**Claude Code:**
+=== "Claude Code"
 
-```
-claude mcp add --transport http smproxy-docs https://smproxy.gitbook.io/smproxy/~gitbook/mcp
-```
+    ```bash
+    claude mcp add --transport http smproxy-docs https://provider.smproxy.io/mcp
+    ```
 
-**Cursor, Codex and other MCP clients** — in the config file:
+=== "Claude Desktop"
 
-```json
-{ "mcpServers": { "smproxy-docs": { "url": "https://smproxy.gitbook.io/smproxy/~gitbook/mcp" } } }
-```
+    In **Settings → Developer → Edit config**, file `claude_desktop_config.json`:
 
-Once connected, ask it something like "which subscription headers does SMProxy support?" or
-"show me the deep-link format for importing a subscription".
+    ```json
+    {
+      "mcpServers": {
+        "smproxy-docs": {
+          "command": "npx",
+          "args": ["-y", "mcp-remote", "https://provider.smproxy.io/mcp"]
+        }
+      }
+    }
+    ```
 
-!!! note "About the address"
+=== "Cursor"
 
-    The MCP server runs on our documentation mirror at GitBook. The content is the same —
-    both sites are built from one repository.
+    In `~/.cursor/mcp.json`, or `.cursor/mcp.json` inside the project:
 
-## The whole documentation in one file
+    ```json
+    {
+      "mcpServers": {
+        "smproxy-docs": { "url": "https://provider.smproxy.io/mcp" }
+      }
+    }
+    ```
+
+=== "VS Code"
+
+    In `.vscode/mcp.json` inside the project:
+
+    ```json
+    {
+      "servers": {
+        "smproxy-docs": { "type": "http", "url": "https://provider.smproxy.io/mcp" }
+      }
+    }
+    ```
+
+=== "Codex CLI"
+
+    In `~/.codex/config.toml`:
+
+    ```toml
+    [mcp_servers.smproxy-docs]
+    command = "npx"
+    args = ["-y", "mcp-remote", "https://provider.smproxy.io/mcp"]
+    ```
+
+=== "Windsurf"
+
+    In `~/.codeium/windsurf/mcp_config.json`:
+
+    ```json
+    {
+      "mcpServers": {
+        "smproxy-docs": { "serverUrl": "https://provider.smproxy.io/mcp" }
+      }
+    }
+    ```
+
+Restart your editor after connecting.
+
+## What the server can do
+
+| Tool | What it does |
+|---|---|
+| `search_docs` | Search the documentation, with snippets around each match |
+| `get_page` | One page in full, as Markdown |
+| `list_pages` | Table of contents: every page with its section and description |
+
+The default language is Russian; pass `lang=en` for English.
+
+## What to ask
+
+- "which subscription response headers does SMProxy support?"
+- "what stops working without an active Provider ID?"
+- "show me the deep-link format for importing a subscription"
+- "which AmneziaWG version introduced the i1–i5 parameters?"
+
+The last one doubles as a check: the correct answer is **0.2.16**. That fact is not in a
+model's general knowledge, so a correct answer means the assistant is really reading the docs.
+
+## Without MCP
+
+If your assistant has no MCP support, point it at the whole documentation in one file:
 
 ```
 https://docs.smproxy.io/llms-full.txt
 ```
 
-A plain text file with every page in sequence, about 95 KB. It fits into the context of any
-current model. Use it when your assistant can read a URL but cannot search a website.
-
-A page index with short descriptions, for when you need one section rather than the whole
-corpus:
-
-```
-https://docs.smproxy.io/llms.txt
-```
-
-Both files follow the [llms.txt](https://llmstxt.org/) format, which common assistants and
-developer tools understand.
-
-## A single page as Markdown
-
-Any page is available in its source form, without the site layout — less for an assistant to
-trip over. The files live in the documentation repository:
-
-```
-https://gitlab.com/smproxy/docs/-/raw/main/docs/dev-docs/wireguard.en.md
-```
-
-The Russian version of the same page has no `.en` suffix:
-
-```
-https://gitlab.com/smproxy/docs/-/raw/main/docs/dev-docs/wireguard.md
-```
-
-## How to check the assistant is really reading the docs
-
-Ask it which AmneziaWG version introduced the `i1`–`i5` parameters. The correct answer is
-0.2.16. That fact is not in a model's general knowledge: if the assistant gets it right,
-it genuinely read our pages instead of inventing an answer.
-
-## If you are building an assistant for your own panel
-
-The simplest arrangement that works: put `llms-full.txt` into the context when a
-conversation starts, and refresh it once a day. The documentation changes along with the
-app, and the file always matches the current state — it is rebuilt automatically on every
-edit.
+A page index lives at [llms.txt](https://docs.smproxy.io/llms.txt). Any page is available as
+Markdown by adding `.md` to its address.
