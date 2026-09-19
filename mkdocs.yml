@@ -27,7 +27,7 @@ theme:
   features:
     # navigation.instant НЕ включаем: ломает контекстную ссылку переключателя RU↔EN.
     - navigation.tracking
-    - navigation.sections
+    - navigation.expand
     - navigation.top
     - navigation.indexes
     - search.suggest
@@ -76,67 +76,88 @@ plugins:
             Для разработчиков: Developer documentation
             Настройки приложения: App settings
             Обзор: Overview
-            Добавление конфигурации / подписки: Adding a configuration / subscription
-            Схемы deep-link (`smproxy://`): Deep‑link schemes (`smproxy://`)
-            Заголовки запроса (клиент → сервер): Request headers (client → server)
-            Заголовки ответа подписки (справочник): Subscription response headers (reference)
-            Описание сервера: Server description
-            Идентификатор подписки — `subid`: Subscription ID — `subid`
             Тарифы — всё бесплатно: Pricing — everything is free
-            Сообщения и уведомления (только в SMProxy): Messages / notifications (SMProxy‑exclusive)
-            Портал провайдера: Provider portal
-            Подтверждение домена — статистика без Provider ID: Domain verification — statistics without a Provider ID
-            Перенос пользователей на другой домен: Moving users to another domain
-            Генерация ссылок (API): Generating links (API)
-            Профили маршрутизации: Routing profiles
-            Фрагментация TLS (обход DPI): TLS fragmentation (DPI bypass)
+            Подписки и серверы: Subscriptions & servers
+            Добавление конфигурации / подписки: Adding a configuration / subscription
+            Заголовки ответа подписки: Subscription response headers
+            Заголовки запроса: Request headers
+            Описание сервера: Server description
+            Идентификатор подписки — subid: Subscription ID — subid
             Форматы ссылок: Link formats
+            Маршрутизация и обход: Routing & censorship bypass
+            Профили маршрутизации: Routing profiles
+            Фрагментация TLS: TLS fragmentation
+            GeoIP / GeoSite: GeoIP / GeoSite
+            WireGuard и AmneziaWG: WireGuard & AmneziaWG
+            Ссылки и интеграция: Links & integration
+            Схемы deep-link: Deep-link schemes
+            Генерация ссылок (API): Generating links (API)
+            Сообщения и уведомления: Messages & notifications
+            Документация для ИИ: Documentation for AI assistants
+            Аккаунт провайдера: Provider account
+            Портал провайдера: Provider portal
+            Provider ID: Provider ID
+            Подтверждение домена: Domain verification
+            Перенос на другой домен: Moving users to another domain
             Что где настраивается: What is configured where
+            Подключение: Connection
             Настройки подключения: Connection settings
             Локальный прокси: Local proxy
-            Подписки: Subscriptions
-            Правила маршрутизации (исключения): Routing rules (exclusions)
-            Профили маршрутизации: Routing profiles
-            Обход блокировок: Censorship bypass
+            DNS: DNS
             Мультиплексирование: Multiplexing
+            Маршрутизация: Routing
+            Правила маршрутизации: Routing rules (exclusions)
+            Обход блокировок: Censorship bypass
+            Подписки и данные: Subscriptions & data
+            Подписки: Subscriptions
             Приватность, данные и внешний вид: Privacy, data and appearance
+            Справка: Reference
             Системные требования: System requirements
             Чего SMProxy не делает: What SMProxy does not do
             Поддержка и новости: Support and news
 
 nav:
-  - Документация SMProxy: index.md
+  - Главная: index.md
   - Для разработчиков:
       - Обзор: dev-docs/index.md
-      - Добавление конфигурации / подписки: dev-docs/adding-a-configuration-subscription.md
-      - Схемы deep-link (`smproxy://`): dev-docs/deeplink-schemes-smproxy.md
-      - Заголовки запроса (клиент → сервер): dev-docs/request-headers-client-server.md
-      - Заголовки ответа подписки (справочник): dev-docs/subscription-response-headers-reference.md
-      - Описание сервера: dev-docs/server-description.md
-      - Provider ID: dev-docs/provider-id.md
-      - Идентификатор подписки — `subid`: dev-docs/subscription-id-subid.md
       - Тарифы — всё бесплатно: dev-docs/pricing-everything-is-free.md
-      - Сообщения и уведомления (только в SMProxy): dev-docs/messages-notifications-smproxyexclusive.md
-      - GeoIP / GeoSite: dev-docs/geoip-geosite.md
-      - Портал провайдера: dev-docs/provider-portal.md
-      - Подтверждение домена — статистика без Provider ID: dev-docs/domain-verification-statistics-without-a-provider-id.md
-      - Перенос пользователей на другой домен: dev-docs/moving-users-to-another-domain.md
-      - Генерация ссылок (API): dev-docs/generating-links-api.md
-      - Профили маршрутизации: dev-docs/routing-profiles.md
-      - Фрагментация TLS (обход DPI): dev-docs/tls-fragmentation-dpi-bypass.md
-      - WireGuard: dev-docs/wireguard.md
-      - Форматы ссылок: dev-docs/link-formats.md
+      - Подписки и серверы:
+          - Добавление конфигурации / подписки: dev-docs/adding-a-configuration-subscription.md
+          - Заголовки ответа подписки: dev-docs/subscription-response-headers-reference.md
+          - Заголовки запроса: dev-docs/request-headers-client-server.md
+          - Описание сервера: dev-docs/server-description.md
+          - Идентификатор подписки — subid: dev-docs/subscription-id-subid.md
+          - Форматы ссылок: dev-docs/link-formats.md
+      - Маршрутизация и обход:
+          - Профили маршрутизации: dev-docs/routing-profiles.md
+          - Фрагментация TLS: dev-docs/tls-fragmentation-dpi-bypass.md
+          - GeoIP / GeoSite: dev-docs/geoip-geosite.md
+          - WireGuard и AmneziaWG: dev-docs/wireguard.md
+      - Ссылки и интеграция:
+          - Схемы deep-link: dev-docs/deeplink-schemes-smproxy.md
+          - Генерация ссылок (API): dev-docs/generating-links-api.md
+          - Сообщения и уведомления: dev-docs/messages-notifications-smproxyexclusive.md
+          - Документация для ИИ: dev-docs/ai-assistants.md
+      - Аккаунт провайдера:
+          - Портал провайдера: dev-docs/provider-portal.md
+          - Provider ID: dev-docs/provider-id.md
+          - Подтверждение домена: dev-docs/domain-verification-statistics-without-a-provider-id.md
+          - Перенос на другой домен: dev-docs/moving-users-to-another-domain.md
   - Настройки приложения:
       - Что где настраивается: settings/index.md
-      - Настройки подключения: settings/connection-settings.md
-      - Локальный прокси: settings/local-proxy.md
-      - DNS: settings/dns.md
-      - Подписки: settings/subscriptions.md
-      - Правила маршрутизации (исключения): settings/routing-rules-exclusions.md
-      - Профили маршрутизации: settings/routing-profiles.md
-      - Обход блокировок: settings/censorship-bypass.md
-      - Мультиплексирование: settings/multiplexing.md
-      - Приватность, данные и внешний вид: settings/privacy-data-and-appearance.md
-      - Системные требования: settings/system-requirements.md
-      - Чего SMProxy не делает: settings/what-smproxy-does-not-do.md
-      - Поддержка и новости: settings/support-and-news.md
+      - Подключение:
+          - Настройки подключения: settings/connection-settings.md
+          - Локальный прокси: settings/local-proxy.md
+          - DNS: settings/dns.md
+          - Мультиплексирование: settings/multiplexing.md
+      - Маршрутизация:
+          - Правила маршрутизации: settings/routing-rules-exclusions.md
+          - Профили маршрутизации: settings/routing-profiles.md
+          - Обход блокировок: settings/censorship-bypass.md
+      - Подписки и данные:
+          - Подписки: settings/subscriptions.md
+          - Приватность, данные и внешний вид: settings/privacy-data-and-appearance.md
+      - Справка:
+          - Системные требования: settings/system-requirements.md
+          - Чего SMProxy не делает: settings/what-smproxy-does-not-do.md
+          - Поддержка и новости: settings/support-and-news.md
