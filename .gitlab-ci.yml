@@ -1,0 +1,16 @@
+# Сборка сайта документации (MkDocs Material) → GitLab Pages.
+# Правим Markdown в docs/ → push в main → сайт пересобирается сам.
+image: python:3.12-slim
+
+pages:
+  stage: deploy
+  script:
+    - pip install --quiet -r requirements.txt
+    - mkdocs build --strict --site-dir public
+    # llms.txt / llms-full.txt для ИИ-ассистентов провайдеров
+    - python3 scripts/gen_llms.py public
+  artifacts:
+    paths:
+      - public
+  rules:
+    - if: $CI_COMMIT_REF_NAME == $CI_DEFAULT_BRANCH

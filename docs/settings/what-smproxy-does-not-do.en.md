@@ -1,0 +1,6 @@
+# What SMProxy does not do
+
+- **No servers, no VPN service.** SMProxy is a client. Connectivity comes entirely from the subscription the user imports.
+- **No traffic logging.** Statistics are byte counters kept on the device.
+- **No account.** Nothing to register; the subscription is the only credential.
+- **Everything is free.** No paid tier, no gated features.

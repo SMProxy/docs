@@ -1,0 +1,112 @@
+site_name: Документация SMProxy
+site_description: Документация SMProxy — интеграция для провайдеров подписок и настройки приложения
+site_url: https://docs.smproxy.io/
+repo_url: https://gitlab.com/smproxy/docs
+repo_name: smproxy/docs
+edit_uri: edit/main/docs/
+copyright: © 2026 SMProxy App · RB Media FZC LLC
+
+docs_dir: docs
+
+theme:
+  name: material
+  language: ru
+  palette:
+    - scheme: slate
+      primary: indigo
+      accent: indigo
+      toggle:
+        icon: material/weather-night
+        name: Светлая тема
+    - scheme: default
+      primary: indigo
+      accent: indigo
+      toggle:
+        icon: material/weather-sunny
+        name: Тёмная тема
+  features:
+    # navigation.instant НЕ включаем: ломает контекстную ссылку переключателя RU↔EN.
+    - navigation.tracking
+    - navigation.sections
+    - navigation.top
+    - navigation.indexes
+    - search.suggest
+    - search.highlight
+    - content.code.copy
+    - toc.follow
+
+markdown_extensions:
+  - admonition
+  - pymdownx.details
+  - pymdownx.superfences
+  - pymdownx.highlight:
+      anchor_linenums: true
+  - pymdownx.inlinehilite
+  - tables
+  - attr_list
+  - pymdownx.emoji:
+      emoji_index: !!python/name:material.extensions.emoji.twemoji
+      emoji_generator: !!python/name:material.extensions.emoji.to_svg
+  - md_in_html
+  - toc:
+      permalink: true
+      # Кириллица в якорях сохраняется — иначе внутренние ссылки ломаются.
+      slugify: !!python/object/apply:pymdownx.slugs.slugify
+        kwds:
+          case: lower
+
+plugins:
+  - search:
+      lang: [ru, en]
+  # RU — язык по умолчанию (файлы без суффикса), EN — копии *.en.md рядом.
+  - i18n:
+      docs_structure: suffix
+      languages:
+        - locale: ru
+          name: Русский
+          default: true
+          build: true
+        - locale: en
+          name: English
+          build: true
+          nav_translations:
+            Главная: Home
+            Для разработчиков: Developer documentation
+            Настройки приложения: App settings
+
+nav:
+  - Главная: index.md
+  - Для разработчиков:
+      - Overview: dev-docs/index.md
+      - Adding a configuration / subscription: dev-docs/adding-a-configuration-subscription.md
+      - Deep‑link schemes (`smproxy://`): dev-docs/deeplink-schemes-smproxy.md
+      - Request headers (client → server): dev-docs/request-headers-client-server.md
+      - Subscription response headers (reference): dev-docs/subscription-response-headers-reference.md
+      - Server description: dev-docs/server-description.md
+      - Provider ID: dev-docs/provider-id.md
+      - Subscription ID — `subid`: dev-docs/subscription-id-subid.md
+      - Pricing — everything is free: dev-docs/pricing-everything-is-free.md
+      - Messages / notifications (SMProxy‑exclusive): dev-docs/messages-notifications-smproxyexclusive.md
+      - GeoIP / GeoSite: dev-docs/geoip-geosite.md
+      - Provider portal: dev-docs/provider-portal.md
+      - Domain verification — statistics without a Provider ID: dev-docs/domain-verification-statistics-without-a-provider-id.md
+      - Moving users to another domain: dev-docs/moving-users-to-another-domain.md
+      - Generating links (API): dev-docs/generating-links-api.md
+      - Routing profiles: dev-docs/routing-profiles.md
+      - TLS fragmentation (DPI bypass): dev-docs/tls-fragmentation-dpi-bypass.md
+      - WireGuard: dev-docs/wireguard.md
+      - Link formats: dev-docs/link-formats.md
+  - Настройки приложения:
+      - What is configured where: settings/index.md
+      - Connection settings: settings/connection-settings.md
+      - Local proxy: settings/local-proxy.md
+      - DNS: settings/dns.md
+      - Subscriptions: settings/subscriptions.md
+      - Routing rules (exclusions): settings/routing-rules-exclusions.md
+      - Routing profiles: settings/routing-profiles.md
+      - Censorship bypass: settings/censorship-bypass.md
+      - Multiplexing: settings/multiplexing.md
+      - Privacy, data and appearance: settings/privacy-data-and-appearance.md
+      - System requirements: settings/system-requirements.md
+      - What SMProxy does not do: settings/what-smproxy-does-not-do.md
+      - Support and news: settings/support-and-news.md
