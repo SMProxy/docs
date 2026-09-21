@@ -24,7 +24,7 @@ off
 
 **All platforms**
 
-Resolves DNS over an encrypted HTTPS connection (dnsforge.de by default) instead of plaintext UDP, so the network can't read or tamper with your lookups. You can point it at any DoH endpoint; the query goes through the tunnel, not the physical network. A subscription's own DNS section always takes precedence; a provider can also enable DoH via a subscription header, and your toggle overrides it locally.
+Resolves DNS over an encrypted HTTPS connection (doh.42l.fr by default) instead of plaintext UDP, so the network can't read or tamper with your lookups. You can point it at any DoH endpoint; the query goes through the tunnel, not the physical network. A subscription's own DNS section always takes precedence; a provider can also enable DoH via a subscription header, and your toggle overrides it locally.
 
 ### Fallback DoH resolvers
 
@@ -32,7 +32,7 @@ off
 
 **All platforms**
 
-If the resolver your provider specified doesn't answer, the address is looked up through a small built-in list of resolvers instead (dnsforge.de, 42l.fr, ffmuc.net and others — all known to work with the app). Off by default: with it off, a resolver that doesn't answer simply falls back to your system DNS.
+If the resolver your provider specified doesn't answer, the address is looked up through a small built-in list of resolvers instead (42l.fr, ffmuc.net, doh.li and others — all known to work with the app). Off by default: with it off, a resolver that doesn't answer simply falls back to your system DNS.
 
 Turn it on if your network blocks the resolver your provider uses.
 
