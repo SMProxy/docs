@@ -118,7 +118,7 @@ Scan a QR encoding a URL or an smproxy:// deep-link.
 
 An smproxy://… link opened from a browser/message or pasted into the add form — resolved on all platforms.
 
-The subscription body can be a list of `vless://…`, base64links, a base64 blob or JSON configs. All routing, branding and expiry arrive in the **response headers** (section 04).
+The subscription body can be a list of `vless://…`, base64links, a base64 blob, JSON configs — or a **plain WireGuard / AmneziaWG `.conf`** (`[Interface]` / `[Peer]`, exactly the text the official client takes; all AmneziaWG parameters are honoured). A `.conf` body yields one server; the URL can be anything that serves the text (a panel endpoint, a static file, a paste). All routing, branding and expiry arrive in the **response headers** (section 04).
 
 ---
 
@@ -155,6 +155,8 @@ A provider can change a subscription's bypass settings and routing **without wai
 - The first occurrence of a key wins; duplicates are ignored.
 
 - The body is scanned both as-is and after full base64 decoding — it works for plain text and for a single base64 blob (the usual vless-link format).
+
+- A body that starts with `[Interface]` is treated as a WireGuard / AmneziaWG `.conf` before any JSON or base64 detection (Android 449, iOS / macOS / tvOS 331, desktop 218 and later).
 
 - Only the keys in the table below are read from the body; lines with other keys are ignored.
 
@@ -1718,6 +1720,8 @@ If the resolver doesn't answer within a second and a half the normal lookup is u
 | **Refresh all subscriptions** | — — Reloads everything right now, ignoring the interval |
 
 A subscription is also refreshed regardless of these settings when it looks expired, so a renewal on the provider's side is picked up rather than reported as “expired”.
+
+A subscription link may also point at a **plain WireGuard / AmneziaWG `.conf`** (any URL that returns the `[Interface]` / `[Peer]` text) — it is added as a single server and refreshed like any other subscription. *Android 449, iOS / macOS / tvOS 331, desktop 218 and later.*
 
 🏷
 Each server can carry a short caption from the provider, shown under its name in place of the protocol label (for example `Netflix / streaming` instead of `VLESS | TCP | Reality`). This only appears for subscriptions whose provider is active.

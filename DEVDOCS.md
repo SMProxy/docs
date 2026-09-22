@@ -114,7 +114,7 @@ Scan a QR encoding a URL or an smproxy:// deep-link.
 
 An smproxy://… link opened from a browser/message or pasted into the add form — resolved on all platforms.
 
-The subscription body can be a list of `vless://…`, base64links, a base64 blob or JSON configs. All routing, branding and expiry arrive in the **response headers** (section 04).
+The subscription body can be a list of `vless://…`, base64links, a base64 blob, JSON configs — or a **plain WireGuard / AmneziaWG `.conf`** (`[Interface]` / `[Peer]`, exactly the text the official client takes; all AmneziaWG parameters are honoured). A `.conf` body yields one server; the URL can be anything that serves the text (a panel endpoint, a static file, a paste). All routing, branding and expiry arrive in the **response headers** (section 04).
 
 ---
 
@@ -151,6 +151,8 @@ A provider can change a subscription's bypass settings and routing **without wai
 - The first occurrence of a key wins; duplicates are ignored.
 
 - The body is scanned both as-is and after full base64 decoding — it works for plain text and for a single base64 blob (the usual vless-link format).
+
+- A body that starts with `[Interface]` is treated as a WireGuard / AmneziaWG `.conf` before any JSON or base64 detection (Android 449, iOS / macOS / tvOS 331, desktop 218 and later).
 
 - Only the keys in the table below are read from the body; lines with other keys are ignored.
 

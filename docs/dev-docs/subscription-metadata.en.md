@@ -32,6 +32,8 @@ A provider can change a subscription's bypass settings and routing **without wai
 
 - The body is scanned both as-is and after full base64 decoding — it works for plain text and for a single base64 blob (the usual vless-link format).
 
+- A body that starts with `[Interface]` is treated as a WireGuard / AmneziaWG `.conf` before any JSON or base64 detection (Android 449, iOS / macOS / tvOS 331, desktop 218 and later).
+
 - Only the keys in the table below are read from the body; lines with other keys are ignored.
 
 **base64 for non-ASCII (e.g. Cyrillic)**
