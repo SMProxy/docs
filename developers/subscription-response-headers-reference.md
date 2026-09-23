@@ -103,7 +103,7 @@ Shown on the subscription card **only while the provider id is active**. Colors 
 **`s-resolve` in detail.**
 
 - Without it the client would get a wrong IP from a tampered local resolver and never connect.
-- Add a bootstrap IP for the resolver itself with `;ip=…`: `https://doh.ffmuc.net/dns-query;ip=185.150.99.255` — needed where even the resolver's own domain is poisoned.
+- Add a bootstrap IP for the resolver itself with `;ip=…`: `https://doh.ffmuc.net/dns-query;ip=5.1.66.255` — needed where even the resolver's own domain is poisoned.
 - **Several resolvers**, comma‑separated, each with its own bootstrap IP: `https://a.example/dns-query;ip=1.2.3.4, https://b.example/dns-query;ip=5.6.7.8`. They are tried in order until one answers — addresses *you* know work, instead of the client's built‑in fallback list (that one is a user‑side toggle and cannot be switched on by a header).
 - The client keeps the original domain as SNI, so TLS/Reality still validate.
 - If the resolver does not answer quickly, the normal lookup is used — this can only help, never block the connection.
