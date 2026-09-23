@@ -28,7 +28,7 @@ Sent as HTTP response headers on the subscription request. Only the headers the 
 | `s-fragment` | `on` \| `off` \| `packets=<tlshello\|1-3\|all>;length=<min-max>;interval=<min-max>[;maxsplit=<n>]` — the key is `packets`, plural | `packets=tlshello;length=50-100;interval=10-20` |
 | `s-noise` (`s-noises`) | `on` \| `off` \| `type=<rand\|str\|hex>;packet=<value>;delay=<min-max>` | `type=rand;packet=50-100;delay=10-20` |
 | `s-resolve` | `on` \| `off` \| `<doh-url>[;ip=<bootstrap>][, <doh-url>;ip=…]` | built-in resolver |
-| `s-dns` | `on` \| `off` \| `<doh-url>` | built-in resolver (dnsforge.de) |
+| `s-dns` | `on` \| `off` \| `<doh-url>` | built-in resolver (doh.ffmuc.net) |
 
 #### Compatibility with INCY / Happ header names
 
@@ -94,7 +94,7 @@ Shown on the subscription card **only while the provider id is active**. Colors 
 | Header | Purpose |
 |---|---|
 | `s-fragment` | TLS ClientHello fragmentation to defeat SNI‑based DPI (full reference in [TLS fragmentation (DPI bypass)](tls-fragmentation-dpi-bypass.md)). **Honored only while the provider id is active.** |
-| `s-dns` | DNS‑over‑HTTPS **inside the tunnel**: `on`/`1` — built‑in default resolver (dnsforge.de); a URL — that resolver; `off`/`0` — disable. Details below. **Honored only while the provider id is active.** |
+| `s-dns` | DNS‑over‑HTTPS **inside the tunnel**: `on`/`1` — built‑in default resolver (doh.ffmuc.net); a URL — that resolver; `off`/`0` — disable. Details below. **Honored only while the provider id is active.** |
 | `s-noise` | **Noise packets before the handshake** — junk traffic sent ahead of the connection so DPI can't recognise its start. Works alongside `s-fragment` (they use the same egress). `on`/`1` uses defaults (`rand`, packet `50-100`, delay `10-20`); `off`/`0` disables. Full form: `type=rand;packet=50-100;delay=10-20`, or positional `rand,50-100,10-20`. `type` is `rand` \| `str` \| `hex`. **Honored only while the provider id is active.** | Both spellings are accepted: `s-noise` and `s-noises`.
 | `s-resolve` | **Pre‑resolve the server address over DoH** before the tunnel comes up — for networks where the local DNS forges the answer for your node's domain. `on`/`1`, `off`/`0`, or a resolver URL with an optional bootstrap IP. Details below. **Honored only while the provider id is active.** |
 
@@ -103,7 +103,7 @@ Shown on the subscription card **only while the provider id is active**. Colors 
 **`s-resolve` in detail.**
 
 - Without it the client would get a wrong IP from a tampered local resolver and never connect.
-- Add a bootstrap IP for the resolver itself with `;ip=…`: `https://dnsforge.de/dns-query;ip=49.12.67.122` — needed where even the resolver's own domain is poisoned.
+- Add a bootstrap IP for the resolver itself with `;ip=…`: `https://doh.ffmuc.net/dns-query;ip=185.150.99.255` — needed where even the resolver's own domain is poisoned.
 - **Several resolvers**, comma‑separated, each with its own bootstrap IP: `https://a.example/dns-query;ip=1.2.3.4, https://b.example/dns-query;ip=5.6.7.8`. They are tried in order until one answers — addresses *you* know work, instead of the client's built‑in fallback list (that one is a user‑side toggle and cannot be switched on by a header).
 - The client keeps the original domain as SNI, so TLS/Reality still validate.
 - If the resolver does not answer quickly, the normal lookup is used — this can only help, never block the connection.

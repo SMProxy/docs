@@ -34,7 +34,7 @@ Looks up the server's address over HTTPS **before** connecting. Use it where the
 
 | Parameter | Default | Meaning |
 |---|---|---|
-| DoH resolver | dnsforge.de | Which resolver to ask |
+| DoH resolver | doh.ffmuc.net | Which resolver to ask |
 | Resolver IP | *(empty)* | Address of the resolver itself, for networks where even its domain is poisoned |
 
 If the resolver does not answer within a second and a half, the normal lookup is used — the setting can only help, never block a connection. The provider's setting takes precedence over yours.

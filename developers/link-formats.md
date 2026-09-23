@@ -51,8 +51,8 @@ forged answer for your domain, and the tunnel never comes up at all.
 1. the network's **system resolvers** (the ones the OS itself uses);
 2. plain DNS fallbacks — **`77.88.8.8` (Yandex)** first, which is often the only reachable
    one inside Russia when foreign resolvers are blocked, then `8.8.8.8`;
-3. DoH fallbacks **paired with a bootstrap IP** — `https://dnsforge.de/dns-query`
-   (`49.12.67.122`), `https://doh.42l.fr/dns-query` (`178.105.16.6`) and a few more —
+3. DoH fallbacks **paired with a bootstrap IP** — `https://doh.ffmuc.net/dns-query`
+   (`185.150.99.255`), `https://unfiltered.adguard-dns.com/dns-query` (`94.140.14.140`) and a few more —
    because a DoH endpoint named by domain would itself need resolving. These are only
    tried when the user has switched on *Fallback DoH resolvers* (off by default).
 

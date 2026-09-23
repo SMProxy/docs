@@ -16,7 +16,7 @@ A **routing profile** is a full rule set: what goes straight out, what goes thro
   "ProxyIp":     [],
   "BlockSites":  ["geosite:category-ads-all"],
   "BlockIp":     [],
-  "RemoteDNSType": "DoH", "RemoteDNSDomain": "https://dnsforge.de/dns-query",
+  "RemoteDNSType": "DoH", "RemoteDNSDomain": "https://doh.ffmuc.net/dns-query",
   "DomesticDNSType": "DoU", "DomesticDNSIP": "77.88.8.8",
   "DnsHosts": { "example.com": "1.2.3.4" },
   "DomainStrategy": "IPIfNonMatch",
@@ -47,7 +47,7 @@ A **routing profile** is a full rule set: what goes straight out, what goes thro
 | Field | Meaning |
 |---|---|
 | `RemoteDNSType` | Protocol of the remote resolver: `DoH`, `DoT`, `DoQ` or `DoU` (plain UDP). |
-| `RemoteDNSDomain` | Resolver address — a DoH/DoT URL such as `https://dnsforge.de/dns-query`. Empty for plain UDP. |
+| `RemoteDNSDomain` | Resolver address — a DoH/DoT URL such as `https://doh.ffmuc.net/dns-query`. Empty for plain UDP. |
 | `RemoteDNSIP` | Resolver IP. With a `RemoteDNSDomain` it is the **bootstrap address** of that domain — the same role `;ip=…` plays in the `s-resolve` header; without a domain it is a plain UDP resolver. |
 | `DomesticDNSType` / `DomesticDNSDomain` / `DomesticDNSIP` | The same three fields for the domestic resolver (direct names). |
 | `RemoteDns` / `DomesticDns` | **Legacy** spellings from older Happ/INCY profiles — an alternative to `RemoteDNSIP` / `DomesticDNSIP`. Read only when the new field is absent or empty. Do not use them in new profiles. |
