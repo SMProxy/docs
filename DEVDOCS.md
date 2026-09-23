@@ -222,7 +222,7 @@ Each key works both as a header `Key: value` and as a body line `#key: value`. *
 | `s-noise`🔒 | Noise packets before the handshake — junk traffic sent ahead of the connection so DPI can't recognise its start. Works alongside s-fragment (they share the same egress). on / 1 uses the defaults (rand, packet 50-100, delay 10-20); off / 0 disables. Full form: type=rand;packet=50-100;delay=10-20, or positional rand,50-100,10-20; type is rand, str or hex. → full details in section 08 |
 | `s-resolve`🔒 | Pre-resolve the server address over DoH before the tunnel comes up — for networks where the local DNS forges the answer for your node’s domain. on / 1, off / 0, or a resolver URL with an optional bootstrap IP. → full details in section 08 |
 | `s-fragment`🔒 | TLS ClientHello fragmentation against SNI-based DPI (full reference — section 08). |
-| `s-dns`🔒 | DNS-over-HTTPS inside the tunnel: on / 1 — the built-in default resolver (doh.42l.fr); a URL — that resolver; off / 0 — disable. → full details in section 08 |
+| `s-dns`🔒 | DNS-over-HTTPS inside the tunnel: on / 1 — the built-in default resolver (doh.ffmuc.net); a URL — that resolver; off / 0 — disable. → full details in section 08 |
 
 🔒 Locked keys work **only with an active provider** — [see the full list](#gating).
 
@@ -247,7 +247,7 @@ A summary of the four bypass headers — the detailed reference for each is in s
 | `s-fragment` | `on` \| `off` \| `packets=<tlshello\|1-3\|all>;length=<min-max>;interval=<min-max>[;maxsplit=<n>]` · default when only `on` is sent: `packets=tlshello;length=50-100;interval=10-20` |
 | `s-noise (`s-noises`)` | `on` \| `off` \| `type=<rand\|str\|hex>;packet=<value>;delay=<min-max>` · default when only `on` is sent: `type=rand;packet=50-100;delay=10-20` |
 | `s-resolve` | `on` \| `off` \| `<doh-url>[;ip=<bootstrap>][, …]` · default when only `on` is sent: the built-in resolver |
-| `s-dns` | `on` \| `off` \| `<doh-url>` · default when only `on` is sent: the built-in resolver (doh.42l.fr) |
+| `s-dns` | `on` \| `off` \| `<doh-url>` · default when only `on` is sent: the built-in resolver (doh.ffmuc.net) |
 
 ### Compatibility with INCY / Happ header names
 
@@ -576,7 +576,7 @@ A **routing profile** is a full rule set: what goes straight out, what goes thro
   "DirectIp":    ["geoip:ru", "192.168.0.0/16"],
   "ProxySites":  ["geosite:youtube"],
   "BlockSites":  ["geosite:category-ads-all"],
-  "RemoteDNSType": "DoH", "RemoteDNSDomain": "https://doh.42l.fr/dns-query",
+  "RemoteDNSType": "DoH", "RemoteDNSDomain": "https://doh.ffmuc.net/dns-query",
   "DomesticDNSType": "DoU", "DomesticDNSIP": "77.88.8.8",
   "DnsHosts": { "example.com": "1.2.3.4" },
   "DomainStrategy": "IPIfNonMatch",
@@ -609,7 +609,7 @@ Rules are applied in the order **block → direct → proxy**, and they sit **ah
 | Field | Meaning |
 |---|---|
 | `RemoteDNSType` | Protocol of the remote resolver: `DoH`, `DoT`, `DoQ` or `DoU` (plain UDP). |
-| `RemoteDNSDomain` | Resolver address — a DoH/DoT URL such as `https://doh.42l.fr/dns-query`. Empty for plain UDP. |
+| `RemoteDNSDomain` | Resolver address — a DoH/DoT URL such as `https://doh.ffmuc.net/dns-query`. Empty for plain UDP. |
 | `RemoteDNSIP` | Resolver IP. With a `RemoteDNSDomain` it is the **bootstrap address** of that domain — the same role `;ip=…` plays in the `s-resolve` header; without a domain it is a plain UDP resolver. |
 | `DomesticDNSType / DomesticDNSDomain / DomesticDNSIP` | The same three fields for the domestic resolver (direct names). |
 | `RemoteDns / DomesticDns` | **Legacy** spellings from older Happ/INCY profiles — an alternative to `RemoteDNSIP` / `DomesticDNSIP`. Read only when the new field is absent or empty. Do not use them in new profiles. |
@@ -770,9 +770,9 @@ Both spellings of the header are accepted — `s-noise` and `s-noises`.
 
 Resolves the server address over DoH **before the tunnel comes up**. Use it where the local DNS returns a forged answer for your node's domain: without it the client gets a wrong IP and simply never connects.
 
-Values: `on` / `1` uses the default resolver (doh.42l.fr); `off` / `0` disables it; a URL sets your own.
+Values: `on` / `1` uses the default resolver (doh.ffmuc.net); `off` / `0` disables it; a URL sets your own.
 
-Where even the resolver's own domain is poisoned, add a bootstrap IP with `;ip=…` — for example `https://doh.42l.fr/dns-query;ip=178.105.16.6`. The original domain stays as SNI, so TLS/Reality still validate. If the resolver doesn't answer within a second and a half the normal lookup is used — the parameter can only help, never block the connection.
+Where even the resolver's own domain is poisoned, add a bootstrap IP with `;ip=…` — for example `https://doh.ffmuc.net/dns-query;ip=185.150.99.255`. The original domain stays as SNI, so TLS/Reality still validate. If the resolver doesn't answer within a second and a half the normal lookup is used — the parameter can only help, never block the connection.
 
 **Several resolvers** can be listed, separated by commas, each with its own bootstrap IP — they are tried in order until one answers. A single address behaves exactly as before: it is the same format without commas.
 
@@ -784,7 +784,7 @@ A list beats the app's built-in set: you name the resolvers you *know* work on y
 
 ### 08.4 · `s-dns` — DNS-over-HTTPS in the tunnel
 
-Encrypts ordinary DNS queries inside the tunnel. Values: `on` / `1` enables the built-in default resolver (doh.42l.fr); a URL such as `https://doh.42l.fr/dns-query` sets your own; `off` / `0` disables it. Resolved DNS travels through the tunnel, not the physical network.
+Encrypts ordinary DNS queries inside the tunnel. Values: `on` / `1` enables the built-in default resolver (doh.ffmuc.net); a URL such as `https://doh.ffmuc.net/dns-query` sets your own; `off` / `0` disables it. Resolved DNS travels through the tunnel, not the physical network.
 
 **Order of application**
 

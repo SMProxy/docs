@@ -14,7 +14,7 @@
   "DirectIp":    ["geoip:ru", "192.168.0.0/16"],
   "ProxySites":  ["geosite:youtube"],
   "BlockSites":  ["geosite:category-ads-all"],
-  "RemoteDNSType": "DoH", "RemoteDNSDomain": "https://doh.42l.fr/dns-query",
+  "RemoteDNSType": "DoH", "RemoteDNSDomain": "https://doh.ffmuc.net/dns-query",
   "DomesticDNSType": "DoU", "DomesticDNSIP": "77.88.8.8",
   "DnsHosts": { "example.com": "1.2.3.4" },
   "DomainStrategy": "IPIfNonMatch",
@@ -47,7 +47,7 @@
 | Поле | Значение |
 |---|---|
 | `RemoteDNSType` | Протокол удалённого резолвера: `DoH`, `DoT`, `DoQ` или `DoU` (обычный UDP). |
-| `RemoteDNSDomain` | Адрес резолвера — URL DoH/DoT, например `https://doh.42l.fr/dns-query`. Пусто для обычного UDP. |
+| `RemoteDNSDomain` | Адрес резолвера — URL DoH/DoT, например `https://doh.ffmuc.net/dns-query`. Пусто для обычного UDP. |
 | `RemoteDNSIP` | IP резолвера. Вместе с `RemoteDNSDomain` это **bootstrap-адрес** домена — та же роль, что у `;ip=…` в заголовке `s-resolve`; без домена — обычный UDP-резолвер. |
 | `DomesticDNSType / DomesticDNSDomain / DomesticDNSIP` | Те же три поля для локального резолвера (прямые имена). |
 | `RemoteDns / DomesticDns` | **Устаревшее** написание из старых профилей Happ/INCY — синоним `RemoteDNSIP` / `DomesticDNSIP`. Читается только если новое поле отсутствует или пустое. В новых профилях не использовать. |

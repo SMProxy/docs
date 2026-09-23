@@ -16,12 +16,12 @@ Captures every DNS query the OS or an app makes (ports 53 and 853) into the tunn
 ### DNS‑over‑HTTPS (DoH)
 *All platforms.* Default **off**.
 
-Resolves DNS over an encrypted HTTPS connection (dnsforge.de by default) instead of plaintext UDP, so the network can't read or tamper with your lookups. You can point it at any DoH endpoint. The query is sent through the tunnel, not the physical network. A subscription's own DNS section always takes precedence; a provider can also enable DoH via a subscription header, and your toggle overrides it locally.
+Resolves DNS over an encrypted HTTPS connection (ffmuc.net, AdGuard unfiltered, doh.li…) instead of plaintext UDP, so the network can't read or tamper with your lookups. You can point it at any DoH endpoint. The query is sent through the tunnel, not the physical network. A subscription's own DNS section always takes precedence; a provider can also enable DoH via a subscription header, and your toggle overrides it locally.
 
 ### Fallback DoH resolvers
 *All platforms.* Default **off**.
 
-If the resolver your provider specified doesn't answer, the address is looked up through a small built-in list instead (dnsforge.de, 42l.fr, ffmuc.net and others — all reachable without censorship and known to work with the app). With this off, a resolver that doesn't answer simply falls back to your system DNS.
+If the resolver your provider specified doesn't answer, the address is looked up through a small built-in list instead (ffmuc.net, AdGuard unfiltered, doh.li…). With this off, a resolver that doesn't answer simply falls back to your system DNS.
 
 Turn it on if your network blocks the resolver your provider uses.
 

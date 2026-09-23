@@ -51,9 +51,9 @@ Both spellings of the header are accepted — `s-noise` and `s-noises`.
 
 Resolves the server address over DoH **before the tunnel comes up**. Use it where the local DNS returns a forged answer for your node's domain: without it the client gets a wrong IP and simply never connects.
 
-Values: `on` / `1` uses the default resolver (doh.42l.fr); `off` / `0` disables it; a URL sets your own.
+Values: `on` / `1` uses the default resolver (doh.ffmuc.net); `off` / `0` disables it; a URL sets your own.
 
-Where even the resolver's own domain is poisoned, add a bootstrap IP with `;ip=…` — for example `https://doh.42l.fr/dns-query;ip=178.105.16.6`. The original domain stays as SNI, so TLS/Reality still validate. If the resolver doesn't answer within a second and a half the normal lookup is used — the parameter can only help, never block the connection.
+Where even the resolver's own domain is poisoned, add a bootstrap IP with `;ip=…` — for example `https://doh.ffmuc.net/dns-query;ip=185.150.99.255`. The original domain stays as SNI, so TLS/Reality still validate. If the resolver doesn't answer within a second and a half the normal lookup is used — the parameter can only help, never block the connection.
 
 **Several resolvers** can be listed, separated by commas, each with its own bootstrap IP — they are tried in order until one answers. A single address behaves exactly as before: it is the same format without commas.
 
@@ -65,7 +65,7 @@ A list beats the app's built-in set: you name the resolvers you *know* work on y
 
 ## 08.4 · `s-dns` — DNS-over-HTTPS in the tunnel
 
-Encrypts ordinary DNS queries inside the tunnel. Values: `on` / `1` enables the built-in default resolver (doh.42l.fr); a URL such as `https://doh.42l.fr/dns-query` sets your own; `off` / `0` disables it. Resolved DNS travels through the tunnel, not the physical network.
+Encrypts ordinary DNS queries inside the tunnel. Values: `on` / `1` enables the built-in default resolver (doh.ffmuc.net); a URL such as `https://doh.ffmuc.net/dns-query` sets your own; `off` / `0` disables it. Resolved DNS travels through the tunnel, not the physical network.
 
 **Order of application**
 
