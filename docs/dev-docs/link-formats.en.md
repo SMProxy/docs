@@ -7,7 +7,7 @@ Everything the client accepts, in one place. All schemes are case-insensitive.
 | Scheme | Payload |
 |---|---|
 | `vless:// vmess:// trojan:// ss:// socks://` | Standard share links, as issued by any panel |
-| `wireguard:// · amneziawg:// · awg:// · wg://` | base64 of a plain WireGuard .conf — the same text the official client takes — or base64 of xray-style JSON settings |
+| `wireguard:// · amneziawg:// · awg:// · wg:// · vpn://` | base64 of a plain WireGuard .conf — the same text the official client takes — or base64 of xray-style JSON settings |
 | `hysteria2:// · hy2://` | Accepted and stored, but not yet supported by xray-core — such a server will not connect |
 
 **Base64 is read leniently** — standard and URL-safe alphabets, with or without padding.
