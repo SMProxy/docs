@@ -499,7 +499,7 @@ Everything the client accepts, in one place. All schemes are case-insensitive.
 |---|---|
 | `vless:// vmess:// trojan:// ss:// socks://` | Standard share links, as issued by any panel |
 | `wireguard:// · amneziawg:// · awg:// · wg:// · vpn://` | base64 of a plain WireGuard .conf — the same text the official client takes — or base64 of xray-style JSON settings |
-| `hysteria2:// · hy2://` | Accepted and stored, but not yet supported by xray-core — such a server will not connect |
+| `hysteria2:// · hy2://` | Hysteria 2: `hysteria2://<auth>@host:port?sni=…&insecure=0&obfs=salamander&obfs-password=…#name`. TLS over QUIC (ALPN h3) is implied; `insecure=1` skips certificate checks; `obfs=salamander` with `obfs-password` enables Salamander obfuscation. Port hopping (`mport`) and `pinSHA256` are ignored for now. Android 464+, iOS/macOS/tvOS 2.0.17 (344)+, Windows/Linux 236+. |
 
 **Base64 is read leniently** — standard and URL-safe alphabets, with or without padding.
 
