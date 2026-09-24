@@ -73,6 +73,7 @@ One place to check instead of hunting for the 🔒 marks. **Active** means the P
 | Banner & contacts | `banner-text` `banner-button-text` `banner-button-url` `banner-bg-color` `banner-button-color` `announce-url` `support-email` |
 | Expiry UI | `sub-expire` `s-showexpire` `sub-expire-button-text` `sub-expire-button-link-site` `sub-expire-button-link-tg` `notification-subs-expire` |
 | Access | `hide-settings` |
+| Per-app proxy (Android) | `per-app-proxy-enable` `per-app-proxy-mode` `per-app-proxy-list` `per-app-proxy-list-set` `per-app-proxy-list-invert` |
 
 ### ✓Works with or without a Provider ID
 
@@ -225,6 +226,26 @@ Each key works both as a header `Key: value` and as a body line `#key: value`. *
 | `s-dns`🔒 | DNS-over-HTTPS inside the tunnel: on / 1 — the built-in default resolver (doh.ffmuc.net); a URL — that resolver; off / 0 — disable. → full details in section 08 |
 
 🔒 Locked keys work **only with an active provider** — [see the full list](#gating).
+
+### Per-app proxy (Android) — `per-app-proxy-*`
+
+Drive the user's "Proxy for apps" screen from the subscription — the same keys Happ uses, so one panel serves both apps. Android only: iOS/macOS/tvOS and desktop have no per-app routing and ignore these keys.
+
+| Key (header / #body) | Purpose |
+|---|---|
+| `per-app-proxy-enable`🔒 | `1` / `0` — turn the feature on or off. `1` without a mode keeps the user's current mode (bypass if it was off). |
+| `per-app-proxy-mode`🔒 | `off` · `on` — only the listed apps go through the tunnel · `bypass` — the listed apps go around the tunnel, everything else through it. |
+| `per-app-proxy-list`🔒 | Package names, comma-separated, **added** to the user's selection. Apps not installed yet are kept and picked up on the first connection after they appear. |
+| `per-app-proxy-list-set`🔒 | Same format, but **replaces** the selection entirely. |
+| `per-app-proxy-list-invert`🔒 | Same format; selects **every installed app except** the listed ones. |
+
+Lists accept `,` `;` or whitespace as separators and the `base64:` prefix. A given set of values is applied **once**: the app remembers what it applied, so users can still adjust the selection by hand and a routine refresh won't undo them — send different values to push a new selection. Changes take effect on the next connection (Android fixes the app set when the tunnel starts).
+
+```
+per-app-proxy-enable: 1
+per-app-proxy-mode: bypass
+per-app-proxy-list: ru.sberbankmobile,ru.alfabank.mobile.android,com.idamob.tinkoff.android,ru.yandex.yandexmaps
+```
 
 ### Provider banner — `banner-*`
 
