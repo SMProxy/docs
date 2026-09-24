@@ -27,7 +27,7 @@ If several are provided, the **HTTP header** takes priority. You get your Provid
 
 | Key | Note |
 |---|---|
-| `profile-title / s-title` | Subscription name |
+| `profile-title / s-title` | Subscription name. Without either, the URL is treated as the user's own servers: they are listed under “My servers” without a provider header (no name, traffic bar or brand buttons) — Android 469+, iOS/macOS/tvOS 2.0.17 (344)+, Windows/Linux 238+ |
 | `profile-update-interval` | Auto-refresh interval |
 | `profile-web-page-url` | Provider web page |
 | `announce` | The announcement text itself — but `announce-url` (making it clickable) needs an active provider |

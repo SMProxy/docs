@@ -83,7 +83,7 @@ One place to check instead of hunting for the 🔒 marks. **Active** means the P
 
 | Key | Note |
 |---|---|
-| `profile-title / s-title` | Subscription name |
+| `profile-title / s-title` | Subscription name. Without either, the URL is treated as the user's own servers: they are listed under “My servers” without a provider header (no name, traffic bar or brand buttons) — Android 469+, iOS/macOS/tvOS 2.0.17 (344)+, Windows/Linux 238+ |
 | `profile-update-interval` | Auto-refresh interval |
 | `profile-web-page-url` | Provider web page |
 | `announce` | The announcement text itself — but `announce-url` (making it clickable) needs an active provider |
@@ -499,7 +499,8 @@ Everything the client accepts, in one place. All schemes are case-insensitive.
 |---|---|
 | `vless:// vmess:// trojan:// ss:// socks://` | Standard share links, as issued by any panel |
 | `wireguard:// · amneziawg:// · awg:// · wg:// · vpn://` | base64 of a plain WireGuard .conf — the same text the official client takes — or base64 of xray-style JSON settings |
-| `hysteria2:// · hy2://` | Hysteria 2: `hysteria2://<auth>@host:port?sni=…&insecure=0&obfs=salamander&obfs-password=…#name`. TLS over QUIC (ALPN h3) is implied; `insecure=1` skips certificate checks; `obfs=salamander` with `obfs-password` enables Salamander obfuscation. `pinSHA256` (comma-separated SHA-256 of the certificate DER) pins the certificate and is the only way to use a self-signed certificate: the core no longer supports `insecure=1`. `ech` (base64 ECHConfigList) and `fp` (uTLS fingerprint) are passed through. Port hopping (`mport`) is ignored for now. Android 465+, iOS/macOS/tvOS 2.0.17 (344)+, Windows/Linux 237+. |
+| `hysteria2:// · hy2://` | Hysteria 2: `hysteria2://<auth>@host:port?sni=…&insecure=0&obfs=salamander&obfs-password=…#name`. TLS over QUIC (ALPN h3) is implied; `insecure=1` skips certificate checks; `obfs=salamander` with `obfs-password` enables Salamander obfuscation. `pinSHA256` (comma-separated SHA-256 of the certificate DER) pins the certificate and is the only way to use a self-signed certificate: the core no longer supports `insecure=1`. `ech` (base64 ECHConfigList) and `fp` (uTLS fingerprint) are passed through. Port hopping (`mport`) is ignored for now. Android 469+, iOS/macOS/tvOS 2.0.17 (344)+, Windows/Linux 238+. |
+| `tuic://` | TUIC v5: `tuic://<uuid>:<password>@host:port?sni=…&alpn=h3&congestion_control=bbr&udp_relay_mode=native&pinSHA256=…#name` (the v2rayN / sing-box share format). TLS over QUIC; `congestion_control`: bbr · cubic · new_reno; `udp_relay_mode`: native (QUIC datagrams) · quic (streams). `pinSHA256` pins a self-signed certificate — `allow_insecure=1` alone is not supported by the core. TCP and UDP (with fragmentation) are relayed. Android 469+, Windows/Linux 238+; iOS/macOS/tvOS: not yet. |
 
 **Base64 is read leniently** — standard and URL-safe alphabets, with or without padding.
 

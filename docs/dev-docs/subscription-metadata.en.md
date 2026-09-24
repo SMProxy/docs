@@ -49,7 +49,7 @@ Each key works both as a header `Key: value` and as a body line `#key: value`. *
 
 | Key (header / #body) | Purpose |
 |---|---|
-| `profile-title / s-title`🔒 | Subscription title (text or base64:) |
+| `profile-title / s-title`🔒 | Subscription title (text or base64:) Without `profile-title`/`s-title` the subscription is shown under “My servers” as plain servers, without a provider header (Android 469+, Apple 2.0.17 (344)+, Windows/Linux 238+). |
 | `s-sitename`🔒 | Provider/site name |
 | `s-siteurl`🔒 | Provider website URL |
 | `s-tgbot / x-tgbot`🔒 | Telegram bot/channel link |
