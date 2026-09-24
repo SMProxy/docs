@@ -12,6 +12,7 @@ One place to check instead of hunting for the 🔒 marks. **Active** means the P
 | Banner & contacts | `banner-text` `banner-button-text` `banner-button-url` `banner-bg-color` `banner-button-color` `announce-url` `support-email` |
 | Expiry UI | `sub-expire` `s-showexpire` `sub-expire-button-text` `sub-expire-button-link-site` `sub-expire-button-link-tg` `notification-subs-expire` |
 | Access | `hide-settings` |
+| Per-app proxy (Android) | `per-app-proxy-enable` `per-app-proxy-mode` `per-app-proxy-list` `per-app-proxy-list-set` `per-app-proxy-list-invert` |
 
 ## ✓Works with or without a Provider ID
 

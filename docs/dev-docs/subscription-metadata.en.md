@@ -106,6 +106,26 @@ Each key works both as a header `Key: value` and as a body line `#key: value`. *
 
 🔒 Locked keys work **only with an active provider** — [see the full list](#gating).
 
+## Per-app proxy (Android) — `per-app-proxy-*`
+
+Drive the user's "Proxy for apps" screen from the subscription — the same keys Happ uses, so one panel serves both apps. Android only: iOS/macOS/tvOS and desktop have no per-app routing and ignore these keys.
+
+| Key (header / #body) | Purpose |
+|---|---|
+| `per-app-proxy-enable`🔒 | `1` / `0` — turn the feature on or off. `1` without a mode keeps the user's current mode (bypass if it was off). |
+| `per-app-proxy-mode`🔒 | `off` · `on` — only the listed apps go through the tunnel · `bypass` — the listed apps go around the tunnel, everything else through it. |
+| `per-app-proxy-list`🔒 | Package names, comma-separated, **added** to the user's selection. Apps not installed yet are kept and picked up on the first connection after they appear. |
+| `per-app-proxy-list-set`🔒 | Same format, but **replaces** the selection entirely. |
+| `per-app-proxy-list-invert`🔒 | Same format; selects **every installed app except** the listed ones. |
+
+Lists accept `,` `;` or whitespace as separators and the `base64:` prefix. A given set of values is applied **once**: the app remembers what it applied, so users can still adjust the selection by hand and a routine refresh won't undo them — send different values to push a new selection. Changes take effect on the next connection (Android fixes the app set when the tunnel starts).
+
+```
+per-app-proxy-enable: 1
+per-app-proxy-mode: bypass
+per-app-proxy-list: ru.sberbankmobile,ru.alfabank.mobile.android,com.idamob.tinkoff.android,ru.yandex.yandexmaps
+```
+
 ## Provider banner — `banner-*`
 
 A banner on the subscription card, shown **only while the provider id is active** (INCY-compatible). Colors must be `#RRGGBB` — anything else is ignored and the app's own theme color is used. The button caption color is picked automatically from the button's brightness, so it stays readable on light and dark backgrounds alike.

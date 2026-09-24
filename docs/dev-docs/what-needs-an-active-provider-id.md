@@ -12,6 +12,7 @@
 | Баннер и контакты | `banner-text` `banner-button-text` `banner-button-url` `banner-bg-color` `banner-button-color` `announce-url` `support-email` |
 | Интерфейс окончания подписки | `sub-expire` `s-showexpire` `sub-expire-button-text` `sub-expire-button-link-site` `sub-expire-button-link-tg` `notification-subs-expire` |
 | Доступ | `hide-settings` |
+| Прокси для приложений (Android) | `per-app-proxy-enable` `per-app-proxy-mode` `per-app-proxy-list` `per-app-proxy-list-set` `per-app-proxy-list-invert` |
 
 ## ✓Работает и без Provider ID
 
