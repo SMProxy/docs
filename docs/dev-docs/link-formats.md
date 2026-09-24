@@ -8,7 +8,7 @@
 |---|---|
 | `vless:// vmess:// trojan:// ss:// socks://` | Стандартные share-ссылки, как их выдаёт любая панель |
 | `wireguard:// · amneziawg:// · awg:// · wg:// · vpn://` | base64 обычного файла WireGuard .conf — того же текста, что принимает официальный клиент — или base64 JSON-настроек в стиле xray |
-| `hysteria2:// · hy2://` | Hysteria 2: `hysteria2://<auth>@host:port?sni=…&insecure=0&obfs=salamander&obfs-password=…#имя`. TLS поверх QUIC (ALPN h3) подразумевается; `insecure=1` отключает проверку сертификата; `obfs=salamander` с `obfs-password` включает обфускацию Salamander. Смена портов (`mport`) и `pinSHA256` пока игнорируются. Android 464+, Apple 2.0.17 (344)+, Windows/Linux 236+. |
+| `hysteria2:// · hy2://` | Hysteria 2: `hysteria2://<auth>@host:port?sni=…&insecure=0&obfs=salamander&obfs-password=…#имя`. TLS поверх QUIC (ALPN h3) подразумевается; `insecure=1` отключает проверку сертификата; `obfs=salamander` с `obfs-password` включает обфускацию Salamander. `pinSHA256` (SHA-256 DER сертификата через запятую) закрепляет сертификат — единственный способ работать с самоподписанным: `insecure=1` ядро больше не поддерживает. `ech` (base64 ECHConfigList) и `fp` (отпечаток uTLS) передаются как есть. Смена портов (`mport`) пока игнорируется. Android 465+, Apple 2.0.17 (344)+, Windows/Linux 237+. |
 
 **Base64 читается снисходительно** — обычный и URL-safe алфавит, с выравниванием и без.
 
