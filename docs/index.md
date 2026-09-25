@@ -4,7 +4,7 @@ title: Главная
 
 # Документация SMProxy
 
-**SMProxy** — клиент для VLESS, Reality, VMess, Trojan, Shadowsocks и WireGuard/AmneziaWG.
+**SMProxy** — клиент для VLESS, Reality, VMess, Trojan, Shadowsocks, WireGuard/AmneziaWG, Hysteria 2 и TUIC v5.
 iOS, iPadOS, macOS, Apple TV, Android, Android TV, Windows и Linux.
 
 Приложение не содержит серверов и не предоставляет VPN-услугу: пользователь добавляет
@@ -20,7 +20,7 @@ iOS, iPadOS, macOS, Apple TV, Android, Android TV, Windows и Linux.
 - [Добавление подписки](dev-docs/adding-a-subscription.md) — три способа импорта
 - [Метаданные подписки](dev-docs/subscription-metadata.md) — заголовки ответа: брендинг, срок действия, обновления
 - [Заголовки запроса](dev-docs/request-headers-client-server.md) — что приложение сообщает о себе
-- [Форматы ссылок](dev-docs/link-formats.md) — VLESS, VMess, Trojan, Shadowsocks, WireGuard, deep-links
+- [Форматы ссылок](dev-docs/link-formats.md) — VLESS, VMess, Trojan, Shadowsocks, WireGuard, Hysteria 2, TUIC, deep-links
 - [Скрытие URL подписки](dev-docs/hiding-the-subscription-url-hide-settings.md) — `hide-settings`
 
 **Маршрутизация и обход**

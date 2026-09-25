@@ -4,8 +4,7 @@ title: Home
 
 # SMProxy documentation
 
-**SMProxy** is a client for VLESS, Reality, VMess, Trojan, Shadowsocks and
-WireGuard/AmneziaWG. iOS, iPadOS, macOS, Apple TV, Android, Android TV, Windows and Linux.
+**SMProxy** is a client for VLESS, Reality, VMess, Trojan, Shadowsocks, WireGuard/AmneziaWG, Hysteria 2 and TUIC v5. iOS, iPadOS, macOS, Apple TV, Android, Android TV, Windows and Linux.
 
 The app ships no servers and provides no VPN service: the user imports a subscription from
 a provider and connects. **Everything is free** — there are no paid tiers and no gated
@@ -20,7 +19,7 @@ Integration for subscription providers and panels.
 - [Adding a subscription](dev-docs/adding-a-subscription.md) — three ways to import
 - [Subscription metadata](dev-docs/subscription-metadata.md) — response headers: branding, expiry, updates
 - [Request headers](dev-docs/request-headers-client-server.md) — what the app tells you about itself
-- [Link formats](dev-docs/link-formats.md) — VLESS, VMess, Trojan, Shadowsocks, WireGuard, deep links
+- [Link formats](dev-docs/link-formats.md) — VLESS, VMess, Trojan, Shadowsocks, WireGuard, Hysteria 2, TUIC, deep links
 - [Hiding the subscription URL](dev-docs/hiding-the-subscription-url-hide-settings.md) — `hide-settings`
 
 **Routing & censorship bypass**
