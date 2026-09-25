@@ -572,6 +572,8 @@ Both separators are accepted — `crypt1/<base64>` and `crypt1:<base64>` — but
 
 Two schemes are accepted: **`smproxy://`** (current) and `smartvpn://` (pre-rename, kept working for links already handed out). That applies to **clickable links only** — the OS hands a link to the app registered for its scheme. Inside the `routing` / `autorouting` headers any scheme word is accepted (section 07a).
 
+Besides its own schemes the app is registered for `vpn://` (WireGuard/AmneziaWG links, all platforms) and, on Android 469+ and iOS/macOS/tvOS 2.0.17 (346)+, for `hysteria2://`, `hy2://` and `tuic://` — a server link of these kinds opens in SMProxy straight from the browser or a messenger.
+
 | Link | Effect |
 |---|---|
 | `smproxy://add?url=<encoded URL>` | Add a subscription |
