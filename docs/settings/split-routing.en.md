@@ -18,6 +18,9 @@ The default matches how the old exclusion list behaved, so nothing changes for e
 
 ⚠ **Asterisks don't work.** `*.example.com` is treated as literal text and simply never matches. To cover a domain together with its subdomains, write `domain:example.com`.
 
+**Entries are checked before they are added** (Android 470+, iOS/macOS/tvOS 2.0.17 (347)+, Windows/Linux 241+). An IP entry must be an IPv4 or IPv6 address, optionally with a mask `1–32` / `1–128` (no `/0`, no leading zeros), or `geoip:xx`; a domain entry must be a valid host name without spaces or asterisks (`domain:` / `full:` / `regexp:` / `keyword:` / `geosite:` prefixes are allowed). An invalid entry shows the reason under the field and is not added. Entries that were already in the list are skipped when the tunnel starts and named in the log — before this check a single bad entry (for example a bare `8`) stopped the engine from starting at all. On desktop each entry has an **Edit** button next to the delete button.
+
+
 ### How domain entries match
 
 | You write | What it matches |

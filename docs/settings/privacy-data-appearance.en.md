@@ -16,6 +16,9 @@ off
 
 Counts uploaded/downloaded bytes locally. Nothing is transmitted.
 
+With statistics on, two more toggles decide what the badge under the server name shows: **Show speed** — the current speed in Mbit/s; **Show session traffic** — bytes moved in this session. Both are off by default, so the badge is hidden until you enable one (Android 471+, iOS/macOS/tvOS 2.0.17 (348)+, Windows/Linux 241+). On desktop the toggles take effect immediately.
+
+
 ### Signature check
 
 off
