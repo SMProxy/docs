@@ -496,7 +496,7 @@ Everything the client accepts, in one place. All schemes are case-insensitive.
 | `vless:// vmess:// trojan:// ss:// socks://` | Standard share links, as issued by any panel |
 | `wireguard:// · amneziawg:// · awg:// · wg:// · vpn://` | base64 of a plain WireGuard .conf — the same text the official client takes — or base64 of xray-style JSON settings |
 | `hysteria2:// · hy2://` | Hysteria 2: `hysteria2://<auth>@host:port?sni=…&insecure=0&obfs=salamander&obfs-password=…#name`. TLS over QUIC (ALPN h3) is implied; `insecure=1` skips certificate checks; `obfs=salamander` with `obfs-password` enables Salamander obfuscation. `pinSHA256` (comma-separated SHA-256 of the certificate DER) pins the certificate and is the only way to use a self-signed certificate: the core no longer supports `insecure=1`. `ech` (base64 ECHConfigList) and `fp` (uTLS fingerprint) are passed through. Port hopping (`mport`) is ignored for now. Android 469+, iOS/macOS/tvOS 2.0.17 (344)+, Windows/Linux 238+. |
-| `tuic://` | TUIC v5: `tuic://<uuid>:<password>@host:port?sni=…&alpn=h3&congestion_control=bbr&udp_relay_mode=native&pinSHA256=…#name` (the v2rayN / sing-box share format). TLS over QUIC; `congestion_control`: bbr · cubic · new_reno; `udp_relay_mode`: native (QUIC datagrams) · quic (streams). `pinSHA256` pins a self-signed certificate — `allow_insecure=1` alone is not supported by the core. TCP and UDP (with fragmentation) are relayed. Android 469+, Windows/Linux 238+; iOS/macOS/tvOS: not yet. |
+| `tuic:// · tuic5://` | TUIC v5: `tuic://<uuid>:<password>@host:port?sni=…&alpn=h3&congestion_control=bbr&udp_relay_mode=native&pinSHA256=…#name` (the v2rayN / sing-box share format). TLS over QUIC; `congestion_control`: bbr · cubic · new_reno; `udp_relay_mode`: native (QUIC datagrams) · quic (streams). `pinSHA256` pins a self-signed certificate — `allow_insecure=1` alone is not supported by the core. TCP and UDP (with fragmentation) are relayed. Android 469+, Windows/Linux 240+, iOS/macOS/tvOS 2.0.17 (346)+; `tuic5://` alias and pasting into the “Add servers” form on iOS: Android 475+, Windows/Linux 246+, Apple 2.0.18 (355)+. |
 
 **Base64 is read leniently** — standard and URL-safe alphabets, with or without padding.
 
@@ -568,7 +568,7 @@ Both separators are accepted — `crypt1/<base64>` and `crypt1:<base64>` — but
 
 Two schemes are accepted: **`smproxy://`** (current) and `smartvpn://` (pre-rename, kept working for links already handed out). That applies to **clickable links only** — the OS hands a link to the app registered for its scheme. Inside the `routing` / `autorouting` headers any scheme word is accepted (section 07a).
 
-Besides its own schemes the app is registered for `vpn://` (WireGuard/AmneziaWG links, all platforms) and, on Android 469+ and iOS/macOS/tvOS 2.0.17 (346)+, for `hysteria2://`, `hy2://` and `tuic://` — a server link of these kinds opens in SMProxy straight from the browser or a messenger.
+Besides its own schemes the app is registered for `vpn://` (WireGuard/AmneziaWG links, all platforms) and, on Android 469+ and iOS/macOS/tvOS 2.0.17 (346)+, for `hysteria2://`, `hy2://`, `tuic://` and `tuic5://` — a server link of these kinds opens in SMProxy straight from the browser or a messenger.
 
 | Link | Effect |
 |---|---|
