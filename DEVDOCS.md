@@ -375,6 +375,30 @@ From Android build 506, TVs and TV boxes send the `-AndroidTV` suffix; phones an
 
 ---
 
+## Appearance — subscription text sizes
+
+Available from Android 562, Apple 3.0.35 (425), and Windows/Linux 313. Four sizes can be adjusted independently from **60–120%**: general card text, subscription names, server names, and protocol labels. The selected server label on Home also follows the server-name size. Defaults: general text 100%, names 90%, protocol labels 95%.
+
+Providers can supply these values in metadata for **that subscription only**. An **active Provider ID** is required. Overrides never write to the user's global preferences or change another subscription.
+
+```http
+s-appearance: {"text":80,"subscription-name":85,"server-name":80,"protocol":70}
+```
+
+In a server-list body use the same value after `#s-appearance: `. Plain responses, Base64 lists and `crypt1`-encrypted metadata values are supported like other headers. Provider-panel delivery uses the same key in `sub-headers`.
+
+| JSON field | Scope |
+|---|---|
+| `text` | General text in this subscription's card and server rows, including traffic, expiry, update time and contacts |
+| `subscription-name` | Subscription name |
+| `server-name` | Server names in lists and the selected server label on Home |
+| `protocol` | Protocol and transport labels |
+
+Values must be **numeric percentages**, such as `80`, not `0.8` or the string `"80"`. The inclusive range is 60–120. Unknown fields, wrong types, out-of-range values and malformed JSON are ignored. Missing fields inherit the user's local preference. `text` sets the general scale; the other fields additionally scale their respective labels. System font enlargement remains respected and touch targets do not shrink.
+
+When the subscription response stops sending `s-appearance`, local preferences apply again unless the value belongs to provider-panel delivery. `sub-headers` follows the existing ownership rule: the panel clears only values it set. Overrides are not applied while the Provider ID is absent or inactive.
+
+
 ## Server description
 
 A per-server caption shown under the server name **instead of** the default protocol label (`VLESS | TCP | Reality`). Use it to say something the label can't — *Netflix / streaming*, *for gaming*, *10 Gbps*. Unlike the keys above it is not sent per subscription: it rides with each individual server.
