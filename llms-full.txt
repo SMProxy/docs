@@ -379,6 +379,30 @@ From Android build 506, TVs and TV boxes send the `-AndroidTV` suffix; phones an
 
 ---
 
+## Appearance — subscription text sizes
+
+Available from Android 562, Apple 3.0.35 (425), and Windows/Linux 313. Four sizes can be adjusted independently from **60–120%**: general card text, subscription names, server names, and protocol labels. The selected server label on Home also follows the server-name size. Defaults: general text 100%, names 90%, protocol labels 95%.
+
+Providers can supply these values in metadata for **that subscription only**. An **active Provider ID** is required. Overrides never write to the user's global preferences or change another subscription.
+
+```http
+s-appearance: {"text":80,"subscription-name":85,"server-name":80,"protocol":70}
+```
+
+In a server-list body use the same value after `#s-appearance: `. Plain responses, Base64 lists and `crypt1`-encrypted metadata values are supported like other headers. Provider-panel delivery uses the same key in `sub-headers`.
+
+| JSON field | Scope |
+|---|---|
+| `text` | General text in this subscription's card and server rows, including traffic, expiry, update time and contacts |
+| `subscription-name` | Subscription name |
+| `server-name` | Server names in lists and the selected server label on Home |
+| `protocol` | Protocol and transport labels |
+
+Values must be **numeric percentages**, such as `80`, not `0.8` or the string `"80"`. The inclusive range is 60–120. Unknown fields, wrong types, out-of-range values and malformed JSON are ignored. Missing fields inherit the user's local preference. `text` sets the general scale; the other fields additionally scale their respective labels. System font enlargement remains respected and touch targets do not shrink.
+
+When the subscription response stops sending `s-appearance`, local preferences apply again unless the value belongs to provider-panel delivery. `sub-headers` follows the existing ownership rule: the panel clears only values it set. Overrides are not applied while the Provider ID is absent or inactive.
+
+
 ## Server description
 
 A per-server caption shown under the server name **instead of** the default protocol label (`VLESS | TCP | Reality`). Use it to say something the label can't — *Netflix / streaming*, *for gaming*, *10 Gbps*. Unlike the keys above it is not sent per subscription: it rides with each individual server.
@@ -2869,3 +2893,27 @@ A network failure preserves a valid original cached for that exact source. Bundl
 ### Размер текста и активная подписка
 
 В «Оформлении» можно изменить общий размер текста и отдельно размер подписей протоколов. По умолчанию названия подписок и серверов уменьшены на 10%, подписи протоколов — на 5%. Для названий подписок, названий серверов и протоколов предусмотрены отдельные настройки; общий размер текста регулируется независимо. Настройки названий доступны с Android 561, Apple 424 и Windows/Linux 312. Системное увеличение текста учитывается. Свёрнутая подписка, содержащая подключённый сервер, выделяется зелёной рамкой; при отключении VPN рамка исчезает. Доступно с Android 559, Apple 422 и Windows/Linux 311.
+
+
+## Оформление — размеры текста подписки
+
+Доступно с Android 562, Apple 3.0.35 (425), Windows/Linux 313. Все четыре размера регулируются независимо в диапазоне **60–120%**: общий текст карточки, названия подписок, названия серверов и подписи протоколов. Название выбранного сервера на главной также учитывает размер названий серверов. По умолчанию: общий текст — 100%, названия — 90%, протоколы — 95%.
+
+Провайдер может передать эти значения в метаданных **только своей подписки**. Требуется **активный Provider ID**. Значения не записываются в общие настройки пользователя и не меняют другие подписки.
+
+```http
+s-appearance: {"text":80,"subscription-name":85,"server-name":80,"protocol":70}
+```
+
+В теле списка используется та же строка с префиксом `#s-appearance: `. Поддерживаются обычный ответ, список в Base64 и зашифрованные значения метаданных `crypt1`, как у остальных заголовков. Для панели провайдера тот же ключ передаётся в `sub-headers`.
+
+| Поле JSON | Что меняет |
+|---|---|
+| `text` | Общий размер текста карточки и строк серверов этой подписки, включая сведения о трафике, сроке действия, обновлении и контакты |
+| `subscription-name` | Название подписки |
+| `server-name` | Названия серверов в списках и выбранного сервера на главной |
+| `protocol` | Подписи протоколов и транспортов |
+
+Все значения — **числа в процентах**, например `80`, а не `0.8` и не строка `"80"`. Разрешены 60–120 включительно. Неизвестные поля, неверный тип, значения вне диапазона и некорректный JSON игнорируются. Отсутствующее поле использует локальную настройку пользователя. `text` задаёт общий масштаб, остальные размеры дополнительно масштабируют соответствующую подпись. Системное увеличение шрифта сохраняется; размеры областей нажатия не уменьшаются.
+
+После исчезновения `s-appearance` из ответа подписки её оформление возвращается к локальным настройкам, если значением не владеет панель провайдера. Для `sub-headers` действует общее правило владения: панель очищает только свои значения. При неактивном или отсутствующем Provider ID настройки провайдера не применяются.
