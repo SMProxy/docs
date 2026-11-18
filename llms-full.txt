@@ -2997,3 +2997,8 @@ vless://…
 **About** includes **GitLab** and **Release history** links. Release history opens in the app’s language; Apple TV shows QR codes to open the links on a phone.
 
 Home does not reserve an empty statistics area while the VPN is disconnected. Connection progress and enabled statistics retain their own area during a connection; speed and session traffic are shown only when their respective settings are enabled.
+
+
+### Server panel on Windows and Linux
+
+Use **Hide servers** in the top bar to give the connection screen the full window width. The connection button and other content stay centered in the available area. **Show servers** remains visible in the top bar to restore the list. The app remembers this choice across launches. Importing a subscription opens the panel and scrolls to the imported group.
