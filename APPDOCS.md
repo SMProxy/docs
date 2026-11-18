@@ -903,3 +903,9 @@ vless://…
 Поддерживаются обычный список, список целиком в Base64, зашифрованное значение `crypt1` и доставка через настройки панели провайдера. HTTP-заголовок главнее строки в теле. Требуется **активный Provider ID**; настройки применяются **только к этой подписке**, не записываются в общие настройки и не меняют соседние подписки.
 
 Если провайдер передал `density`, сначала применяется этот пресет, затем отдельные числовые поля JSON. Если `density` не передан, основой служат общие настройки пользователя. Неизвестные поля игнорируются — объект можно расширять в будущем. Неверный тип, число вне диапазона и неверное имя пресета не применяются. При удалении параметра действуют общие правила владения заголовками: подписка снимает свои значения, панель — только свои. При неактивном провайдере используются локальные настройки. Единицы соответствуют платформе: Android — dp, iOS/macOS — pt, Windows/Linux — CSS px. На tvOS значения базовой сетки масштабируются в 1,5 раза, область фокуса строки — минимум 66 pt. Старые версии игнорируют этот необязательный параметр.
+
+## About and Home statistics
+
+**About** includes **GitLab** and **Release history** links. Release history opens in the app’s language; Apple TV shows QR codes to open the links on a phone.
+
+Home does not reserve an empty statistics area while the VPN is disconnected. Connection progress and enabled statistics retain their own area during a connection; speed and session traffic are shown only when their respective settings are enabled.
