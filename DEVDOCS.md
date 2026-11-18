@@ -17,7 +17,7 @@ It's a universal client: it imports a config and connects. Everything else — b
 This documentation is published as a machine-readable source, so Claude Code, Cursor, Codex and other MCP clients can read the real header formats and deep links instead of guessing them.
 
 ```
-claude mcp add --transport http smproxy-docs https://gitmcp.io/SMProxy/docs
+claude mcp add --transport http smproxy-docs https://provider.smproxy.io/mcp
 ```
 
 [Setup for other clients →](ai-assistants.md)
@@ -49,11 +49,11 @@ SMProxy App is in active development and open testing, so **all features are fre
 🌱
 In the future, once the project leaves the testing stage, some features may change. We'll announce any changes openly and in advance — what's available now will stay free for the whole beta period.
 
-### 🔒Fields gated by `provider_active`
+### Provider-controlled fields
 
-Locked keys are provider-controlled branding/behaviour (site/Telegram buttons, renewal UI, `fallback-url`, migration and `hide-settings`). They apply only when the response contains `providerid` and it has `provider_active == true`.
+Locked keys are provider-controlled branding/behaviour (site/Telegram buttons, renewal UI, `fallback-url`, migration and `hide-settings`). They apply only when the response contains `providerid` and the provider account is active.
 
-If the provider is not active (no `providerid`, unknown, or `provider_active == false`), these fields are force-reset on every update (so a foreign/stale provider can't swap buttons or fallback). They're restored as soon as the provider is active again.
+If the provider is not active (no `providerid`, unknown, or inactive account), these fields are force-reset on every update (so a foreign/stale provider can't swap buttons or fallback). They're restored as soon as the provider is active again.
 
 **Not gated** (always work): `profile-title`, `s-title`, `profile-update-interval`, `subscription-userinfo`, `announce`, `support-url`, `profile-web-page-url`, `providerid`, `geoipurl`/`geositeurl`.
 
@@ -118,6 +118,18 @@ An smproxy://… link opened from a browser/message or pasted into the add form 
 The subscription body can be a list of `vless://…`, base64links, a base64 blob, JSON configs — or a **plain WireGuard / AmneziaWG `.conf`** (`[Interface]` / `[Peer]`, exactly the text the official client takes; all AmneziaWG parameters are honoured). A `.conf` body yields one server; the URL can be anything that serves the text (a panel endpoint, a static file, a paste). All routing, branding and expiry arrive in the **response headers** (section 04).
 
 ---
+
+## Import a Base64-encoded link
+
+**Available in Apple 3.0.13 (399) for iOS, iPadOS, macOS and tvOS; Android 3.0.1 (531); Windows/Linux 2.0.2 (279).**
+
+Paste the complete encoded string into **Add subscription**, either as plain Base64 or with the `base64:` prefix. The decoded content must be a complete subscription URL (`https://…`) or server link (`vless://…`, `vmess://…`, `wireguard://…` and other supported protocols). SMProxy then uses the usual subscription or single-server import flow.
+
+Standard Base64 and URL-safe Base64 are accepted, including omitted `=` padding and line breaks. The actual server parameters are preserved. Base64 is an encoding, not encryption; wrapping a protected SMProxy link does not remove its protection. Invalid strings are not treated as usable links.
+
+You can also paste Base64 containing a complete server list with body metadata (`#profile-title:`, traffic limits and other supported headers). SMProxy imports every server into a local subscription and applies the same metadata rules as for a downloaded subscription. A list pasted without a URL cannot update automatically; its original body is saved locally. A custom name entered in the import dialog takes precedence over the body title.
+
+
 
 ## Subscription metadata
 
@@ -222,6 +234,8 @@ Each key works both as a header `Key: value` and as a body line `#key: value`. *
 |---|---|
 | `s-noise`🔒 | Noise packets before the handshake — junk traffic sent ahead of the connection so DPI can't recognise its start. Works alongside s-fragment (they share the same egress). on / 1 uses the defaults (rand, packet 50-100, delay 10-20); off / 0 disables. Full form: type=rand;packet=50-100;delay=10-20, or positional rand,50-100,10-20; type is rand, str or hex. → full details in section 08 |
 | `s-resolve`🔒 | Pre-resolve the server address over DoH before the tunnel comes up — for networks where the local DNS forges the answer for your node’s domain. on / 1, off / 0, or a resolver URL with an optional bootstrap IP. → full details in section 08 |
+| `s-reconnect-on-update` | Reconnect an active VPN after the connected server changes on subscription refresh. Boolean; defaults to the local switch (enabled). HTTP/body/URL; no Provider ID required. |
+| `s-reality-disable-pq` | REALITY only: remove X25519MLKEM768, keep the selected fingerprint. HTTP/body/URL; boolean; default false; no Provider ID required. See the REALITY compatibility section. |
 | `s-fragment`🔒 | TLS ClientHello fragmentation against SNI-based DPI (full reference — section 08). |
 | `s-dns`🔒 | DNS-over-HTTPS inside the tunnel: on / 1 — the built-in default resolver (doh.ffmuc.net); a URL — that resolver; off / 0 — disable. → full details in section 08 |
 
@@ -294,7 +308,7 @@ Re-point the saved subscription URL — the provider can move without the user h
 
 - `new-domain` — changes only the host (scheme, port, path, query are kept); each subscription keeps its own path/token — safe for personal URLs. If both are sent, `new-url` wins.
 
-Applies only if the same response contains `providerid` AND that provider has `provider_active == true`. All local subscriptions with that providerId are migrated. The `locked` flag is preserved: a subscription from `crypt1`/`addhw` stays locked on the new URL.
+Applies only if the same response contains `providerid` AND that provider account is active. All local subscriptions with that providerId are migrated. The `locked` flag is preserved: a subscription from `crypt1`/`addhw` stays locked on the new URL.
 
 ### Compatibility aliases (Happ / INCY)
 
@@ -344,6 +358,7 @@ SMProxy/<marketing version>/<build>-<OS>
 | Platform | Example |
 |---|---|
 | Android | `SMProxy/2.0.5/422-Android` |
+| Android TV | `SMProxy/2.0.6/506-AndroidTV` |
 | iOS / iPadOS | `SMProxy/2.0.9/312-iOS` |
 | macOS | `SMProxy/2.0.9/312-macOS` |
 | tvOS | `SMProxy/2.0.9/312-tvOS` |
@@ -353,8 +368,10 @@ SMProxy/<marketing version>/<build>-<OS>
 It is sent on every subscription fetch and whenever a routing profile is downloaded by URL. **The build number is what you gate on** — the third segment grows on every release and never repeats, while the marketing version can stay the same across several builds. A panel that serves different content to different builds should parse it like this:
 
 ```
-^SMProxy/[^/]+/(\d+)-(Android|iOS|macOS|tvOS|Windows|Linux)$
+^SMProxy/[^/]+/(\d+)-(AndroidTV|Android|iOS|macOS|tvOS|Windows|Linux)$
 ```
+
+From Android build 506, TVs and TV boxes send the `-AndroidTV` suffix; phones and tablets keep `-Android`. TV detection uses television UI mode or the Leanback/television system features. Older builds also sent `-Android` on TVs. `X-Device-Os` remains `Android`; use `User-Agent` to distinguish TVs.
 
 ---
 
@@ -596,6 +613,8 @@ A **routing profile** is a full rule set: what goes straight out, what goes thro
 {
   "Name": "Bypass RU",
   "GlobalProxy": true,
+  "useChunkFiles": true,
+  "useTags": ["geoip:ru", "geosite:youtube"],
   "DirectSites": ["geosite:category-ru", "domain:gosuslugi.ru"],
   "DirectIp":    ["geoip:ru", "192.168.0.0/16"],
   "ProxySites":  ["geosite:youtube"],
@@ -614,6 +633,8 @@ A **routing profile** is a full rule set: what goes straight out, what goes thro
 |---|---|
 | `Name` | Profile name. It is also the update key: importing a profile with the same name replaces the old one instead of creating a duplicate. |
 | `GlobalProxy` | Where unmatched traffic goes: true — through the tunnel, false — direct. |
+| `useChunkFiles` / `UseChunkFiles` | Default: `false`. Accepts `true`/`false` and strings `"true"`/`"false"`. Passes only categories referenced by rules and `useTags` to the core. Supported on Apple from 2.0.21 (364), Android from 2.0.6 (493); Windows/Linux use full databases. |
+| `useTags` / `UseTags` | Default: `[]`. Additional categories with `geoip:` / `geosite:` prefixes, e.g. `["geoip:ru", "geosite:youtube"]`. Effective only with `useChunkFiles: true`; does not create rules. Missing categories are skipped unless required by rules. |
 | `DirectSites / ProxySites / BlockSites` | Domains and categories: geosite:ru, domain:example.com, regexp:… |
 | `DirectIp / ProxyIp / BlockIp` | IPs, subnets and geoip:ru. |
 | `RemoteDNS* / DomesticDNS*` | Split-DNS: the remote resolver answers for proxied names, the domestic one for direct names. Six fields — see “Split-DNS fields” below. |
@@ -626,7 +647,32 @@ A **routing profile** is a full rule set: what goes straight out, what goes thro
 
 Rules are applied in the order **block → direct → proxy**, and they sit **ahead of** any rules that came with the server config.
 
-`GlobalProxy` and `FakeDNS` are accepted both as JSON booleans and as the strings `"true"` / `"false"` that Happ and INCY emit. Fields other clients add for their own UI — `RouteOrder`, `UseChunkFiles` — are ignored: SMProxy always applies rules in the order **block → direct → proxy**.
+`GlobalProxy` and `FakeDNS` are accepted both as JSON booleans and as the strings `"true"` / `"false"` that Happ and INCY emit. Fields other clients add for their own UI — `RouteOrder` — are ignored: SMProxy always applies rules in the order **block → direct → proxy**.
+
+## Optimized geo files: useChunkFiles and useTags
+
+Available on iOS/iPadOS, macOS (Mac Catalyst) and tvOS from **2.0.21 (364)**, and Android/Android TV from **2.0.6 (493)**. Windows and Linux are unchanged and use full databases; these fields have no effect there.
+
+```json
+{
+  "useChunkFiles": true,
+  "useTags": ["geoip:ru", "geosite:youtube"]
+}
+```
+
+| Field | Default | Meaning |
+|---|---|---|
+| `useChunkFiles` | `false` | Accepts JSON `true`/`false` and strings `"true"`/`"false"`. Enables trimming before passing geo files to Xray. Alias: `UseChunkFiles`. |
+| `useTags` | `[]` | An array of additional categories with mandatory `geoip:` or `geosite:` prefixes. Alias: `UseTags`. Adds categories to the selection; does not create routing rules. Ignored when trimming is disabled. |
+
+The client retains the union of categories referenced by the subscription JSON (routing and DNS), its applied routing profile, active user exclusions, and `useTags`. Attributes such as `geosite:google@cn` retain the complete category with its attributes; Xray applies the attribute filter. Standard `ext:geoip.dat:tag`, `ext-ip:geoip.dat:tag`, and `ext:geosite.dat:tag` references are also included.
+
+The prepared set belongs to the subscription. Switching between its servers reuses that set without cutting or parsing geo files again. Switching subscriptions reuses each subscription's cached set. Changed source content or a changed selection triggers preparation of a new set. All configurations retained in the subscription contribute references, so the set remains usable by every server.
+
+Full originals are cached by source URL and shared between subscriptions using the same URL. Original ETags and SHA-256 values are kept separately from derived files. A fresh original cache is reused for 24 hours. During revalidation of a cached original, an optional adjacent `.dat.sha256` file (64 hexadecimal characters) can avoid downloading unchanged content. Otherwise ETag/HTTP 304 is used when available. Trimming never overwrites the original or its HTTP metadata. Without server hashes or ETags, a freshness check may require downloading the original again.
+
+If the provider database cannot be downloaded or lacks a category required by a rule, the client checks its bundled database. If that also lacks required categories, it offers connection without geo rules, requiring user consent. A missing category referenced **only** in `useTags` is skipped with a diagnostic warning. If trimming fails but the selected full databases are valid and complete, the client uses those full databases.
+
 
 ### Split-DNS fields
 
@@ -819,6 +865,237 @@ Provider parameters **always outrank the user's own settings**, `off` included. 
 ## GeoIP / GeoSite
 
 The Geo rules the tunnel uses live **inside the imported Xray config** and are resolved against the `geoip.dat` / `geosite.dat` databases. The app ships with built-in databases and can download **updated** ones from the `geoipurl` / `geositeurl` headers (supported on iOS, Android and desktop OSes); a freshly downloaded database replaces the built-in one for the engine.
+
+## Geo database preparation before connection
+
+On iOS, iPadOS, macOS, tvOS, Android, Windows and Linux, connecting includes a “Preparing geo databases…” phase. A missing TUN during preparation does not mean disconnection: the button remains in the connecting state until preparation and core startup finish.
+
+Verified provider databases are cached separately for each URL for 24 hours after a successful HTTP 200 or 304. Reconnecting uses fresh cache without an HTTP request; on Apple 364+ and Android 493+, prepared sets and category checks are reused until source files or the selection change. Windows/Linux are unchanged. Changing the URL, a corrupt file or cache expiry triggers another download/check. Refreshing a subscription or manually refreshing databases requests the current version immediately, regardless of cache age.
+
+If a provider database cannot be downloaded or lacks required categories, the app checks its bundled databases. It connects with those when all categories are available. Otherwise it offers cancellation or connection without geo-based rules; geo rules are never removed without the user's consent.
+
+### Categories in bundled databases
+
+Extracted directly from the bundled `.dat` files updated on **7 October 2026** (Apple 2.0.19 / build 361, Android 2.0.5 / build 479, Windows/Linux 2.0.2 / build 250). This is a snapshot of these database versions; app updates or provider downloads can change the available categories.
+
+| Platforms | Dataset | GeoIP categories | GeoSite categories |
+|---|---|---:|---:|
+| iOS / iPadOS / macOS / tvOS / Android | RU | 3 | 9 |
+| Windows / Linux x64 / Linux ARM64 | Full | 260 | 1549 |
+
+Use `geoip:<category>` for IP rules and `geosite:<category>` for domain rules. For example, `geoip:ru` is present in both datasets. Names below omit the prefix. A country in GeoIP does not imply a category with the same name in GeoSite.
+
+#### Apple / Android — RU
+
+##### `geoip.dat` — 3 categories
+
+```text
+private, ru, tor
+```
+
+##### `geosite.dat` — 9 categories
+
+```text
+category-ads, category-gov-ru, category-ru, direct, ipcheck, private, proxy, tor, torrent
+```
+
+#### Windows / Linux — full databases
+
+##### `geoip.dat` — 260 categories
+
+```text
+ad, ae, af, ag, ai, al, am, ao, aq, ar, as, at, au, aw, ax, az, ba, bb, bd, be, bf, bg, bh, bi, bj,
+bl, bm, bn, bo, bq, br, bs, bt, bv, bw, by, bz, ca, cc, cd, cf, cg, ch, ci, ck, cl, cloudflare,
+cloudfront, cm, cn, co, cr, cu, cv, cw, cx, cy, cz, de, dj, dk, dm, do, dz, ec, ee, eg, eh, er, es,
+et, facebook, fastly, fi, fj, fk, fm, fo, fr, ga, gb, gd, ge, gf, gg, gh, gi, gl, gm, gn, google,
+gp, gq, gr, gs, gt, gu, gw, gy, hk, hm, hn, hr, ht, hu, id, ie, il, im, in, io, iq, ir, is, it, je,
+jm, jo, jp, ke, kg, kh, ki, km, kn, kp, kr, kw, ky, kz, la, lb, lc, li, lk, lr, ls, lt, lu, lv, ly,
+ma, mc, md, me, mf, mg, mh, mk, ml, mm, mn, mo, mp, mq, mr, ms, mt, mu, mv, mw, mx, my, mz, na, nc,
+ne, netflix, nf, ng, ni, nl, no, np, nr, nu, nz, om, pa, pe, pf, pg, ph, pk, pl, pm, pn, pr,
+private, ps, pt, pw, py, qa, re, ro, rs, ru, rw, sa, sb, sc, sd, se, sg, sh, si, sj, sk, sl, sm, sn,
+so, sr, ss, st, sv, sx, sy, sz, tc, td, telegram, tf, tg, th, tj, tk, tl, tm, tn, to, tor, tr, tt,
+tv, tw, twitter, tz, ua, ug, um, us, uy, uz, va, vc, ve, vg, vi, vn, vu, wf, ws, xk, ye, yt, za, zm,
+zw
+```
+
+##### `geosite.dat` — 1549 categories
+
+```text
+0x0, 115, 1337x, 17zuoye, 18comic, 2ch, 2gis, 2kgames, 36kr, 4399, 4chan, 4pda, 4plebs, 51job,
+54647, 58tongcheng, 5ch, 6park, 7tv, 800best, 8btc, 928plus, 9news, 9to5, aamgame, abc, abema,
+accuweather, acer, acfun, actalis, activision, activision-blizzard, adblock, adblockplus, addthis,
+addtoany, adguard, adidas, adjust, adobe, adobe-activation, aerogard, afdian, afp, agilebits, agora,
+aiqicha, airbnb, airchina, airwick, aisiku, aixcoder, akamai, akiko, alibaba, alibabacloud,
+aligames, aliyun, aliyun-drive, aljazeera, alphabet, amap, amazon, amazontrust, amc, amd, amp,
+amplitude, anaconda, anandtech, android, anexia, anime, anker, annas-archive, anon-v, anthropic, ap,
+apa, aparat, apifox, apipost, apkcombo, apkmirror, apkpure, apple, apple-cn, apple-dev,
+apple-intelligence, apple-music, apple-pki, apple-podcasts, apple-tvplus, apple-update, appledaily,
+applysquare, aptoide, archive, archiveofourown, archivetoday, archlinux, arphic, artstation, asahi,
+askdiandian, asobo, asproex, asus, atlassian, att, attwatchtv, autodesk, autoru, auxgroup, avaxhome,
+aviasales, avito, avmoo, awempire, aws, aws-cn, azure, b3log, bahamut, baidu, baishancloud,
+baltamatica, bamtech, bandcamp, bandwagonhost, bangumi, barrons, bbc, bdsmhub, beats, beget, beisen,
+bestbuy, bestchange, bestore, bestv, betboom, bethesda, betterexplained, bilibili, bilibili-cdn,
+bilibili-game, bilibili2, binance, bing, bitauto, bitflyer, bitly, bitsquare, bitwarden, bjyouth,
+blender, blizzard, blogspot, bloomberg, bluearchive, bluepoch, bluepoch-games, bluesky, blurams,
+bmw, boboporn, boc, bohemia, bongacams, booking, books, boomerang, bootcdn, bootstrap,
+borneoschematics, boslife, boxun, boylove, braveux, brazzers, bridgestone, brightcove, brilliant,
+broadcom, btdig, bttzyw, bushiroad, buymeacoffee, buypass, bybit, bytedance, bytedance-ai-!cn,
+c-span, cabletv, cainiao, calgoncarbon, cambridge, camwhores, canon, canonical, canva,
+capitalonline, carrotquest, cas, casimages, catchplay, category-acg, category-ads, category-ads-all,
+category-ads-ir, category-ai-!cn, category-ai-chat-!cn, category-ai-cn, category-ai-ru,
+category-android-app-download, category-anticensorship, category-antivirus, category-automobile-cn,
+category-bank-cn, category-bank-ir, category-bank-jp, category-bank-mm, category-bank-ru,
+category-betting-ru, category-blog-cn, category-bourse-ir, category-browser-!cn, category-cas,
+category-cdn-!cn, category-cdn-cn, category-collaborate-cn, category-communication,
+category-companies, category-consent-management, category-container, category-cryptocurrency,
+category-ddns, category-dev, category-dev-cn, category-documents-cn, category-doh,
+category-ecommerce, category-ecommerce-ru, category-education-cn, category-education-ir,
+category-education-ru, category-electronic-cn, category-emby, category-enhance-gaming,
+category-enterprise-query-platform-cn, category-entertainment, category-entertainment-cn,
+category-entertainment-ru, category-finance, category-food-cn, category-forums, category-forums-ir,
+category-forums-ru, category-game-accelerator-cn, category-game-platforms-download, category-games,
+category-games-!cn, category-games-cn, category-gov-ir, category-gov-ru, category-hospital-cn,
+category-httpdns-cn, category-insurance-ir, category-ip-geo-detect, category-ipfs, category-ir,
+category-logistics-cn, category-media, category-media-cn, category-media-ir, category-media-ru,
+category-media-ru-blocked, category-medicine-ru, category-mobile-repair, category-mooc-cn,
+category-netdisk-!cn, category-netdisk-cn, category-network-security-cn, category-news-ir,
+category-novel, category-ntp, category-ntp-cn, category-ntp-jp, category-number-verification-cn,
+category-olympiad-in-informatics, category-orgs, category-outsource-cn,
+category-password-management, category-payment-ir, category-porn, category-proxy-tunnels,
+category-pt, category-public-tracker, category-remote-control, category-retail-ru, category-ru,
+category-scholar-!cn, category-scholar-cn, category-scholar-hk, category-scholar-ir,
+category-scholar-uk, category-securities-cn, category-shopping-ir, category-social-media-!cn,
+category-social-media-cn, category-social-media-ir, category-speedtest, category-stun,
+category-tech-ir, category-tech-media, category-tech-media-ru, category-tm, category-travel-ir,
+category-travel-ru, category-urlshortner, category-voip, category-vpnservices, category-web-archive,
+category-wiki-cn, cavporn, cbs, ccb, cctv, cdek, cdn77, ceno, cerebras, cern, certinomis, certum,
+changyou, chaoxing, chatango, chatwhores, cheetahmobile, chegg, chesscom, china-list, chinabroadnet,
+chinamobile, chinanews, chinapost, chinapower, chinaso, chinatelecom, chinatower, chinaunicom,
+chinaz, cian, cisco, citic, citizenlab, cityu-hk, ciweimao, ck101, clarivate, clearasil, clearbit,
+clips4sale, cloudcone, cloudconvert, cloudflare, cloudflare-cn, cloudflare-ipfs, cloudinary,
+cloudns, clubhouse, cmb, cn, cnb, cnbc, cnbeta, cnblogs, cnet, cnki, cnn, code, codeberg,
+codecademy, codeforces, coding, coinone, collabora, colorfulclouds, comfy, comfy-ui-launcher,
+comodo, comssone, connectivity-check, contentful, coolapk, coomer, copymanga, corel, costco,
+coupang, coursera, cowlevel, cowtransfer, craigslist, creativecommons, csdn, csis, ctexcel, ctrip,
+ctyun, cuhk, cuinc, curseforge, cursor, cuttly, cybertrust, cygames, cylink, dailymail, dailymotion,
+dandanplay, dandanzan, dangdang, dart, dazn, dcard, ddmaicai, debian, decryptipastore, dedao,
+deepin, deepseek, deezer, dell, demonoid, deppon, deribit, dettol, deviantart, dewu, didi, digicert,
+digitalocean, digitalplayground, dingdatech, dingtalk, discord, discourse, discoveryplus, discuz,
+disney, disqus, divar, dji, dlercloud, dlsite, dmit, dmm, dmm-porn, dnspod, docker, doi, dola,
+dongchedi, dongjiao, douban, doubao, douyin, douyu, dowjones, dribbble, dropbox, drweb, dslreports,
+duckduckgo, duitang, duolingo, duowan, durex, duyaoss, dw, dwion, dyna, dynu, dzen, ea, eastmoney,
+easylist, ebay, ebuyer, economist, eduhk, edx, egghead, ehentai, electron, eleme, elevenlabs,
+elsevier, embark, embedly, embl, emojipedia, eneba, enfa, entermediadb, entrust, envato, envybox,
+epicbrowser, epicgames, epochmediagroup, erolabs, escapefromtarkov, eset, espn, espressif, esri,
+ethereum, everbright, evernote, f-droid, facebook, facebook-dev, faceit, falungong, familymart,
+fandom, fans66, fansta, farfetch, faronics, fastlane, fastly, faststone, fcbox, fedora, feedly,
+feishu, fengxing, fflogs, fibank, ficbook, figma, filimo, finish, firebase, firefox, flatpak,
+flibusta, flickr, flowus, flowwow, flutter, flyio, focuschina, fonbet, fontawesome, fontexplorer,
+fonts, fontshop, fontsinuse, forbes, formula1, forza, fox, fqnovel, framer, freebuff, freecodecamp,
+freenode, ft, ftv, funpay, futu, fzdm, gaijin, gamersky, gamesplanet, gandi, ganji, gannett, garena,
+gateio, geetest, gemfury, genotek-ru, geolocation-!cn, geolocation-cn, gettyimages, getui, gfw,
+gfycat, ggsel, giffgaff, gigabyte, gimy, gismeteo, gitbook, gitee, github, github-copilot, github1s,
+gitlab, gitv, globalsign, globalvoices, globo, glyphs, gmo-internet, godaddy, gofundme, gog, golang,
+goodreads, google, google-cn, google-deepmind, google-gemini, google-play, google-registry,
+google-registry-tld, google-scholar, google-trust-services, googlefcm, goproxy, gracg, grapheneos,
+gravatar, greatfire, gree, groq, group-ib, growingio, gucci, guo, guokr, habr, haier,
+hainanairlines, haitang, hamivideo, hanyi, harpercollins, hashicorp, haskell, haveibeenpwned, hbo,
+hcaptcha, hdrezka, headhunter, hentaichen, hentaivn, herogame, heroku, hetzner, heyzo, hikvision,
+hinet, hinet-eca, hisense, hitun, hkbn, hkbu, hkedcity, hketgroup, hkgolden, hkt, hku, hkust, hm,
+homebrew, homedepot, hongkongpost, honor, hooligapps, hotstar, hoyoverse, hp, hpe, hsbc, hsbc-cn,
+huanghuagang, huawei, huawei-dev, huaweicloud, hubblephone, huffpost, hugecore, huggingface,
+hujiang, hulu, humblebundle, hunantv, huobi, hupu, hupun, hurricaneelectric, huya, ibkr, ibm,
+icable, icbc, icloud, icloudprivaterelay, ideco-ru, identrust, idg, ieee, ifanr, ifast, iflytek,
+ihuman, iina, ikea, illgames, illusion, illusion-nonofficial, imagebam, imagecurl, imageshack,
+imagetwist, imdb, imgbb, imgix, imgur, imperialcollege, infowars, infrapedia, inoreader, inshot,
+insider, instagram, intel, intel-dev, intercom, internet-archive, intsig, intuit, ipip, iqiyi, isgd,
+ishumei, itchio, itiger, itunes, ixbt, ixsystems, iyf, jable, japonx, java, javbus, javcc, javdb,
+javwide, jd, jetbrains, jetbrains-ai, jfrog, jianshu, jibencaozuo, jiemian, jiguang, jinshuju,
+jiyukobo, jkf, jlc, johren, jquery, jsdelivr, jtexpress, juejin, jushuitan, justav, justmysocks,
+jutongbao, jwplayer, kaggle, kakao, kanzhongguo, kaspersky, kechuang, keep, kemono, kernel, keybase,
+khanacademy, kick, kindle, kindle4rss, kingkonglive, kingsoft, kinopoisk, kinopub, kkbox, kktv,
+kodi, kodik, konachan, konami, kontur, koolearn, kraken, ku6, kuaidi100, kuaikan, kuaishou,
+kuaiyikeji, kubakuba, kubernetes, kucoin, kugou, kurogames, kuwo, kyodonews, lagou, landian,
+lantern, lanzou, laracasts, lark, lark-global, lastfm, lastpass, launchpad, lavteam, le, lenovo,
+lethalhardcore, letsencrypt, lg, lianjia, liberapay, libgen, liepin, lifewire, ligastavok, lighter,
+lihkg, likee, limelight, linakesi, line, linguee, linkedin, linotype, linux, linuxdo, lisiku, litv,
+livejournal, liveperson, lizhi, lkcoffee, localbitcoins, localizejs, logitech, londonreal,
+longbridge, louisvuitton, lowiro, ltn, lumion, lysol, madshi, mafengwo, magnit, mailcom, mailru,
+mailru-group, mainichi, manhuagui, manhuaren, manorama, manoto, manus, maocloud, mapbox, marvel,
+mastercard, masterclass, matrix, matters, mcdonalds, mdn, meadjohnson, mediachinesegroup, medium,
+meduza, mega, megafon, meipian, meitu, meituan, meizu, messenger, meta, metabrainz, metacritic,
+metart, miaomiaozhe, microsoft, microsoft-dev, microsoft-pki, midea, mihoyo, mihoyo-cn, mikrotik,
+mindbox, mindgeek, mindgeek-porn, mini, miniso, miraheze, missav, misskey, misskey-universe, mit,
+mixi, mobile01, mocha, modrinth, mogujie, mojang, moji, momo, mongodb, monotype, moonvy, morisawa,
+mortein, mosmetro, motorola, movefree, moxing, mozilla, msi, msn, mts-ru, mubi, mucinex, mudvod,
+muji, musixmatch, mvideo, mxroute, mydirtyhobby, myfonts, myoffice-ru, myradio, mytvsuper, mzed,
+n26, n3ro, narwal, nationalgeographic, naver, nbcuniversal, neowin, netcraze, netcup, netease,
+netflav, netflix, netlify, neuralink, newegg, newgrounds, newscorp, newsmax, nexitally, nexo, nexon,
+nexusmods, nga, nginx, ngrok, nhk, nic-ru, nicegram, niconico, nike, nikkan-gendai, nikke, nikkei,
+nintendo, nist, nixos, nodejs, nodeseek, noip, nordstrom, nordvpn, notion, now, nowcoder, npmjs,
+nudevista, nurofen, nutaku, nvidia, nyaa, nypost, nytimes, oan, oculus, ogury, ok, okaapps, okjike,
+okko, okx, olevod, onedrive, onekey, oneplus, ookla-speedtest, op, openai, opencollective,
+openjsfoundation, openrec, opensourceinsights, openspeedtest, openstreetmap, openweather, openwrt,
+openx, oppo, oracle, oreilly, organicmaps, origin, oschina, oskelly, osu, otpbank, oup,
+overclockers-ru, ozon, pagecdn, panasonic, pandanet, paofuyun, paskoocheh, pastebin, patreon,
+pawchive, paypal, pbs, pccw, pchome, pearson, peppy, perl, perplexity, petrochina, pgyer, phoenix,
+picacg, picsee, pikpak, pinduoduo, pingan, pingcap, pinggy, pingpe, pingsx, pinkcore, pinterest,
+piratebay, pixhost, pixiv, pixnet, playboy, playcover, playstation, plex, plutotv, pocketcasts, poe,
+polocloud, polymer, polyu, polyv, pornhub, pornpros, positive-technologies, postimages, pptv,
+primevideo, private, progress, projectpoi, projectsekai, proquest, protonmail, pstorage, ptt, pubg,
+pubmatic, pugpig, purikonejp, python, qcc, qcloud, qianxin, qihoo360, qimao, qingcloud, qingtingfm,
+qiniu, qixin, qnap, qt, qualcomm, quantil, quip, quora, qwant, qweather, radiko, raiffeisenbank,
+rakuten, rarbg, razer, rb, reabble, readthedocs, reagroup, realclear, realitykings, realtype,
+rebrandly, reddit, redhat, redis, redotpay, redtube, regru, remnawave, renren, reurl, reuters,
+rferl, riot, roblox, rockstar, roku, rossiyasegodnya, rostelecom, rsshub, rsshub-3rd, rt, rthk,
+ruanmei, ruby, rubychina, ruleoflaw, rumble, rust, ruten, rutracker, rutube, safepal, sakurafrp,
+salesforce, samsung, sankei, sb, sber, scala, scaleflex, scenesource, schoopia, schwab, sci,
+sci-hub, sciencedirect, scmp, scp, seasun, secom, sectigo, segment, segmentfault, sehuatang,
+selectel, sentry, servicepipe, setapp, setn, sf-express, shadowsockscom, shanbay, sharethis,
+shireyishunjian, shopee, shopify, shorturl, showtimeanytime, shuqi, signal, sina, singtaonewscorp,
+sinopec, sitepoint, skillshare, sky, skyeng, skyperfect, slack, slideshare, sling, smartone, smena,
+smtiaojiaoshi, smzdm, snap, snapcraft, snapp, snk, snodehome, softbank, softether, sogou, sohu,
+sokolov, sonemic, sony, sonypictures, soundcloud, soundofhope, sourceforge, sourcehut, soyjakparty,
+spacemail, spaceship, spacex, spankbang, speedtest, spiceworks, spotify, springer, squareup,
+squirrelvpn, sslcom, ssrcloud, st, stackexchange, stackpath, stage1st, standardchartered, starbucks,
+starfieldtech, starplus, startpage, starworld, staticfile, steam, steaminventoryhelper,
+steamunlocked, steemit, sto-express, straitsx, streamable, strepsils, strikingly, stripe, subscene,
+suishouji, sumkoo, suning, supercell, supersonic, surflite, suruga-ya, svp, swag, swift, swisssign,
+sxl, symantec, symantec-pki, synology, t2-ru, taboola, taihe, taikang, tailscale, take-two,
+talkatone, taomee, taptap, target, taylorfrancis, tbank-ru, tcl, teambition, teamspeak, teamviewer,
+technogym, techpowerup, techtimes, ted, telegram, telekom, temp-mail, tencent, tencent-dev,
+tencent-games, tencent-tme, tendcloud, terabox, termux, tesla, test, test-ipv6, tex, tgbus,
+theboringcompany, theguardian, theinitium, thelinuxfoundation, theporndude, thescoregroup, thesun,
+thetimes, thetype, thomsonreuters, threads, tiancity, tianyancha, tidal, tidelift, tiktok, tilda,
+timeweb, tinyurl, tld-!cn, tld-cn, tld-opennic, tld-ru, tmdb, tmtpost, tokyo-sports, tokyo-toshokan,
+tonec, tongcheng, tongfang, tor, torproject, trackernetwork, trae, translatewiki, trello, trustasia,
+trustwallet, trustwave, truyen-hentai, tsquare, tube8, tubi, tumblr, tutanota, tvb, tvdb, tver,
+twca, twilio, twitch, twitter, typekit, typenetwork, typography, uber, ubiquiti, ubisoft, ubuntu,
+ubuntukylin, uc, ucloud, ucoz, udacity, udemy, udn, umeng, unext, unionpay, unity, unitychina,
+uoliv, upai, usersdrive, uu-chat, v2ray, v8, vancl, vanish, vaptcha, veet, vercel, verisign,
+verisign-pki, verizon, vgtime, viber, vilavpn, vimeo, visa, visualarts, viu, vivo, vixengroup, vk,
+vmware, voanews, vodafone, vokino, volcengine, volmoe, volvo, voxmedia, vpngate, vrcdn, vrchat,
+vrzwk, vultr, w3schools, wallhaven, walmart, wanfang, wangsu, wanmei, wantmedia, wargaming, wasu,
+watchout, wbgames, weathercn, webex, webnovel, webtype, weiphone, wenshushu, westerndigital,
+whatsapp, wholefoodsmarket, whoosh, wikidot, wikihow, wikimedia, wildberries, win-extra, win-spy,
+win-update, windsurf, windy, wink, winline, wise, wisekey, wish, wistia, wiwide, wix, wjx, wolai,
+woolite, wordpress, wps, wsj, wwe, wynd, x, x5, xai, xbox, xd, xda, xdty, xedge, xhamster,
+xiaoheihe, xiaohongshu, xiaomi, xiaomi-ai, xiaomi-iot, xiaoyuzhou, ximalaya, xingkongwuxianmedia,
+xingrz, xnxx, xtom, xueersi, xueqiu, xunlei, xvideos, yahoo, yandex, ycombinator, ymtc, ynet,
+ynoproject, yokaverse, yomiuri, yostar, youjizz, youku, youmind, youporn, youquan, youtube, youzan,
+yto-express, yuanbei, yuanfudao, yuewen, yuketang, yundaex, yunfanjiasu, yunlaopo, yy, z-library,
+z3x-team, zaobao, zb, zdns, zee, zeetv, zendesk, zeplin, zhangtao, zhihu, zhimeishe, zhubajie,
+ziroom, zoho, zoom, zotero, zscaler, zte, zto-express, zuoyebang, zynga
+```
+
+#### File checksums
+
+| Dataset | File | SHA256 |
+|---|---|---|
+| Apple / Android | `geoip.dat` | `9a93cdd25bd3434f073e5d3c2d51c38987a5045af06016cf859350cb40ba7be0` |
+| Apple / Android | `geosite.dat` | `fcb76cadea848965ccfc15a1648370029f8e2272a63bc2c4e6f6258673c2d048` |
+| Windows / Linux | `geoip.dat` | `391b522361c52804e486a98b53d97f3d9c1d3e4e4217bb34954774a0b456b9fd` |
+| Windows / Linux | `geosite.dat` | `282b6613f2a09e2c5b2ba357808abb7bb697f7f5c6cc957d8e5dc92bdc27fbbf` |
 
 ---
 
@@ -1191,22 +1468,26 @@ Markdown by adding `.md` to its address.
 
 ## Provider portal
 
-The portal at **[provider.smproxy.io](https://provider.smproxy.io/provider/register)** is
-self-service: registration, your Provider ID, usage statistics, in-app messages and link
-generators. It is free and takes a minute to set up.
+The portal at **[provider.smproxy.io](https://provider.smproxy.io/provider/register)** provides self-service registration, a Provider ID, usage statistics, in-app messages and link generators. It is free.
 
-[Create an account](https://provider.smproxy.io/provider/register) ·
-[Sign in](https://provider.smproxy.io/provider/login)
+[Create an account](https://provider.smproxy.io/provider/register) · [Sign in](https://provider.smproxy.io/provider/login)
 
-### What you get
+### Portal sections
 
-- **Provider ID** — your identifier; you can set a custom one instead of the generated value.
-- **Statistics** — how many devices use your subscriptions.
-- **Messages** — in-app broadcasts, see [Messages & notifications](messages-notifications.md).
-- **Link generators** — encrypted and device-bound links, see [Link generators](tools.md).
-- **Domain verification** — statistics without a Provider ID, see [Domain verification](domain-verification-statistics-without-a-provider-id.md).
+The portal also manages client settings for your subscriptions, subscription cards, backup addresses and user messages.
 
-Portal sections change along with the app — the current list is always in the portal itself.
+| Section | What you can do |
+|---|---|
+| Home | View your Provider ID, account status and summary. |
+| Statistics | View devices, first appearances, activity, platforms and app versions; open an individual HWID's history. |
+| Messages | Create in-app messages and select recipients and delivery conditions. |
+| Domains | Verify ownership, configure subscription migrations and backup addresses, and open settings for a domain. |
+| Client settings | Set shared values and per-domain overrides for censorship bypass, routing, appearance and contacts. |
+| Encrypted link | Generate an encrypted subscription link; see [Link generators](tools.md). |
+| HWID link | Generate a device-bound link. |
+| Account | Configure a custom Provider ID, description, logo, website, Telegram and two-factor authentication. |
+
+The portal supports Russian and English. On mobile, open sections through the navigation menu.
 
 ### Statistics in three steps
 
@@ -1214,9 +1495,191 @@ Portal sections change along with the app — the current list is always in the 
 2. Copy your Provider ID, or set your own.
 3. Send it with the subscription as the `providerid` or `s-providerid` response header.
 
-Your users' apps then start filling in the statistics you see in the portal. More about the
-identifier in [Provider ID](provider-id.md), and about what it unlocks in
-[What needs an active Provider ID](what-needs-an-active-provider-id.md).
+Your users then appear in the portal statistics. See [Provider ID](provider-id.md) and [What needs an active Provider ID](what-needs-an-active-provider-id.md).
+
+### Client settings
+
+#### Where to find them
+
+Open **Client settings** in the portal menu to configure shared provider values.
+
+For one domain, open **Domains → Settings** beside that domain. These values apply to subscriptions whose host matches that verified domain.
+
+Using the portal does not require adding each selected field to your subscription server's response manually. Values apply to subscriptions on your account's verified domains. The portal does not edit your panel's configuration. Direct subscription headers are a separate integration method described in [Subscription metadata](subscription-metadata.md).
+
+Application depends on the client version, when it receives the settings and the rules for each field. Saving a form does not mean every device has already received the changes. Connection-related settings may require a VPN reconnection.
+
+#### Shared values and domain overrides
+
+There are two levels:
+
+- **Global settings** provide the base values for the provider's domains.
+- **Domain settings** override those values for one domain.
+
+At the global level, an unset field supplies no value. At the domain level, **Inherit** keeps the global value. Where available, the inherited value is shown beside the field.
+
+| Action | Result |
+|---|---|
+| Inherit | The domain uses the shared value. |
+| Disable | Supplies an explicit disabled value, such as `off`, overriding a shared enabled value for that domain. |
+| Do not send | Where supported, suppresses the field even if it is configured globally. This does not necessarily reset a value already saved by the client. |
+
+You can temporarily disable an entire level without deleting its entered values. Disabling a domain level restores inheritance from global settings. Disabling the global level skips its values, while individual domain settings remain effective.
+
+#### Copying and value encryption
+
+Copy settings from the global level or another domain in your account into the current level. This **replaces the set**, rather than filling only missing fields. Check the source before copying.
+
+Some fields support encrypted values. The portal produces `crypt1/…` values understood by the app. This encrypts one setting and is different from generating an encrypted link for the entire subscription.
+
+Fragmentation, noise, DNS and server-address resolution offer **Custom parameters**. Entered parameters remain as a draft when switching to enabled or disabled; the draft itself is not applied to the client.
+
+#### Censorship bypass
+
+| Field | Key | Purpose and example |
+|---|---|---|
+| TLS fragmentation | `s-fragment` | Splits TLS ClientHello. Enable defaults or enter custom parameters: `packets=tlshello;length=50-100;interval=10-20`. |
+| REALITY: disable post-quantum key exchange | `s-reality-disable-pq` | Removes ML-KEM from the REALITY handshake while preserving the selected fingerprint. May help with stalls or timeouts. Ordinary TLS is unchanged. Enable/disable only, without custom parameters. |
+| Noise packets | `s-noise` | Adds noise before the connection. Example: `type=rand;packet=50-100;delay=10-20`. |
+| In-tunnel DNS (DoH) | `s-dns` | Configures DoH for in-tunnel DNS, subject to the configuration's routing rules. Use the built-in resolver or a custom HTTPS URL. |
+| Resolve server address | `s-resolve` | Resolves the VPN server through DoH before connecting. Multiple resolvers can be separated by commas; an optional bootstrap IP uses `;ip=`. Example resolver: `https://doh.ffmuc.net/dns-query`. |
+
+`s-reality-disable-pq` accepts `on/off`, `true/false` and `1/0`, case-insensitively. Explicit disable keeps the original preset even if the user enabled the local switch. When no value is supplied, the local app behavior applies. Reconnect after a change.
+
+For portal-managed REALITY settings, use Apple **2.0.40 (376)**, Android **2.0.6 (503)** or Windows/Linux **2.0.2 (259)** and an active provider account, as with fragmentation. Direct subscription headers, URLs and files have different eligibility rules: they work without an active Provider ID. See [Feature eligibility](what-needs-an-active-provider-id.md) for other fields.
+
+See [Censorship bypass](censorship-bypass.md), including [REALITY limitations and behavior](censorship-bypass.md#reality-disable-post-quantum-key-exchange).
+
+#### Routing
+
+| Field | Key | Purpose |
+|---|---|---|
+| Routing profile | `routing` | A profile URL, base64 value or JSON. Refreshed with the subscription. |
+| Auto-updating profile | `autorouting` | Profile URL that the app subsequently refreshes itself. |
+| Profile update URL | `routing-update-url` | Source for profile updates; can be set separately. |
+| Update interval | `routing-update-interval` | 12–168 hours; default 24. |
+| Profile name | `routing-profile` | Selects the profile for this subscription's servers, overriding the user's global choice. The portal accepts up to 64 characters. |
+
+The routing refresh interval and subscription refresh interval are different settings. See [Routing profiles](routing-profiles.md) for formats and examples.
+
+#### Subscription card
+
+| Field | Key | Purpose |
+|---|---|---|
+| Subscription name | `profile-title` | Name in the subscription list; up to 128 characters. |
+| Service name | `s-sitename` | Service name on the subscription card; up to 128 characters. |
+| Website | `s-siteurl` | Service website link. |
+| Telegram | `s-tgbot` | Bot or channel; `@username` is accepted. |
+| Subscription page | `profile-web-page-url` | Link to the user's account page from the subscription card. |
+| Subscription refresh | `profile-update-interval` | Positive whole number of hours between subscription updates. |
+
+Enter ordinary text without manually encoding it as base64: the portal encodes the relevant text fields for you.
+
+#### Announcement and banner
+
+| Field | Key | Purpose |
+|---|---|---|
+| Announcement | `announce` | Text above the server list. |
+| Announcement link | `announce-url` | Makes the announcement clickable; without announcement text, nothing is displayed. |
+| Banner | `banner-text` | Text block on the subscription card. |
+| Banner button | `banner-button-text` | Button label, up to 25 characters. |
+| Button link | `banner-button-url` | Ordinary URL or deep-link. |
+| Banner background | `banner-bg-color` | Color as `#RRGGBB`. |
+| Button color | `banner-button-color` | Color as `#RRGGBB`; the app selects the text color automatically. |
+
+Announcement and banner text support up to five lines and 500 characters in the portal. Colors require six hexadecimal digits: short forms and color names are not accepted.
+
+#### Contacts and subscription access
+
+| Field | Key | Purpose |
+|---|---|---|
+| Support link | `support-url` | Link for contacting support. |
+| Support email | `support-email` | Email support button on the subscription card. |
+| Subscription access in the app | `hide-settings` | Controls visibility of the subscription address and related actions. |
+
+Subscription access has special states:
+
+- **Hide (`1`)** hides the subscription address, link copying, config viewing and address editing. Connections, servers, statistics and profiles remain available.
+- **Show (`0`)** restores access and unlocks the imported link if it was locked.
+- **Do not send** supplies no value; it does not automatically undo an existing hidden state.
+
+To undo previously configured hiding, explicitly choose **Show**. See [Hiding the subscription URL](hiding-the-subscription-url-hide-settings.md).
+
+#### Example: a shared setting with one exception
+
+1. Verify your subscription domains under **Domains**.
+2. In **Client settings**, enable global TLS fragmentation and save.
+3. For a domain that does not need fragmentation, open **Settings**, select disabled and save.
+4. Leave other domains on **Inherit** to use the shared enabled value.
+5. Check a test device; reconnect to apply connection-related changes.
+
+To temporarily remove the exception, disable that domain's settings level. It inherits global values again. Enable the level to restore the exception.
+
+### Domains, migrations and backup addresses
+
+Two verification methods are available:
+
+- **DNS TXT:** add the record shown in the portal and press **Check**. Cloudflare can add the record automatically after you grant permission.
+- **HTML file:** place the generated `smproxy-verify.html` on the required host. This verifies that exact host, rather than the parent domain or neighboring subdomains.
+
+#### Verify a host with an HTML file
+
+Use this method when you can upload a file to the website but cannot edit DNS records.
+
+1. Open **Domains** and select HTML-file verification.
+2. Add the exact subscription host, such as `sub.example.com`.
+3. Download **`smproxy-verify.html`** from the portal. Keep its generated `<meta>` verification token unchanged.
+4. Place it at the website root, accessible at `https://sub.example.com/smproxy-verify.html` without login.
+5. Check that the server returns that file, rather than a login page, placeholder or redirect to another host.
+6. Press **Check** in the portal. Successful verification shows the verified status and exact-host scope.
+
+Verification tries HTTPS with a valid certificate first, then HTTP if HTTPS retrieval fails. If the file is found but its token does not match, download the current file from the portal and replace the old content.
+
+Verifying `sub.example.com` by file does **not** verify `example.com`, `other.example.com` or subdomains below `sub.example.com`. Verify each additional host separately. Use DNS TXT to cover the parent domain and its subdomains.
+
+#### Migrations and fallbacks
+
+For verified domains, you can configure:
+
+- **Migration:** an old-to-new address rule using `new-domain`.
+- **Domain backup addresses:** fallback addresses for subscriptions on that domain.
+- **Global subscription backup domains:** configured in global client settings and appended after each domain's own backup addresses. Only verified domains belonging to your account are accepted.
+
+Migration changes the primary address; fallback supplies an alternative when the primary cannot be reached. See [Domain verification](domain-verification-statistics-without-a-provider-id.md) and [Moving users to another domain](moving-users-to-another-domain.md).
+
+### Statistics
+
+View daily, weekly and monthly charts, new and returning devices, and filters by period, OS, model, HWID and new devices only.
+
+**A device is new within a particular provider's account**, based on its first appearance there. A device previously used with a different provider can therefore be new to your service. The new-device label relates to the selected period, or the current day when no date filter is selected.
+
+The table includes OS, model, app version, last activity and subscription identifier where available. Open a device's HWID history or subscription update log for more detail. Available information depends on the app version; a missing value alone does not indicate a fault.
+
+Statistics are not your VPN panel's billing records or an availability check for every VPN server.
+
+### Messages
+
+Create an in-app message with a title, text, type, link and notification option. This is not an email or Telegram broadcast.
+
+Select recipients using your provider's users, a specific HWID, a subscription domain or known subdomain, platform, an app build-number condition, or interface language.
+
+For DNS-verified domains, `*.example.com` targets the domain and its subdomains. For an HTML-verified host, select the exact host.
+
+The form also offers a message ID and date. The date belongs to the message and does not itself guarantee delivery at a scheduled time. The message appears when received by the app.
+
+An account-specific sending interval applies to ordinary providers, including targeted messages; do not assume a single fixed limit for every account. See [Messages & notifications](messages-notifications.md).
+
+### Account and security
+
+Register with email, sign in with email/password or Google, and recover your password by email.
+
+Under **Account**, you can set a custom Provider ID, enable TOTP two-factor authentication, obtain backup codes, disable 2FA with confirmation, edit your service description, upload a logo or use an image URL, set website and Telegram links, and enter a Telegram channel title and description.
+
+Save backup codes separately when shown during setup. Each code is single-use. With 2FA enabled, TOTP is also required after Google sign-in.
+
+The interface recommends a square 512×512 logo in PNG/JPG/GIF.
+
+The provider account profile and subscription-card appearance are separate: description and logo belong under **Account**, while subscription-card fields belong under **Client settings**.
 
 ---
 
@@ -1265,50 +1728,48 @@ The same gating applies however the value arrives — an HTTP header, a `#key:` 
 
 ## Domain verification — statistics without a Provider ID
 
-Statistics only work when the app knows your Provider ID. If a build does not send it — an older release, a client you do not control, a config imported by hand — those check-ins land nowhere and you lose sight of your own users.
+Verify the domain serving your subscriptions to see its users in the provider portal, including subscriptions without a Provider ID.
 
-Verify the domain your subscriptions are served from, and check-ins **without** a Provider ID are attributed to you automatically, based on the subscription URL the app reports.
+Open [Domains](https://provider.smproxy.io/provider/domains?lang=en) and choose a verification method. You can paste a full subscription URL; the portal extracts the host.
 
-**How to verify**
+### DNS TXT: parent domain and subdomains
 
-1. Open [provider.smproxy.io/provider/domains](https://provider.smproxy.io/provider/domains?lang=en) and add your domain. You can paste a full subscription URL — the domain is extracted for you.
-2. Add the TXT record shown on the page.
-3. Press **Check**. DNS does not propagate instantly — if the first attempt fails, wait a couple of minutes and try again.
+1. Add the domain in the portal.
+2. Create the TXT record with the exact name and value shown there.
+3. Press **Check**. If DNS has not propagated, wait and try again.
 
-```
-Name:  smproxy-verification.your-domain.com
-Value: 8f3a91c24b774c1e9a025e6d1f0b7c33
-```
+For Cloudflare, **Add via Cloudflare** creates the record automatically after you grant permission. The record stays in DNS after verification.
 
-☁️
-**Cloudflare shortcut.** If your DNS is on Cloudflare, press **Add via Cloudflare** instead. You are taken to Cloudflare's consent screen, we create the TXT record for you, and the domain is verified straight away — no copying required. We ask for DNS access only, and the record stays in place afterwards.
+DNS verification of `example.com` covers `sub.example.com`, `eu.sub.example.com` and other subdomains. Multi-level suffixes are handled correctly: `example.co.uk` is registrable, while `co.uk` is not. `evil-example.com` does not match `example.com`.
 
-### What it covers
+### HTML file: exact host only
 
-Subdomains are included. Verifying `example.com` covers `sub.example.com`, `eu.sub.example.com` and any other depth — you do not need to add them separately.
+Use this method when you can upload a file to the website but cannot edit DNS.
 
-Matching is done on the registrable domain, so multi-level suffixes behave correctly: `example.co.uk` is a domain you can own, `co.uk` is not, and `evil-example.com` never matches `example.com`.
+1. Select **HTML file** and add the exact host, such as `sub.example.com`.
+2. Download **`smproxy-verify.html`** from the portal. Keep its generated `<meta>` verification token unchanged.
+3. Place it at `https://sub.example.com/smproxy-verify.html`, accessible without authentication.
+4. Ensure the server returns the file itself, rather than a placeholder, login page or redirect to another host.
+5. Press **Check** in the portal. Success shows the verified status and exact-host scope.
 
-A domain belongs to one provider. If someone else has already verified it, adding it again is refused.
+Verification tries HTTPS with a valid certificate first, then HTTP if retrieval fails. If the token does not match, download the current file from the portal and replace the old one.
 
-### Priority — Provider ID wins
+HTML verification of `sub.example.com` does **not** cover `example.com`, `other.example.com` or subdomains below `sub.example.com`. Verify other hosts separately, or use DNS TXT for the parent domain.
 
-| Check-in contains | Attributed to |
-|---|---|
-| A Provider ID that exists | That provider — the domain is not consulted |
-| No Provider ID, subscription URL on a verified domain | The domain's owner |
-| A Provider ID we do not know, URL on a verified domain | The domain's owner |
-| Neither | Nobody; the check-in is marked unattributed |
+### Provider ID and management scope
 
-Domain verification never overrides an explicit Provider ID — it only fills the gap when one is missing or unusable.
+If a subscription specifies an existing Provider ID, its users belong to that provider. A verified domain helps identify the owner when the ID is absent or unknown; it does not override an explicitly specified existing ID.
 
-### Where the domain shows up
+A verified domain belongs to one provider. A domain already assigned to an account cannot be claimed by another account.
 
-- **Statistics** — a *Subscription domains* breakdown showing how many devices use each host, and the host under each device's `subid`. Full hosts are shown, so you can tell `sub.example.com` from `sub3.example.com`.
+### Where domains are used
 
-- **Messages** — you can target a message at a domain: `*.example.com` for the domain and all its subdomains, or a single host for just its users.
+- **Statistics:** subscription-domain breakdown and a host in the device row. `sub.example.com` and `sub3.example.com` remain distinct.
+- **Messages:** target a specific host; DNS verification also supports `*.example.com` and its subdomains. HTML verification supports the exact host only.
+- **Client settings:** per-domain overrides in addition to shared values.
+- **Migrations and backup addresses:** rules for your own verified domains.
 
-Only the host is ever displayed — subscription tokens in the URL are never shown.
+The domain list shows the host, not a secret token from a subscription URL. See [Provider portal](provider-portal.md) for settings and [Moving users to another domain](moving-users-to-another-domain.md) for migrations.
 
 ---
 
@@ -1354,3 +1815,205 @@ The second channel matters when your subscription domain is **already unreachabl
 Requires an app build from late August 2026 or newer; older builds keep using headers only.
 
 ---
+
+
+## REALITY: disable post-quantum key exchange
+
+**Available starting with iOS/macOS/tvOS 2.0.39 (375), Android 2.0.6 (502), Windows/Linux 2.0.2 (258).** Off by default. Open **Settings → Censorship bypass → REALITY: disable post-quantum key exchange**. Reconnect to apply changes.
+
+### Why this exists
+
+Modern Chrome, Firefox and Safari presets can include the hybrid `X25519MLKEM768` group with a 1216-byte key share in TLS ClientHello. This often makes ClientHello span more than one TCP segment. On some networks, DPI or intermediate equipment may interfere with that handshake: the VPN appears connected but requests stall, or connections time out. This is only one possible cause of stalls.
+
+When enabled, SMProxy keeps the selected fingerprint, removes **only `X25519MLKEM768` from supported_groups and key_share**, and rebuilds ClientHello, matching sing-box's REALITY client behavior. Other preset extensions remain. This does not select an older `hellochrome_120` fingerprint and is independent of TLS fragmentation. Presets without ML-KEM, such as `ios`, need no such modification.
+
+Only outbound **REALITY** connections are affected, including REALITY outbounds in chains. Ordinary TLS, WireGuard/AmneziaWG, Hysteria2 and TUIC are unchanged. REALITY ML-DSA authentication is not disabled. Conventional X25519 key exchange remains, but hybrid post-quantum protection for key agreement is disabled. ClientHello size also depends on the fingerprint, SNI and other extensions: a single TCP segment and successful bypass are **not guaranteed**.
+
+### Subscription control — `s-reality-disable-pq`
+
+No active Provider ID is required. Applies only to servers belonging to that subscription, never to other subscriptions.
+
+| Value | Effect |
+|---|---|
+| `true`, `1`, `on` | Remove the REALITY ML-KEM group and key share |
+| `false`, `0`, `off` | Keep the original preset, even when the local toggle is on |
+| Absent | Inherit the local toggle (off by default) |
+
+Values are case-insensitive; quoted `"true"` and `"false"` also work. Invalid values do not enable the setting. Standard `crypt1/…` header-value decryption is supported.
+
+**HTTP response header on the subscription URL:**
+
+```http
+s-reality-disable-pq: true
+```
+
+**First lines of a text file containing share links (local import or server response):**
+
+```text
+#s-reality-disable-pq: true
+vless://UUID@vpn.example.com:443?security=reality&fp=chrome&...
+```
+
+**Subscription URL or direct-link query parameter:**
+
+```text
+https://panel.example.com/subscription?s-reality-disable-pq=true
+vless://UUID@vpn.example.com:443?security=reality&fp=firefox&s-reality-disable-pq=true&...
+```
+
+Source precedence: **HTTP header → file/body comment → URL query → local toggle**. Explicit `false` has the same priority as `true`. Removing the subscription value restores the local setting after refresh unless a separately managed provider header still supplies it. For a full JSON configuration, use an HTTP header or URL query rather than putting a comment before JSON. Our engine receives `streamSettings.realitySettings.disablePq` as a JSON boolean.
+
+### Verification
+
+Reconnect to the same server. For each REALITY outbound the connection log records whether disabling PQ is enabled or disabled and its source: server link/configuration, subscription, or local settings. A separate reason is logged when a server requirement preserves PQ despite the requested disable. Toggle changes are logged with a reconnect reminder. Non-REALITY outbounds are unaffected.
+
+Compare on the same network and server; first disable TLS fragmentation and change only this setting. Server-side tcpdump shows TCP sizes and segmentation; the application log shows the effective setting and handshake errors. If connections still stall without PQ, further investigation is required: a small ClientHello alone proves neither the network nor the server is healthy.
+
+## Reconnect when a subscription changes — `s-reconnect-on-update`
+
+Available on Apple 3.0.2 (385), Android 3.0.1 (514), Windows/Linux 2.0.2 (267). No active Provider ID is required. The local setting is enabled by default. An explicit valid header overrides the local setting for that subscription; absent or invalid values use the local setting.
+
+Accepted values: `true`, `false`, `1`, `0`, `on`, `off` (case-insensitive; quoted boolean strings are accepted). Encrypted `crypt1/` header values are supported. An HTTP response header takes precedence over a body comment and the subscription URL query parameter.
+
+```http
+s-reconnect-on-update: true
+```
+
+Body alternative:
+
+```text
+#s-reconnect-on-update: false
+```
+
+URL alternative:
+
+```text
+https://panel.example.com/subscription?s-reconnect-on-update=true
+```
+
+After saving a successful refresh, only an active connection using the changed server is restarted. Match first uses a unique unchanged configuration, then an unambiguous name and protocol in the same subscription. Keep names unique and stable when changing server endpoints. Removed or ambiguous entries do not trigger automatic server selection. Names, descriptions and JSON object key order do not trigger a restart. Changing other connection parameters may trigger it. The setting and subscription override are included in portable backups.
+
+## Server links: encryption and transport parameters
+
+From Apple 3.0.7 (392), Android 524 and Windows/Linux 273, server-link import preserves VLESS `encryption` (including VLESS Encryption), REALITY `pqv` and `spx`, TLS `alpn`/`ech`/`pcs`/`vcn`, and supported transport parameters. `pqv` maps to `realitySettings.mldsa65Verify`; `spx` maps to `realitySettings.spiderX`. XHTTP `extra` is retained as a complete JSON object, including nested objects and value types. VMess QR `scy`, `fp` and ALPN are preserved; both VMess QR JSON and URI links are accepted. SOCKS credentials and plaintext SIP002 Shadowsocks 2022 userinfo are also retained.
+
+For links that were already imported, update the subscription after installing the new app. Reimport a standalone server link to rebuild its stored configuration. Export still uses the original server link when available.
+
+Only parameters supported by the bundled core can be used. Removed `allowInsecure`, external Shadowsocks plugins and obsolete mKCP seed/header layouts are not enabled by importing their names. From Apple 3.0.8 (393), Android 525 and Windows/Linux 274, `support-x25519mlkem768=true` in a VLESS link is mapped to `realitySettings.disablePq=false` and takes precedence over subscription/client PQ defaults. The URI parameter itself is not an Xray JSON field. TLS key shares, VLESS Encryption and REALITY ML-DSA verification are separate mechanisms.
+
+### REALITY per-server PQ requirement (Apple 3.0.8 / Android 525 / desktop 274)
+
+For VLESS links, use `support-x25519mlkem768=true` when the server requires the hybrid TLS key exchange. Import writes the core-supported boolean `realitySettings.disablePq=false`. In raw JSON, set that boolean directly. Explicit per-outbound JSON booleans (`false` or `true`) override the subscription header and application default; absent/non-boolean values inherit the existing defaults. Thus one outbound can require PQ while another keeps its own policy. The original link's explicit requirement also applies to already stored individual VLESS links.
+
+Priority: explicit link requirement → explicit per-outbound `disablePq` boolean → subscription value → application setting. Connection logs report the effective value and source; no server credentials or keys are included. `pqv` / `mldsa65Verify` alone is not treated as a requirement for a particular TLS key exchange, and VLESS Encryption is left unchanged.
+
+## Encrypted individual server import
+
+**Encrypted individual servers (Apple 3.0.10 / build 395, Android build 528, Windows/Linux build 276).** The payload of `smproxy://crypt1/…` may also be a supported individual server URI, including WireGuard/AmneziaWG, VLESS, VMess, Trojan, Shadowsocks, SOCKS, Hysteria2 or TUIC. Encrypt the complete server URI using the same AES-GCM envelope as a subscription URL. Import is local; the decoded URI is not fetched as an HTTP subscription. The imported server remains closed: its URI and configuration are hidden, and protected content stays encrypted in backups even without a backup password. Unsupported URI schemes and invalid ciphertext are rejected.
+
+### Geo database update recovery
+
+Since Apple 3.0.11 (396), Android 529 and Windows/Linux 277, a failed update keeps the last valid database from the **same source URL** available for connection. The failed update does not mark the cache as fresh. A cached database missing a required category is refreshed immediately, even within the 24-hour interval. The app switches to a bundled database only when it contains all required categories of that type; it does not discard a usable provider database for an incomplete bundled one. No routing rules are removed automatically.
+
+### Local chain configuration snapshots
+
+Android 549+, Windows/Linux 302+ and Apple 3.0.29 (415)+ recognize a generated JSON configuration with `meta.smproxyChain = {version: 1, hops: [...]}`. Each ordered hop records `order`, the visible server name and an optional ISO country code. The outbound array is exit-first: `proxy`, then `smproxy-chain-N` down to `smproxy-chain-0`. Each inner outbound uses `streamSettings.sockopt.dialerProxy` to refer to the preceding hop in connection order. The first server’s DNS and routing rules are retained. Its original proxy target is remapped to `proxy`, the full chain, and a final TCP/UDP catch-all rule targets `proxy`. Auxiliary direct/block/DNS outbounds referenced by the entry rules are retained. `meta.smproxyChain.stripIntermediate` records the checkbox and `sources` carries `geoipURL`, `geositeURL` and `routingProfile` for portable imports and TV pairing. Source encryption, REALITY, TLS and transport settings are copied unchanged; existing dependent configurations are not flattened.
+
+This marked profile is a local snapshot rather than a refreshable subscription URL. It can be imported as JSON and transported through TV pairing. Protected snapshots use the existing `smproxy://crypt1/…` envelope; import recognizes this specific chain structure and preserves the protection flag. Other encrypted link formats keep their existing behavior. A failed hop is not replaced with a direct outbound.
+
+
+
+From Android 550, Windows/Linux 303 and Apple 3.0.30 (416), chain envelopes also permit `wireguard` outbounds, including AmneziaWG settings. Intermediate WireGuard endpoint datagrams use `streamSettings.sockopt.dialerProxy`; each WireGuard hop sets `settings.noKernelTun: true` for stack isolation. Endpoint keys, peer settings and obfuscation parameters are preserved. Single-member balancers are normalized only when they select the same sole proxy and have no different fallback; their entry rules are remapped instead of discarded. Multi-member selection is not flattened.
+
+
+### Local automatic-selection definitions
+
+From Android 551, Windows/Linux 304 and Apple 3.0.31 (417), locally created Auto profiles use the reserved `meta.smproxyAuto` version 2 marker with `scope` (`subscription`, `all`, `favorites`), `subscriptionId` and `interval` (seconds). This is a client-managed reference to subscriptions stored on that device, not a provider HTTP header or an Xray balancer. The unresolved definition is blocked; the client must select a responding complete server config before starting the tunnel. Candidate DNS, routing rules, routing profile and geo sources retain their original subscription ownership. A standalone definition does not carry or recreate its referenced subscriptions; transfer the relevant subscriptions with the application backup/pairing flow.
+
+
+<a id="windows-companion-import"></a>
+
+### Automatic subscription import from a companion file (Windows)
+
+Starting with Windows 305, place `subscriptions.txt`, `subscriptions.json`, or `subscriptions.conf` beside the SMProxy installer or the installed `SMProxy.exe`. Setup copies companion files beside the installed executable. Import happens when the application next starts, for the Windows user running it; setup itself does not connect to subscription servers. Installing without launching leaves import until the first launch.
+
+`subscriptions.txt` can contain one subscription URL per line (HTTP, HTTPS, or an SMProxy link), a Base64-encoded link/list with or without `base64:`, or a server list. A server list stays a single group. JSON and WireGuard/AmneziaWG configuration files use the regular import parser. Use UTF-8; a BOM is accepted. The maximum is 4 MiB per file. Only these three names are read; other neighboring files are ignored.
+
+Successful entries are recorded separately for each Windows user and are not imported again on restart, even if the user later deletes the imported subscription. New entries in a changed file are imported; failed entries are retried on the next launch. Existing subscriptions with the same stored source are skipped. Imports show the usual success or error messages. Source files are not deleted. Do not distribute a file containing private subscription links or keys to unintended recipients.
+
+
+### Automatic selection progress and cancellation (Android 553, desktop 306, Apple 418)
+
+The + button imports subscriptions and servers. User-created Auto and chain profiles are in Servers → ⋮ → Create profile, hidden when no subscriptions exist. Tapping outside the menu closes it. Apple TV offers Auto creation and supports imported ready-made chains.
+
+During initial Auto selection, the app shows how many candidates were checked and offers Cancel. Startup checks are sequential, stop after three successful responses or a 25-second check window, and choose the lowest measured latency among completed checks. An in-flight native network call may finish after the window; cancellation prevents it from starting a tunnel. Source traversal rotates between checks. This is not a guarantee of finding the fastest server across the entire source on each attempt. The selected server keeps its original DNS, routing and geo sources.
+
+
+### Connection status after selecting a server
+
+From Android554 and Apple3.0.33 (419), choosing a server in the list returns to Home, where the connection button and actual connection state are visible. Selecting a server does not change favorites or silently start a disconnected VPN; an existing connection still switches using the previous reconnect flow. Android returns the Home list to its top. Apple TV returns focus to the connection control. Desktop307 keeps both panels and shows the active/connecting server status next to the list; choosing a server reveals the top of the connection panel.
+
+
+### Android: restricting VPN access to selected apps
+
+From Android 555, “Prevent other apps from using VPN” is available in the selected-apps-only routing mode. It is **off by default**, including after upgrading. Android 10 or later is required. Reconnect to apply changes. The restriction is inactive in all-apps mode, bypass mode, with an empty selection, and in proxy-only run mode.
+
+When enabled, connection ownership is checked against the selected app UIDs and SMProxy’s own UID before accepting TUN traffic and local TCP/UDP proxy traffic, including provider-configured internal proxy hops. Unselected or unidentified connections are rejected. Apps outside the VPN can still use their normal direct Internet connection; this is not a device-wide Internet firewall. Shared-UID packages cannot be distinguished. VPN sharing, unidentified/system traffic and ICMP forwarding may stop working with this opt-in restriction. Turn it off if needed. Provider routing, DNS, QUIC blocking and chain configuration are not rewritten. Backups preserve the setting; older backups restore it as off.
+
+
+### Pausing update downloads (Windows/Linux)
+
+From Windows/Linux 309, clicking the download button again on Home or in Settings pauses the transfer. Resume continues the download. Settings also offers cancellation, including while paused. Downloading does not change VPN state; subsequent installation restarts the app and interrupts the tunnel, so connections using it may drop.
+
+Subscription updates show the subscription name. For the internal SMProxy placeholder that was not set by the user, Android 556 and Windows/Linux 309 show “Updating subscription server list…”. Protected subscription addresses are not revealed as a fallback name.
+
+
+Android 556 and iOS/macOS 3.0.34 (420) keep the main connection controls in place as connection progress, cancellation and the session timer appear. Route names use reserved space.
+
+
+## AnyTLS and Xray 26.11.9
+
+AnyTLS uses SMProxy’s Xray 26.11.9 core. Available in Android 3.0.1 (557+) Internal testing, Android APK 558+, Apple 3.0.35 (421+) TestFlight, and Windows/Linux 2.0.2 (310+). Earlier binaries do not gain this protocol automatically; the public App Store and Google Play production versions may still use an earlier core.
+
+`anytls://PASSWORD@vpn.example.com:443/?sni=vpn.example.com&insecure=0#AnyTLS`
+
+The default port is 443. Percent-encode special characters in the password and name. `sni` sets the TLS server name; an IP literal does not send SNI. Certificate verification is enabled by default; only an explicit `insecure=1` disables it for this AnyTLS server. Existing certificate pinning, ALPN, ECH and fingerprint fields remain in `streamSettings.tlsSettings`.
+
+AnyTLS is a normal `protocol: "anytls"` outbound. Its `settings` contain `address`, `port`, `password`, `idleSessionCheckInterval` (default `30s`), `idleSessionTimeout` (default `30s`), `minIdleSession` (default 0), and optional `clientMetadata` (empty by default). Session durations accept Go duration strings or numeric seconds; values must be nonnegative and no greater than 24 hours. `minIdleSession` is between 0 and 1024. Empty/zero durations select the defaults. Snake-case JSON aliases are accepted. The minimum idle count retains existing idle sessions; it does not establish new connections in advance.
+
+URI extensions accept the same four optional session fields in camelCase, snake_case or kebab-case, e.g. `idle_session_timeout=45s&min_idle_session=2`. These extensions are SMProxy compatibility features; other clients need not recognize them.
+
+```json
+{
+  "remarks": "AnyTLS",
+  "outbounds": [{
+    "tag": "proxy",
+    "protocol": "anytls",
+    "settings": {
+      "address": "vpn.example.com",
+      "port": 443,
+      "password": "PASSWORD",
+      "idleSessionCheckInterval": "30s",
+      "idleSessionTimeout": "30s",
+      "minIdleSession": 0,
+      "clientMetadata": ""
+    },
+    "streamSettings": {
+      "network": "tcp",
+      "security": "tls",
+      "tlsSettings": {"serverName": "vpn.example.com", "fingerprint": "chrome"}
+    }
+  }]
+}
+```
+
+Place this complete object alongside AmneziaWG, VLESS, Trojan or other server objects in a subscription JSON array. DNS, routing rules and all outbounds of each full configuration are preserved; a configuration with several outbounds remains a single configuration, including its balancer/chain logic. Native Xray/SMProxy JSON is used, not an implicit conversion of arbitrary sing-box routing configurations.
+
+Import supports direct URIs, subscription responses, Base64 with or without `base64:`, multi-server text lists, SMProxy `crypt1` envelopes, QR codes and configuration files. Protected imports remain protected. AnyTLS carries TCP and UDP-over-TCP v2, supports session reuse and server padding-scheme updates. Newest idle sessions are reused first.
+
+
+### Geo database loading and cancellation
+
+Android 558+, Apple 3.0.35 (421+) and Windows/Linux 310+ keep geo preparation cancellable. The normal network path (including an already working VPN) and physical-interface fallback are tried within a bounded request window. GeoIP and GeoSite load in parallel. Apple downloads before requesting a new VPN tunnel, preventing a tunnel from depending on its own unfinished network path. Cancelling connection preparation returns control immediately and prevents the old attempt from later starting the VPN.
+
+A network failure preserves a valid original cached for that exact source. Bundled databases are used only when they contain the required categories; missing required geo rules produce an explicit error instead of silently changing routing. Updates never disable certificate verification for geo databases.
