@@ -385,7 +385,7 @@ Providers can supply these values in metadata for **that subscription only**. An
 s-fonts: {"text":80,"subscription-name":85,"server-name":80,"protocol":70}
 ```
 
-In a server-list body use the same value after `#s-fonts: `. Plain responses, Base64 lists and `crypt1`-encrypted metadata values are supported like other headers. Provider-panel delivery uses the same key in `sub-headers`.
+In a server-list body use the same value after `#s-fonts: `. Plain responses, Base64 lists and `crypt1`-encrypted metadata values are supported like other headers. Provider-panel delivery uses the same key in provider-panel settings.
 
 | JSON field | Scope |
 |---|---|
@@ -396,7 +396,7 @@ In a server-list body use the same value after `#s-fonts: `. Plain responses, Ba
 
 Values must be **numeric percentages**, such as `80`, not `0.8` or the string `"80"`. The inclusive range is 60–120. Unknown fields, wrong types, out-of-range values and malformed JSON are ignored. Missing fields inherit the user's local preference. `text` sets the general scale; the other fields additionally scale their respective labels. System font enlargement remains respected and touch targets do not shrink.
 
-When the subscription response stops sending `s-fonts`, local preferences apply again unless the value belongs to provider-panel delivery. `sub-headers` follows the existing ownership rule: the panel clears only values it set. Overrides are not applied while the Provider ID is absent or inactive.
+When the subscription response stops sending `s-fonts`, local preferences apply again unless the value belongs to provider-panel delivery. provider-panel settings follows the existing ownership rule: the panel clears only values it set. Overrides are not applied while the Provider ID is absent or inactive.
 
 
 ## Server description
@@ -2073,6 +2073,6 @@ In a subscription body:
 vless://…
 ```
 
-Plain server lists, whole-list Base64, `crypt1`-encrypted values and `sub-headers` delivery are supported. HTTP headers take priority over body lines. An **active Provider ID** is required. Overrides apply **only to that subscription**, never write global preferences and never change another subscription.
+Plain server lists, whole-list Base64, `crypt1`-encrypted values and provider-panel settings delivery are supported. HTTP headers take priority over body lines. An **active Provider ID** is required. Overrides apply **only to that subscription**, never write global preferences and never change another subscription.
 
 A supplied `density` selects the base preset; explicit numeric JSON fields override it. Without `density`, the user's global layout is the base. Unknown fields are ignored for future extension. Wrong types, out-of-range numbers and unknown preset names are ignored. Removal follows existing header ownership: a subscription clears its own values, while panel delivery clears only its own. Inactive providers use local preferences. Units follow the platform: Android dp, iOS/macOS pt, and Windows/Linux CSS px. tvOS scales the base spacing grid by 1.5 and retains a minimum row focus height of 66 pt. Older app versions ignore the optional parameter.
