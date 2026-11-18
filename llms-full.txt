@@ -2502,7 +2502,7 @@ A subscription link may also point at a **plain WireGuard / AmneziaWG `.conf`** 
 
 ##### “My servers”
 
-Single servers added by a link or a `.conf` file, and single-server subscriptions without a panel title, appear in **My servers**. From Apple 3.0.18 (404), Android 536 and Windows/Linux 290, lists containing multiple servers always appear as a separate subscription group, including untitled subscription URLs and pasted Base64 lists. Existing saved lists are grouped automatically; importing them again is not required. Once a panel has sent a name, that subscription stays a regular subscription even if a later refresh does not include a name. The panel folds and unfolds with the arrow or a double click / double tap on its header, like subscriptions.
+Every subscription imported from an HTTP or HTTPS URL appears as a separate, refreshable subscription group, even when it contains only one server or has no panel title. This also applies to plain WireGuard / AmneziaWG responses, HTTP URLs and HTTPS with self-signed certificates allowed by the subscription certificate setting. Existing subscriptions are regrouped automatically without reimporting. A single server pasted directly or imported from a local configuration file stays in **My servers**; pasted multi-server lists remain separate groups. Use the arrow or double click / double tap on the header to fold the group.
 
 In My servers, visible configurations may show the host without its port next to the protocol or below the name. Private configurations hide the endpoint; if the name was generated from the endpoint, the protocol name is shown instead. Custom names are retained. Above the connection button, one server-name line turns green while connected. Importing a `.conf` file does not use its filename as a server name.
 
@@ -3002,3 +3002,8 @@ Home does not reserve an empty statistics area while the VPN is disconnected. Co
 ### Server panel on Windows and Linux
 
 Use **Hide servers** in the top bar to give the connection screen the full window width. The connection button and other content stay centered in the available area. **Show servers** remains visible in the top bar to restore the list. The app remembers this choice across launches. Importing a subscription opens the panel and scrolls to the imported group.
+
+
+### Grouping URL subscriptions
+
+Every subscription imported from an HTTP or HTTPS URL appears as a separate, refreshable subscription group, even when it contains only one server or has no panel title. This also applies to plain WireGuard / AmneziaWG responses, HTTP URLs and HTTPS with self-signed certificates allowed by the subscription certificate setting. Existing subscriptions are regrouped automatically without reimporting. A single server pasted directly or imported from a local configuration file stays in **My servers**; pasted multi-server lists remain separate groups. Use the arrow or double click / double tap on the header to fold the group.
