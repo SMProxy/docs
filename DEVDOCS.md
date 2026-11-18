@@ -377,6 +377,8 @@ From Android build 506, TVs and TV boxes send the `-AndroidTV` suffix; phones an
 
 ## Appearance — subscription text sizes
 
+Theme selection is at the top of Appearance. Reset text sizes restores the global font defaults; Reset spacing sits above the density controls. Resetting these preferences preserves subscriptions and their active provider’s appearance overrides.
+
 Available from Android 562, Apple 3.0.35 (427), and Windows/Linux 313. Four sizes can be adjusted independently from **60–120%**: general card text, subscription names, server names, and protocol labels. The selected server label on Home also follows the server-name size. Defaults: general text 100%, names 90%, protocol labels 95%.
 
 Providers can supply these values in metadata for **that subscription only**. An **active Provider ID** is required. Overrides never write to the user's global preferences or change another subscription.
