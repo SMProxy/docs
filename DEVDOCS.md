@@ -377,15 +377,15 @@ From Android build 506, TVs and TV boxes send the `-AndroidTV` suffix; phones an
 
 ## Appearance — subscription text sizes
 
-Available from Android 562, Apple 3.0.35 (425), and Windows/Linux 313. Four sizes can be adjusted independently from **60–120%**: general card text, subscription names, server names, and protocol labels. The selected server label on Home also follows the server-name size. Defaults: general text 100%, names 90%, protocol labels 95%.
+Available from Android 562, Apple 3.0.35 (427), and Windows/Linux 313. Four sizes can be adjusted independently from **60–120%**: general card text, subscription names, server names, and protocol labels. The selected server label on Home also follows the server-name size. Defaults: general text 100%, names 90%, protocol labels 95%.
 
 Providers can supply these values in metadata for **that subscription only**. An **active Provider ID** is required. Overrides never write to the user's global preferences or change another subscription.
 
 ```http
-s-appearance: {"text":80,"subscription-name":85,"server-name":80,"protocol":70}
+s-fonts: {"text":80,"subscription-name":85,"server-name":80,"protocol":70}
 ```
 
-In a server-list body use the same value after `#s-appearance: `. Plain responses, Base64 lists and `crypt1`-encrypted metadata values are supported like other headers. Provider-panel delivery uses the same key in `sub-headers`.
+In a server-list body use the same value after `#s-fonts: `. Plain responses, Base64 lists and `crypt1`-encrypted metadata values are supported like other headers. Provider-panel delivery uses the same key in `sub-headers`.
 
 | JSON field | Scope |
 |---|---|
@@ -396,7 +396,7 @@ In a server-list body use the same value after `#s-appearance: `. Plain response
 
 Values must be **numeric percentages**, such as `80`, not `0.8` or the string `"80"`. The inclusive range is 60–120. Unknown fields, wrong types, out-of-range values and malformed JSON are ignored. Missing fields inherit the user's local preference. `text` sets the general scale; the other fields additionally scale their respective labels. System font enlargement remains respected and touch targets do not shrink.
 
-When the subscription response stops sending `s-appearance`, local preferences apply again unless the value belongs to provider-panel delivery. `sub-headers` follows the existing ownership rule: the panel clears only values it set. Overrides are not applied while the Provider ID is absent or inactive.
+When the subscription response stops sending `s-fonts`, local preferences apply again unless the value belongs to provider-panel delivery. `sub-headers` follows the existing ownership rule: the panel clears only values it set. Overrides are not applied while the Provider ID is absent or inactive.
 
 
 ## Server description
@@ -2041,3 +2041,38 @@ Import supports direct URIs, subscription responses, Base64 with or without `bas
 Android 558+, Apple 3.0.35 (421+) and Windows/Linux 310+ keep geo preparation cancellable. The normal network path (including an already working VPN) and physical-interface fallback are tried within a bounded request window. GeoIP and GeoSite load in parallel. Apple downloads before requesting a new VPN tunnel, preventing a tunnel from depending on its own unfinished network path. Cancelling connection preparation returns control immediately and prevents the old attempt from later starting the VPN.
 
 A network failure preserves a valid original cached for that exact source. Bundled databases are used only when they contain the required categories; missing required geo rules produce an explicit error instead of silently changing routing. Updates never disable certificate verification for geo databases.
+
+
+## Appearance — density and spacing
+
+Available from Android 562, Apple 3.0.35 (427), and Windows/Linux 314. **Settings → Appearance → Density and spacing** contains global card layout preferences. Values use **dp**, Android logical units that scale with screen density, rather than physical pixels or font-size percentages.
+
+Density: `compact`, `normal` (default), or `comfortable`. Selecting a preset resets individual spacing to that preset; each spacing value can then be adjusted separately. Reset spacing restores the normal preset.
+
+| Parameter | Range, dp | Compact / normal / comfortable | Purpose |
+|---|---|---|---|
+| `card-padding-x` | 6–24 | 6 / 10 / 16 | Left and right padding inside the subscription header |
+| `card-padding-y` | 0–16 | 0 / 2 / 8 | Top and bottom padding inside the subscription header |
+| `info-gap` | 0–12 | 0 / 1 / 6 | Space between contact, traffic, expiry and update-time rows |
+| `server-padding-y` | 2–16 | 4 / 9 / 12 | Padding inside each server row above and below its name/protocol |
+| `server-gap` | 0–12 | 0 / 6 / 8 | Additional spacing between server rows |
+| `card-gap` | 0–24 | 6 / 10 / 16 | Additional spacing between subscription cards |
+
+Font sizes are separate (`s-fonts`). Touch targets do not shrink: server rows retain a minimum height of 48 dp, so reducing padding further may stop reducing the row's height.
+
+### Provider delivery — `s-layout`
+
+```http
+s-layout: {"density":"compact","card-padding-x":8,"info-gap":2,"server-gap":0}
+```
+
+In a subscription body:
+
+```text
+#s-layout: {"density":"compact","card-padding-x":8,"info-gap":2,"server-gap":0}
+vless://…
+```
+
+Plain server lists, whole-list Base64, `crypt1`-encrypted values and `sub-headers` delivery are supported. HTTP headers take priority over body lines. An **active Provider ID** is required. Overrides apply **only to that subscription**, never write global preferences and never change another subscription.
+
+A supplied `density` selects the base preset; explicit numeric JSON fields override it. Without `density`, the user's global layout is the base. Unknown fields are ignored for future extension. Wrong types, out-of-range numbers and unknown preset names are ignored. Removal follows existing header ownership: a subscription clears its own values, while panel delivery clears only its own. Inactive providers use local preferences. Units follow the platform: Android dp, iOS/macOS pt, and Windows/Linux CSS px. tvOS scales the base spacing grid by 1.5 and retains a minimum row focus height of 66 pt. Older app versions ignore the optional parameter.
