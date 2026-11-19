@@ -2473,6 +2473,8 @@ Windows 2.0.2 (320) shows its window when launched, including at login. Launchin
 
 Returning from Exclusions or another settings subpage preserves the Settings scroll position and expanded groups. Setting values are reloaded to reflect changes made in subpages.
 
+In Windows 2.0.2 (321), Auto-connect is in System, immediately below Launch at login. It is configured separately from login startup.
+
 ---
 
 ## Подключение
