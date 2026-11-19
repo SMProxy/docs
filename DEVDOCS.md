@@ -2138,6 +2138,10 @@ SMProxy sends its own User-Agent, shaped as `SMProxy/<version>/<build>-<platform
 
 Do not impersonate Happ, INCY, Clash or v2rayNG: panels may return different settings and node sets. `Accept: application/json` is not a universal request for Xray configuration; JSON may also be sing-box configuration or account status.
 
+### Why not append `Happ-compatible` to the User-Agent
+
+Panels recognize Happ differently: the checked 3x-ui matches the standalone word `happ` anywhere in the string, while Remnawave and Marzban expect a `Happ/` prefix. Appending `Happ-compatible` after `SMProxy/...` is therefore not capability negotiation. It enables Happ settings on one panel and does nothing on another. Support for individual headers does not guarantee support for another client's encrypted payloads, commands or every setting. Keep SMProxy's own identity and add a panel-side SMProxy rule.
+
 ## 3x-ui
 
 Open **Settings → Subscription → Formats** (labels vary by version).
