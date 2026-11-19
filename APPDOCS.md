@@ -919,3 +919,9 @@ Use **Hide servers** in the top bar to give the connection screen the full windo
 ### Grouping URL subscriptions
 
 Every subscription imported from an HTTP or HTTPS URL appears as a separate, refreshable subscription group, even when it contains only one server or has no panel title. This also applies to plain WireGuard / AmneziaWG responses, HTTP URLs and HTTPS with self-signed certificates allowed by the subscription certificate setting. Existing subscriptions are regrouped automatically without reimporting. A single server pasted directly or imported from a local configuration file stays in **My servers**; pasted multi-server lists remain separate groups. Use the arrow or double click / double tap on the header to fold the group.
+
+## Ошибки подключения
+
+Ошибка подключения остаётся в одной плашке внизу экрана и не блокирует управление. Новая ошибка заменяет предыдущую. Плашку можно закрыть вручную; при новой попытке подключения старая ошибка убирается. Текст содержит название подписки и сервера, протокол и транспорт. Адрес показывается только для открытых конфигураций; в закрытых конфигурациях адреса скрываются также в подробностях ошибки. Кнопка «Скопировать ошибку» копирует показанный текст. На tvOS вместо буфера обмена доступен QR-код.
+
+Та же ошибка записывается в общий журнал приложения независимо от `loglevel` Xray, включая `none`. Скрытые адреса в этой записи не раскрываются.
