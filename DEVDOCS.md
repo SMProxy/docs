@@ -6,7 +6,7 @@
 
 ## Overview
 
-SMProxy App is a **free cross-platform client** for Vless/Reality, VMess, Trojan, Shadowsocks, Socks, WireGuard, AmneziaWG, Hysteria 2 and TUIC v5, built on the Xray core. The app **does not provide servers** and **is not a VPN service** — the user imports a subscription (config) from a provider and connects. Available on iOS, iPadOS, macOS, Apple TV, Android, Android TV, Windows and Linux.
+SMProxy App is a **free cross-platform client** for Vless/Reality, VMess, Trojan, Shadowsocks, Socks, WireGuard, AmneziaWG, Hysteria 2, TUIC v5 and AnyTLS, built on the Xray core. The app **does not provide servers** and **is not a VPN service** — the user imports a subscription (config) from a provider and connects. Available on iOS, iPadOS, macOS, Apple TV, Android, Android TV, Windows and Linux.
 
 It's a universal client: it imports a config and connects. Everything else — branding, routing, expiry, statistics — is determined by what the **provider** returns in the subscription response and by the provider account settings.
 
@@ -538,8 +538,9 @@ Everything the client accepts, in one place. All schemes are case-insensitive.
 |---|---|
 | `vless:// vmess:// trojan:// ss:// socks://` | Standard share links, as issued by any panel |
 | `wireguard:// · amneziawg:// · awg:// · wg:// · vpn://` | base64 of a plain WireGuard .conf — the same text the official client takes — or base64 of xray-style JSON settings |
-| `hysteria2:// · hy2://` | Hysteria 2: `hysteria2://<auth>@host:port?sni=…&insecure=0&obfs=salamander&obfs-password=…#name`. TLS over QUIC (ALPN h3) is implied; `insecure=1` skips certificate checks; `obfs=salamander` with `obfs-password` enables Salamander obfuscation. `pinSHA256` (comma-separated SHA-256 of the certificate DER) pins the certificate and is the only way to use a self-signed certificate: the core no longer supports `insecure=1`. `ech` (base64 ECHConfigList) and `fp` (uTLS fingerprint) are passed through. Port hopping (`mport`) is ignored for now. Android 469+, iOS/macOS/tvOS 2.0.17 (344)+, Windows/Linux 238+. |
+| `hysteria2:// · hy2://` | Hysteria 2: `hysteria2://<auth>@host:port?sni=…&insecure=0&obfs=salamander&obfs-password=…#name`. TLS over QUIC (ALPN h3) is implied; `obfs=salamander` with `obfs-password` enables Salamander obfuscation. `pinSHA256` (comma-separated SHA-256 of the certificate DER) pins the certificate and is the only way to use a self-signed certificate: the core no longer supports `insecure=1`. `ech` (base64 ECHConfigList) and `fp` (uTLS fingerprint) are passed through. Port hopping (`mport`) is supported in Android 566+, Apple 3.0.37 (432)+ and Windows/Linux 319+, including Salamander obfuscation. Android 469+, iOS/macOS/tvOS 2.0.17 (344)+, Windows/Linux 238+. |
 | `tuic:// · tuic5://` | TUIC v5: `tuic://<uuid>:<password>@host:port?sni=…&alpn=h3&congestion_control=bbr&udp_relay_mode=native&pinSHA256=…#name` (the v2rayN / sing-box share format). TLS over QUIC; `congestion_control`: bbr · cubic · new_reno; `udp_relay_mode`: native (QUIC datagrams) · quic (streams). `pinSHA256` pins a self-signed certificate — `allow_insecure=1` alone is not supported by the core. TCP and UDP (with fragmentation) are relayed. Android 469+, Windows/Linux 240+, iOS/macOS/tvOS 2.0.17 (346)+; `tuic5://` alias and pasting into the “Add servers” form on iOS: Android 475+, Windows/Linux 246+, Apple 2.0.18 (355)+. |
+| `anytls://` | AnyTLS over TLS: `anytls://PASSWORD@vpn.example.com:443/?sni=vpn.example.com&insecure=0#AnyTLS`. Default port: 443. Percent-encode the password and name. Certificate verification is enabled; `insecure=1` disables it only for this AnyTLS server. JSON, Base64, crypt1 and QR import are supported. [Parameters and JSON example](#anytls-and-xray-26119). |
 
 **Base64 is read leniently** — standard and URL-safe alphabets, with or without padding.
 
@@ -1935,7 +1936,9 @@ Priority: explicit link requirement → explicit per-outbound `disablePq` boolea
 
 ## Encrypted individual server import
 
-**Encrypted individual servers (Apple 3.0.10 / build 395, Android build 528, Windows/Linux build 276).** The payload of `smproxy://crypt1/…` may also be a supported individual server URI, including WireGuard/AmneziaWG, VLESS, VMess, Trojan, Shadowsocks, SOCKS, Hysteria2 or TUIC. Encrypt the complete server URI using the same AES-GCM envelope as a subscription URL. Import is local; the decoded URI is not fetched as an HTTP subscription. The imported server remains closed: its URI and configuration are hidden, and protected content stays encrypted in backups even without a backup password. Unsupported URI schemes and invalid ciphertext are rejected.
+`anytls://` links also open directly in SMProxy (Android 557+, Apple 421+, Windows/Linux 310+).
+
+**Encrypted individual servers (Apple 3.0.10 / build 395, Android build 528, Windows/Linux build 276).** The payload of `smproxy://crypt1/…` may also be a supported individual server URI, including WireGuard/AmneziaWG, VLESS, VMess, Trojan, Shadowsocks, SOCKS, Hysteria2, TUIC or AnyTLS (AnyTLS requires Android 557+, Apple 421+ or Windows/Linux 310+). Encrypt the complete server URI using the same AES-GCM envelope as a subscription URL. Import is local; the decoded URI is not fetched as an HTTP subscription. The imported server remains closed: its URI and configuration are hidden, and protected content stays encrypted in backups even without a backup password. Unsupported URI schemes and invalid ciphertext are rejected.
 
 ### Geo database update recovery
 
@@ -2078,3 +2081,126 @@ vless://…
 Plain server lists, whole-list Base64, `crypt1`-encrypted values and provider-panel settings delivery are supported. HTTP headers take priority over body lines. An **active Provider ID** is required. Overrides apply **only to that subscription**, never write global preferences and never change another subscription.
 
 A supplied `density` selects the base preset; explicit numeric JSON fields override it. Without `density`, the user's global layout is the base. Unknown fields are ignored for future extension. Wrong types, out-of-range numbers and unknown preset names are ignored. Removal follows existing header ownership: a subscription clears its own values, while panel delivery clears only its own. Inactive providers use local preferences. Units follow the platform: Android dp, iOS/macOS pt, and Windows/Linux CSS px. tvOS scales the base spacing grid by 1.5 and retains a minimum row focus height of 66 pt. Older app versions ignore the optional parameter.
+
+
+## Panel setup for SMProxy
+
+
+Providers can serve **plain server links with metadata**, a **Base64-encoded list**, or **complete Xray JSON configurations**. JSON is not required for subscription names, usage, expiry, support or appearance. Use it when a connection needs full-config settings that cannot be represented by a share link or supported metadata.
+
+Checked against panel source code on 19 November 2026. UI labels and available options vary by version and fork; setting keys below help identify the actual controls. A protocol supported by SMProxy is not necessarily emitted by every panel format.
+
+## What to send
+
+A good starting point is the original subscription URL, a server-link list, and standard response headers:
+
+```http
+Profile-Title: base64:U01Qcm94eSBkZW1v
+Subscription-Userinfo: upload=0; download=1048576; total=0; expire=0
+Profile-Update-Interval: 12
+Support-Url: https://provider.example.com/support
+Profile-Web-Page-Url: https://provider.example.com/account
+```
+
+`total=0` means unlimited; `expire=0` means no expiry. A nonzero expiry is Unix time in seconds. Traffic values are bytes and the refresh interval is hours, not minutes.
+
+Supported metadata can instead be included in a text-list body:
+
+```text
+#profile-title: base64:U01Qcm94eSBkZW1v
+#subscription-userinfo: upload=0; download=1048576; total=0; expire=0
+#profile-update-interval: 12
+#support-url: https://provider.example.com/support
+vless://00000000-0000-0000-0000-000000000000@vpn.example.com:443?security=tls&sni=vpn.example.com&type=tcp#Demo
+```
+
+This illustrates the format, not a working server. Base64-encode the **whole text including metadata**. Do not insert comments into JSON. An actual HTTP header takes precedence over the same body key. Only [supported keys](subscription-metadata.md) are read.
+
+Optional per-subscription appearance:
+
+```text
+#s-providerid: YOUR_PROVIDER_ID
+#s-fonts: {"text":80,"subscription-name":85,"server-name":80,"protocol":70}
+#s-layout: {"density":"compact","card-padding-x":8,"info-gap":2,"server-gap":0}
+```
+
+The Provider ID must belong to an active provider account. Without it, `s-fonts` and `s-layout` are ignored. They affect only this subscription. See [appearance](subscription-metadata.md) and [Provider ID requirements](what-needs-an-active-provider-id.md). Use the same names without `#` in HTTP headers.
+
+### When the panel has no field for a header
+
+Use built-in settings for standard metadata. SMProxy-specific keys such as `s-fonts` and `s-layout` must be supplied explicitly through supported custom response headers, a text subscription template, or your own handler/reverse proxy **on the subscription route only**. Otherwise a panel change is needed. Putting metadata in a server name does not make it a response header.
+
+For Base64, assemble the links and comments first, then encode the result. For JSON, use HTTP response headers. Enabling JSON does not automatically add appearance settings or a Provider ID.
+
+## Identifying SMProxy
+
+SMProxy sends its own User-Agent, shaped as `SMProxy/<version>/<build>-<platform>`. Match **`(?i)^SMProxy/`** rather than a specific build or Android only.
+
+Do not impersonate Happ, INCY, Clash or v2rayNG: panels may return different settings and node sets. `Accept: application/json` is not a universal request for Xray configuration; JSON may also be sing-box configuration or account status.
+
+## 3x-ui
+
+Open **Settings → Subscription → Formats** (labels vary by version).
+
+- **Text/Base64:** enable subscriptions (`subEnable`). `subEncrypt=true` Base64-encodes the list; it is not encryption. Share the actual `subPath` URL. Set `subTitle`, `subSupportUrl`, profile-page settings and `subUpdates` (hours).
+- **Separate JSON URL:** enable `subJsonEnable` and share the panel-generated URL using `subJsonPath`.
+- **JSON on the ordinary URL for SMProxy:** additionally enable `subJsonAutoDetect` and set `subJsonUserAgentRegex=(?i)^SMProxy/`. Ensure an earlier Clash matcher does not intercept it.
+
+The checked version **omits TUIC and AmneziaWG from JSON output**. Prefer text/Base64 for mixed subscriptions and compare all nodes before switching. Some Happ/INCY descriptions and special settings are UA-gated; they do not automatically reach SMProxy. Do not append `html=1` or `view=html` to an application subscription URL.
+
+## Remnawave
+
+In **Subscription → Response Rules**, add an enabled rule **above a general matching rule**:
+
+- Header: `User-Agent`; operator: starts with (`STARTS_WITH`); value: `SMProxy/`; case sensitivity: off. Alternatively use `REGEX` with `^SMProxy/` and case sensitivity off; do not use the inline `(?i)` flag in JavaScript regex.
+- Response: **XRAY_BASE64** for server links or **XRAY_JSON** for full configuration.
+- Set profile metadata in subscription/profile settings and supported custom response headers.
+
+Rules can inspect other request headers too. The known-client fallback for JSON at the base URL does not include SMProxy: use an explicit rule. A `/json` suffix works only when the administrator permits format selection by path. Node availability can depend on output format and client capabilities; compare the complete list.
+
+## Marzban
+
+The ordinary URL returns Base64 links for an unrecognized User-Agent. Set `SUB_PROFILE_TITLE`, `SUB_SUPPORT_URL` and `SUB_UPDATE_INTERVAL`; metadata is delivered as HTTP headers.
+
+Use **`.../<token>/v2ray-json`** for explicit JSON or `.../<token>/v2ray` for Base64, preserving the panel URL prefix and token. `USE_CUSTOM_JSON_DEFAULT` and `USE_CUSTOM_JSON_FOR_*` still rely on known-client detection; enabling them does not register SMProxy. Returning JSON to SMProxy at the base URL requires a panel/fork change. Do not change the client's identity to work around this.
+
+## PasarGuard
+
+In subscription settings, add a **client rule** before a general or blocking rule:
+
+```json
+{"pattern":"(?i)^SMProxy/","target":"links_base64","response_headers":{}}
+```
+
+`links` selects plain text, `links_base64` selects Base64 and `xray` selects Xray JSON. This is one rule, not a complete settings file. Enable the corresponding format. The checked version returns **406 Client not supported** when no rule matches.
+
+Set title, support, interval and other subscription metadata in subscription settings. Rule-level `response_headers` can add values. Placement **header / body_start / body_end** sends metadata as HTTP headers or `#key: value` comments at the beginning/end of text or Base64 output. For JSON, use HTTP headers rather than comments. SMProxy Provider ID requirements still apply.
+
+## Hiddify
+
+Use URLs generated by the user's subscription page:
+
+- `/sub`: plain server links;
+- `/sub64`: Base64 server links;
+- `/xray`: Xray JSON;
+- `/auto`: UA/settings-based selection with a link-list fallback.
+
+These are suffixes within the private user URL, not paths to append at the domain root. Preserve the secret prefix and user ID. Configure title/branding and support in profile/branding settings. Shared response headers contain title, usage, quota, expiry and interval. Do not assume `/auto` selects JSON for SMProxy; use the explicit Xray URL when required, then compare all nodes.
+
+## Verify before distributing
+
+1. Import and refresh in current SMProxy: check title, usage/unlimited status, expiry, support and node count.
+2. Test plain text and Base64, including body metadata. JSON MIME type alone proves nothing: the body must be compatible Xray configuration, not sing-box or account status.
+3. Check every protocol/transport you distribute, especially AmneziaWG, TUIC, Hysteria 2 and AnyTLS. Do not switch to a format that loses nodes.
+4. Verify refresh uses the same URL. An HTTP error, empty body or HTML page is not a valid replacement subscription.
+5. Keep real subscription tokens, configurations and passwords out of public reports. Share sanitized headers and response structure for diagnostics.
+
+[Link formats](link-formats.md) · [Metadata and appearance](subscription-metadata.md) · [Request headers](request-headers-client-server.md) · [Routing](routing-profiles.md)
+
+## Source references
+
+- [3x-ui (5297fd3)](https://github.com/MHSanaei/3x-ui/blob/5297fd3c8495d80fab97ae511553fa545c69e913/internal/sub/controller.go)
+- [Remnawave (6853666)](https://github.com/remnawave/backend/blob/6853666801d6d1925b6aec55824106100485777a/src/modules/subscription-response-rules/services/response-rules-matcher.service.ts)
+- [Marzban (7f396db)](https://github.com/Gozargah/Marzban/blob/7f396db3e703d71a28060bc9ce4a532ec64cb1f4/app/routers/subscription.py)
+- [PasarGuard (2b75db1)](https://github.com/PasarGuard/panel/blob/2b75db15cb0019a00252c59f9d1c34e6082a121f/app/operation/subscription.py)
+- [Hiddify (704e640)](https://github.com/hiddify/Hiddify-Panel/blob/704e64035b84253613ad44c8314afc3fd69cf395/hiddifypanel/panel/user/user.py)
