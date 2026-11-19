@@ -139,43 +139,48 @@ Source: https://docs.smproxy.io/en/dev-docs/what-needs-an-active-provider-id/
 
 One place to check instead of hunting for the 🔒 marks. **Active** means the Provider ID sent with the subscription belongs to a provider account that is currently active. Without it the keys in the first table are simply ignored — the subscription itself keeps working.
 
+<!-- provider-gating:start -->
 ## 🔒Requires an active Provider ID
 
-| Area | Keys |
+| Capability | Keys and purpose |
 |---|---|
-| Bypass | `s-fragment` `s-noise` `s-noises` `s-resolve` `s-dns` — and their INCY/Happ equivalents `fragmentation-*` `noises-*` `server-address-resolve-*` |
-| Migration & fallbacks | `new-url` `new-domain` `fallback-url` `fallback-domains` |
-| Provider branding | `s-siteurl` `s-sitename` `s-tgbot` `x-tgbot` `sort-order` `serverDescription` |
-| Banner & contacts | `banner-text` `banner-button-text` `banner-button-url` `banner-bg-color` `banner-button-color` `announce-url` `support-email` |
-| Expiry UI | `sub-expire` `s-showexpire` `sub-expire-button-text` `sub-expire-button-link-site` `sub-expire-button-link-tg` `notification-subs-expire` |
-| Access | `hide-settings` |
-| Per-app proxy (Android) | `per-app-proxy-enable` `per-app-proxy-mode` `per-app-proxy-list` `per-app-proxy-list-set` `per-app-proxy-list-invert` |
+| Provider bypass and DNS | `s-fragment`, `s-noise`, `s-noises`, `s-resolve`, `s-dns`; compatible `fragmentation-*`, `noises-*`, `server-address-resolve-*`. User-selected local settings do not require a Provider ID. |
+| Migration and fallbacks | `new-url`, `new-domain`, `fallback-url`, `fallback-domains`. Migration requires the active provider identifier in the response. |
+| Provider buttons | `s-siteurl`, `s-sitename`, `s-tgbot`, `x-tgbot` — website and Telegram. |
+| Server list | `sort-order` — ordering; `serverDescription` — additional server description. |
+| Banner text and button | `banner-text`, `banner-button-text`, `banner-button-url`. Compatible names: `sub-info-text`, `sub-info-button-text`, `sub-info-button-link`. |
+| Banner colors | `banner-bg-color`, `banner-button-color` — `#RRGGBB`; compatible `sub-info-color` selects the background. |
+| Additional contacts | `announce-url` — announcement link; `support-email` — support email. Plain `announce` and `support-url` work without an active Provider ID. |
+| Text sizes | `s-fonts`: `text`, `subscription-name`, `server-name`, `protocol`. Appearance overrides apply only to this subscription. |
+| Density and spacing | `s-layout`: `density`, `card-padding-x`, `card-padding-y`, `info-gap`, `server-padding-y`, `server-gap`, `card-gap`. Applies only to this subscription. |
+| Renewal and expiry UI | `sub-expire`, `s-showexpire`, `sub-expire-button-text`, `sub-expire-button-link-site`, `sub-expire-button-link-tg`, compatible `sub-expire-button-link`; `notification-subs-expire` controls alerts. The ordinary expiry date from `subscription-userinfo` requires no Provider ID. |
+| Hiding settings | `hide-settings`, compatible `hide-url` — provider-requested URL/config visibility. This is separate from protection of an imported encrypted link. |
+| Per-app VPN — Android | `per-app-proxy-enable`, `per-app-proxy-mode`, `per-app-proxy-list`, `per-app-proxy-list-set`, `per-app-proxy-list-invert`. Other platforms do not apply these keys. |
 
 ## ✓Works with or without a Provider ID
 
-| Key | Note |
+| Key or capability | Note |
 |---|---|
-| `profile-title / s-title` | Subscription name |
-| `profile-update-interval` | Auto-refresh interval |
-| `profile-web-page-url` | Provider web page |
-| `announce` | The announcement text itself — but `announce-url` (making it clickable) needs an active provider |
-| `support-url` | Support link |
-| `subscription-userinfo` | Quota and expiry date |
-| `subid` | Stable subscription id |
-| `routing` `autorouting` `routing-update-url` `routing-update-interval` `routing-profile` | Routing profiles, including the deep-link command forms — a profile carries rules only, so it needs no active provider |
-| `s-reconnect-on-update` | Reconnect after updating the connected server; enabled by default, overrides the local switch |
-| `s-reality-disable-pq` | REALITY ML-KEM compatibility setting; no active Provider ID required |
-| `geoipurl / geositeurl` | Geo database addresses — subscription response only |
+| Import and connections | HTTP/HTTPS subscriptions, text/Base64, supported server links and JSON; protocols, user-created chains and automatic selection do not require a Provider ID. |
+| `profile-title`, `s-title`, compatible `subscription-name` | Subscription name. Every HTTP/HTTPS source remains a separate refreshable subscription, even without these keys and with only one server. |
+| `profile-update-interval` | Refresh interval in hours. |
+| `profile-web-page-url`, compatible `homepage` | Profile/account web page. Separate from provider-controlled `s-siteurl` / `s-sitename`. |
+| `announce` | Announcement text. Clickable `announce-url` needs an active Provider ID. |
+| `support-url` | Support link. Separate from `support-email`. |
+| `subscription-userinfo` | Usage, quota and ordinary expiry date. `total=0` means unlimited. |
+| `subid` | Stable subscription identifier. |
+| `routing`, `autorouting`, `routing-update-url`, `routing-update-interval`, `routing-profile` | Routing profiles, including deep-link commands. Compatible `routing-enable` follows the same semantics and requirements. |
+| `s-reconnect-on-update` | Reconnect after updating the connected server; overrides the local setting. |
+| `s-reality-disable-pq` | REALITY ML-KEM compatibility setting. |
+| `geoipurl`, `geositeurl` | Geo database sources from subscription responses. |
+| Local appearance | User-selected theme, text sizes, density and spacing. Only provider-supplied `s-fonts` / `s-layout` overrides need an active Provider ID. |
 
-The same gating applies however the value arrives — an HTTP header, a `#key:` line in the body, or the provider account.
+Active Provider ID status is checked for the particular subscription. Unknown or inactive IDs do not authorize provider overrides; importing and connecting still work. Fields with inactive-provider clearing lose their old values; other fields follow their individual documented behavior.
 
-This reference reflects current app behaviour. Verify exact format/base64 rules for individual headers against the server before publishing.
+The active-provider requirement is the same across supported delivery channels: HTTP headers, `#key: value` body lines and the provider portal. This does not mean every key is supported in every channel. In particular, send Android `per-app-proxy-*` values as subscription HTTP response headers.
 
-
-`s-fonts` — all four text sizes for that subscription only; requires an active Provider ID.
-
-
-`s-layout` — density and all six spacing fields apply only to that subscription and require an active Provider ID.
+Formats, values and examples: [metadata, banners and appearance](subscription-metadata.md), [panel setup](panel-setup.md), [setting ownership](two-channels-one-rule-who-set-a-value-can-clear-it.md).
+<!-- provider-gating:end -->
 
 ---
 
@@ -271,7 +276,7 @@ Text fields can be encoded by prefixing `base64:` — works in both header and b
 
 ## Keys
 
-Each key works both as a header `Key: value` and as a body line `#key: value`. **All free.**
+Unless an exception is stated for a key, it works both as a header `Key: value` and as a body line `#key: value`. **All free.** Provider overrides marked 🔒 require an active Provider ID.
 
 ## Branding & links
 
@@ -334,13 +339,13 @@ Each key works both as a header `Key: value` and as a body line `#key: value`. *
 | `s-fragment`🔒 | TLS ClientHello fragmentation against SNI-based DPI (full reference — section 08). |
 | `s-dns`🔒 | DNS-over-HTTPS inside the tunnel: on / 1 — the built-in default resolver (doh.ffmuc.net); a URL — that resolver; off / 0 — disable. → full details in section 08 |
 
-🔒 Locked keys work **only with an active provider** — [see the full list](#gating).
+🔒 Locked keys work **only with an active provider** — [see the full list](what-needs-an-active-provider-id.md).
 
 ## Per-app proxy (Android) — `per-app-proxy-*`
 
 Drive the user's "Proxy for apps" screen from the subscription — the same keys Happ uses, so one panel serves both apps. Android only: iOS/macOS/tvOS and desktop have no per-app routing and ignore these keys.
 
-| Key (header / #body) | Purpose |
+| Key (HTTP response header) | Purpose |
 |---|---|
 | `per-app-proxy-enable`🔒 | `1` / `0` — turn the feature on or off. `1` without a mode keeps the user's current mode (bypass if it was off). |
 | `per-app-proxy-mode`🔒 | `off` · `on` — only the listed apps go through the tunnel · `bypass` — the listed apps go around the tunnel, everything else through it. |
@@ -355,6 +360,8 @@ per-app-proxy-enable: 1
 per-app-proxy-mode: bypass
 per-app-proxy-list: ru.sberbankmobile,ru.alfabank.mobile.android,com.idamob.tinkoff.android,ru.yandex.yandexmaps
 ```
+
+Send `per-app-proxy-*` as HTTP response headers; these keys are not read from body comments.
 
 ## Provider banner — `banner-*`
 
@@ -1889,7 +1896,7 @@ Build numbers are **per-platform** — iOS 200 and Android 200 are unrelated rel
 
 Pick a verified domain to reach only the users whose subscription is served from it — `*.example.com` for the domain and all its subdomains, or a single host such as `sub.example.com` for that host alone. The portal shows how many devices are currently on each host.
 
-Requires a verified domain — see [Domain verification](#domains) (section 05a).
+Requires a verified domain — see [Domain verification](domain-verification-statistics-without-a-provider-id.md) (section 05a).
 
 ### A single device
 
@@ -2252,7 +2259,7 @@ The provider account profile and subscription-card appearance are separate: desc
 
 Source: https://docs.smproxy.io/en/dev-docs/provider-id/
 
-Provider ID links a subscription to a **provider account** so the provider can see **usage statistics** for their subscription. It **restricts nothing** — the app works fully without it. Free.
+Provider ID links a subscription to a **provider account** so the provider can see **usage statistics** for their subscription. A Provider ID is not required to import subscriptions or connect. An active account is required for the provider-supplied settings listed below.
 
 **How to send it (any method)**
 
@@ -2260,36 +2267,52 @@ Provider ID links a subscription to a **provider account** so the provider can s
 2. Comment in the subscription body — line `#providerid <ProviderID>`
 3. HTTP response header — `providerid:` or `s-providerid:`
 
-If several are provided, the **HTTP header** takes priority. You get your Provider ID (and the option to set a custom one) in the provider portal — see section 08.
+If several are provided, the **HTTP header** takes priority. You get your Provider ID (and the option to set a custom one) in the provider portal — see the [provider portal](provider-portal.md).
 
-✓ Without a Provider ID the subscription still works fully; the provider just gets no statistics. What **does** depend on an active Provider ID is listed below — the same tables are repeated at the [end of this page](#gating) for quick reference.
+Without a Provider ID, users can import, refresh subscriptions and connect. Additional provider settings are listed below and in the [shared reference](what-needs-an-active-provider-id.md).
 
+<!-- provider-gating:start -->
 ## 🔒Requires an active Provider ID
 
-| Area | Keys |
+| Capability | Keys and purpose |
 |---|---|
-| Bypass | `s-fragment` `s-noise` `s-noises` `s-resolve` `s-dns` — and their INCY/Happ equivalents `fragmentation-*` `noises-*` `server-address-resolve-*` |
-| Migration & fallbacks | `new-url` `new-domain` `fallback-url` `fallback-domains` |
-| Provider branding | `s-siteurl` `s-sitename` `s-tgbot` `x-tgbot` `sort-order` `serverDescription` |
-| Banner & contacts | `banner-text` `banner-button-text` `banner-button-url` `banner-bg-color` `banner-button-color` `announce-url` `support-email` |
-| Expiry UI | `sub-expire` `s-showexpire` `sub-expire-button-text` `sub-expire-button-link-site` `sub-expire-button-link-tg` `notification-subs-expire` |
-| Access | `hide-settings` |
+| Provider bypass and DNS | `s-fragment`, `s-noise`, `s-noises`, `s-resolve`, `s-dns`; compatible `fragmentation-*`, `noises-*`, `server-address-resolve-*`. User-selected local settings do not require a Provider ID. |
+| Migration and fallbacks | `new-url`, `new-domain`, `fallback-url`, `fallback-domains`. Migration requires the active provider identifier in the response. |
+| Provider buttons | `s-siteurl`, `s-sitename`, `s-tgbot`, `x-tgbot` — website and Telegram. |
+| Server list | `sort-order` — ordering; `serverDescription` — additional server description. |
+| Banner text and button | `banner-text`, `banner-button-text`, `banner-button-url`. Compatible names: `sub-info-text`, `sub-info-button-text`, `sub-info-button-link`. |
+| Banner colors | `banner-bg-color`, `banner-button-color` — `#RRGGBB`; compatible `sub-info-color` selects the background. |
+| Additional contacts | `announce-url` — announcement link; `support-email` — support email. Plain `announce` and `support-url` work without an active Provider ID. |
+| Text sizes | `s-fonts`: `text`, `subscription-name`, `server-name`, `protocol`. Appearance overrides apply only to this subscription. |
+| Density and spacing | `s-layout`: `density`, `card-padding-x`, `card-padding-y`, `info-gap`, `server-padding-y`, `server-gap`, `card-gap`. Applies only to this subscription. |
+| Renewal and expiry UI | `sub-expire`, `s-showexpire`, `sub-expire-button-text`, `sub-expire-button-link-site`, `sub-expire-button-link-tg`, compatible `sub-expire-button-link`; `notification-subs-expire` controls alerts. The ordinary expiry date from `subscription-userinfo` requires no Provider ID. |
+| Hiding settings | `hide-settings`, compatible `hide-url` — provider-requested URL/config visibility. This is separate from protection of an imported encrypted link. |
+| Per-app VPN — Android | `per-app-proxy-enable`, `per-app-proxy-mode`, `per-app-proxy-list`, `per-app-proxy-list-set`, `per-app-proxy-list-invert`. Other platforms do not apply these keys. |
 
 ## ✓Works with or without a Provider ID
 
-| Key | Note |
+| Key or capability | Note |
 |---|---|
-| `profile-title / s-title` | Subscription name. Without either, the URL is treated as the user's own servers: they are listed under “My servers” without a provider header (no name, traffic bar or brand buttons) — Android 469+, iOS/macOS/tvOS 2.0.17 (344)+, Windows/Linux 238+ |
-| `profile-update-interval` | Auto-refresh interval |
-| `profile-web-page-url` | Provider web page |
-| `announce` | The announcement text itself — but `announce-url` (making it clickable) needs an active provider |
-| `support-url` | Support link |
-| `subscription-userinfo` | Quota and expiry date |
-| `subid` | Stable subscription id |
-| `routing` `autorouting` `routing-update-url` `routing-update-interval` `routing-profile` | Routing profiles, including the deep-link command forms — a profile carries rules only, so it needs no active provider |
-| `geoipurl / geositeurl` | Geo database addresses — subscription response only |
+| Import and connections | HTTP/HTTPS subscriptions, text/Base64, supported server links and JSON; protocols, user-created chains and automatic selection do not require a Provider ID. |
+| `profile-title`, `s-title`, compatible `subscription-name` | Subscription name. Every HTTP/HTTPS source remains a separate refreshable subscription, even without these keys and with only one server. |
+| `profile-update-interval` | Refresh interval in hours. |
+| `profile-web-page-url`, compatible `homepage` | Profile/account web page. Separate from provider-controlled `s-siteurl` / `s-sitename`. |
+| `announce` | Announcement text. Clickable `announce-url` needs an active Provider ID. |
+| `support-url` | Support link. Separate from `support-email`. |
+| `subscription-userinfo` | Usage, quota and ordinary expiry date. `total=0` means unlimited. |
+| `subid` | Stable subscription identifier. |
+| `routing`, `autorouting`, `routing-update-url`, `routing-update-interval`, `routing-profile` | Routing profiles, including deep-link commands. Compatible `routing-enable` follows the same semantics and requirements. |
+| `s-reconnect-on-update` | Reconnect after updating the connected server; overrides the local setting. |
+| `s-reality-disable-pq` | REALITY ML-KEM compatibility setting. |
+| `geoipurl`, `geositeurl` | Geo database sources from subscription responses. |
+| Local appearance | User-selected theme, text sizes, density and spacing. Only provider-supplied `s-fonts` / `s-layout` overrides need an active Provider ID. |
 
-The same gating applies however the value arrives — an HTTP header, a `#key:` line in the body, or the provider account.
+Active Provider ID status is checked for the particular subscription. Unknown or inactive IDs do not authorize provider overrides; importing and connecting still work. Fields with inactive-provider clearing lose their old values; other fields follow their individual documented behavior.
+
+The active-provider requirement is the same across supported delivery channels: HTTP headers, `#key: value` body lines and the provider portal. This does not mean every key is supported in every channel. In particular, send Android `per-app-proxy-*` values as subscription HTTP response headers.
+
+Formats, values and examples: [metadata, banners and appearance](subscription-metadata.md), [panel setup](panel-setup.md), [setting ownership](two-channels-one-rule-who-set-a-value-can-clear-it.md).
+<!-- provider-gating:end -->
 
 ---
 
