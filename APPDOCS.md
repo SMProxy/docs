@@ -932,3 +932,5 @@ Every subscription imported from an HTTP or HTTPS URL appears as a separate, ref
 Windows 2.0.2 (320) shows its window when launched, including at login. Launching again opens the running client and restores a minimized window. Login startup retains its 30-second delay; auto-connect waits for network readiness.
 
 Returning from Exclusions or another settings subpage preserves the Settings scroll position and expanded groups. Setting values are reloaded to reflect changes made in subpages.
+
+In Windows 2.0.2 (321), Auto-connect is in System, immediately below Launch at login. It is configured separately from login startup.
