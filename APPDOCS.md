@@ -925,3 +925,10 @@ Every subscription imported from an HTTP or HTTPS URL appears as a separate, ref
 Ошибка подключения остаётся в одной плашке внизу экрана и не блокирует управление. Новая ошибка заменяет предыдущую. Плашку можно закрыть вручную; при новой попытке подключения старая ошибка убирается. Текст содержит название подписки и сервера, протокол и транспорт. Адрес показывается только для открытых конфигураций; в закрытых конфигурациях адреса скрываются также в подробностях ошибки. Кнопка «Скопировать ошибку» копирует показанный текст. На tvOS вместо буфера обмена доступен QR-код.
 
 Та же ошибка записывается в общий журнал приложения независимо от `loglevel` Xray, включая `none`. Скрытые адреса в этой записи не раскрываются.
+
+
+## Windows window and Settings navigation {#windows-window-and-navigation}
+
+Windows 2.0.2 (320) shows its window when launched, including at login. Launching again opens the running client and restores a minimized window. Login startup retains its 30-second delay; auto-connect waits for network readiness.
+
+Returning from Exclusions or another settings subpage preserves the Settings scroll position and expanded groups. Setting values are reloaded to reflect changes made in subpages.
