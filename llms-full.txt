@@ -3346,3 +3346,8 @@ Source: https://docs.smproxy.io/en/settings/what-smproxy-does-not-do/
 Everything above reflects what the apps do today. Defaults and platform availability may change as the apps evolve.
 
 ---
+
+
+## Log search
+
+From Android 569, Apple 3.0.39 (436) and Windows/Linux 326, open a log and select **Search log** to find a word or phrase, ignoring case. The arrows move to the previous or next match and wrap around; the counter shows the current position and total matches. Matches are highlighted, with the current match marked separately. Search covers the loaded text: select **Show full log** first to search the entire saved file. Closing search clears the highlights without deleting the log. On mobile, the compact search bar opens only when requested. tvOS does not provide an in-app text log viewer.
