@@ -547,6 +547,8 @@ Requires subscriptions to carry a valid provider signature; unsigned subscriptio
 
 #### Logs
 
+From Android 569, Apple 3.0.39 (436) and Windows/Linux 326, open a log and select **Search log** to find a word or phrase, ignoring case. The arrows move to the previous or next match and wrap around; the counter shows the current position and total matches. Matches are highlighted, with the current match marked separately. Search covers the loaded text: select **Show full log** first to search the entire saved file. Closing search clears the highlights without deleting the log. On mobile, the compact search bar opens only when requested. tvOS does not provide an in-app text log viewer.
+
 Since Apple 3.0.9 (394), Android 526 and Windows/Linux 275: the default log file storage limit is **512 KiB**. Change it under **Settings → Advanced → Log file size, KiB**, next to the timeout fields. Allowed values are 128–16384 KiB; an empty or invalid value restores the 512 KiB default. The value is included in settings backups.
 
 Opening a log shows the last **128 KiB**. Select **Show full log** to view the entire saved file. **Share/Export always sends the whole saved file**, regardless of the preview. The list loads file metadata rather than retaining the text of every log. Export copies files in small blocks. Text is loaded for the open log and released when that view closes (actual memory reclamation follows the platform runtime).
