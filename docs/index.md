@@ -12,6 +12,23 @@ iOS, iPadOS, macOS, Apple TV, Android, Android TV, Windows и Linux.
 подписку от провайдера и подключается. **Все возможности бесплатны** — платных тарифов и
 ограниченных функций нет.
 
+## Скачать приложение
+
+Основные загрузки и обновления остаются на GitLab. GitHub — дополнительное зеркало тех же файлов.
+
+| Пакет | Основная загрузка | Зеркало |
+|---|---|---|
+| Android APK | [GitLab](https://gitlab.com/api/v4/projects/85891243/packages/generic/release/v1.2.0/SMProxy.apk) | [GitHub](https://github.com/SMProxy/smproxy-binary/releases/download/v1.2.0/SMProxy.apk) |
+| Windows EXE | [GitLab](https://gitlab.com/api/v4/projects/85891243/packages/generic/release/v1.2.0/SMProxy-Setup.exe) | [GitHub](https://github.com/SMProxy/smproxy-binary/releases/download/v1.2.0/SMProxy-Setup.exe) |
+| Linux DEB x64 | [GitLab](https://gitlab.com/api/v4/projects/85891243/packages/generic/release/v1.2.0/SMProxy-amd64.deb) | [GitHub](https://github.com/SMProxy/smproxy-binary/releases/download/v1.2.0/SMProxy-amd64.deb) |
+| Linux DEB ARM64 | [GitLab](https://gitlab.com/api/v4/projects/85891243/packages/generic/release/v1.2.0/SMProxy-arm64.deb) | [GitHub](https://github.com/SMProxy/smproxy-binary/releases/download/v1.2.0/SMProxy-arm64.deb) |
+| Linux RPM x64 | [GitLab](https://gitlab.com/api/v4/projects/85891243/packages/generic/release/v1.2.0/SMProxy-x86_64.rpm) | [GitHub](https://github.com/SMProxy/smproxy-binary/releases/download/v1.2.0/SMProxy-x86_64.rpm) |
+| Linux RPM ARM64 | [GitLab](https://gitlab.com/api/v4/projects/85891243/packages/generic/release/v1.2.0/SMProxy-aarch64.rpm) | [GitHub](https://github.com/SMProxy/smproxy-binary/releases/download/v1.2.0/SMProxy-aarch64.rpm) |
+
+[App Store — iPhone, iPad, Mac и Apple TV](https://apps.apple.com/app/id6783880283) · [Google Play](https://play.google.com/store/apps/details?id=com.smartvpnru.app)
+
+[Копия документации на GitHub](https://github.com/SMProxy/docs)
+
 ## Для разработчиков
 
 Интеграция для провайдеров подписок и панелей.

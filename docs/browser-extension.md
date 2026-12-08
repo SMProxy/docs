@@ -40,6 +40,13 @@ description: "Расширение SMProxy для Chrome, Edge и Firefox: ус�
 - [Firefox ZIP · 0.1.6](https://gitlab.com/api/v4/projects/85891243/packages/generic/browser-extension/0.1.6/SMProxy-Browser-Firefox-Store-0.1.6.zip)
 - [SHA-256](https://gitlab.com/api/v4/projects/85891243/packages/generic/browser-extension/0.1.6/SHA256SUMS-browser-0.1.6.txt)
 
+Зеркало GitHub (основные пакеты остаются на GitLab):
+
+- [Chromium ZIP](https://github.com/SMProxy/smproxy-binary/releases/download/browser-extension-0.1.6/SMProxy-Browser-Chromium-Store-0.1.6.zip)
+- [Firefox ZIP](https://github.com/SMProxy/smproxy-binary/releases/download/browser-extension-0.1.6/SMProxy-Browser-Firefox-Store-0.1.6.zip)
+- [SHA-256](https://github.com/SMProxy/smproxy-binary/releases/download/browser-extension-0.1.6/SHA256SUMS-browser-0.1.6.txt)
+
+
 ### Дополнительные заголовки расширения
 
 Только при запросе подписки передаются доступные поля браузера:

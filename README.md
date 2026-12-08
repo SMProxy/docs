@@ -67,3 +67,5 @@ python3 scripts/check_seo.py public
 ```
 
 The CI check covers every sitemap page: unique titles/descriptions, self-canonical URLs, reciprocal RU/EN language links, social metadata and structured-data URLs. It prevents a new page silently inheriting a generic description.
+
+Public documentation is maintained on [GitLab](https://gitlab.com/smproxy/docs) and mirrored to [GitHub](https://github.com/SMProxy/docs). Production documentation remains at [docs.smproxy.io](https://docs.smproxy.io).

@@ -11,6 +11,23 @@ The app ships no servers and provides no VPN service: the user imports a subscri
 a provider and connects. **Everything is free** — there are no paid tiers and no gated
 features.
 
+## Download the app
+
+Primary downloads and updates remain on GitLab. GitHub is an additional mirror of the same files.
+
+| Package | Primary download | Mirror |
+|---|---|---|
+| Android APK | [GitLab](https://gitlab.com/api/v4/projects/85891243/packages/generic/release/v1.2.0/SMProxy.apk) | [GitHub](https://github.com/SMProxy/smproxy-binary/releases/download/v1.2.0/SMProxy.apk) |
+| Windows EXE | [GitLab](https://gitlab.com/api/v4/projects/85891243/packages/generic/release/v1.2.0/SMProxy-Setup.exe) | [GitHub](https://github.com/SMProxy/smproxy-binary/releases/download/v1.2.0/SMProxy-Setup.exe) |
+| Linux DEB x64 | [GitLab](https://gitlab.com/api/v4/projects/85891243/packages/generic/release/v1.2.0/SMProxy-amd64.deb) | [GitHub](https://github.com/SMProxy/smproxy-binary/releases/download/v1.2.0/SMProxy-amd64.deb) |
+| Linux DEB ARM64 | [GitLab](https://gitlab.com/api/v4/projects/85891243/packages/generic/release/v1.2.0/SMProxy-arm64.deb) | [GitHub](https://github.com/SMProxy/smproxy-binary/releases/download/v1.2.0/SMProxy-arm64.deb) |
+| Linux RPM x64 | [GitLab](https://gitlab.com/api/v4/projects/85891243/packages/generic/release/v1.2.0/SMProxy-x86_64.rpm) | [GitHub](https://github.com/SMProxy/smproxy-binary/releases/download/v1.2.0/SMProxy-x86_64.rpm) |
+| Linux RPM ARM64 | [GitLab](https://gitlab.com/api/v4/projects/85891243/packages/generic/release/v1.2.0/SMProxy-aarch64.rpm) | [GitHub](https://github.com/SMProxy/smproxy-binary/releases/download/v1.2.0/SMProxy-aarch64.rpm) |
+
+[App Store — iPhone, iPad, Mac and Apple TV](https://apps.apple.com/app/id6783880283) · [Google Play](https://play.google.com/store/apps/details?id=com.smartvpnru.app)
+
+[Documentation mirror on GitHub](https://github.com/SMProxy/docs)
+
 ## Developer documentation
 
 Integration for subscription providers and panels.

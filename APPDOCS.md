@@ -1428,6 +1428,13 @@ Use Firefox Add-ons for normal installation. ZIP archives are intended for manua
 - [Firefox ZIP · 0.1.6](https://gitlab.com/api/v4/projects/85891243/packages/generic/browser-extension/0.1.6/SMProxy-Browser-Firefox-Store-0.1.6.zip)
 - [SHA-256](https://gitlab.com/api/v4/projects/85891243/packages/generic/browser-extension/0.1.6/SHA256SUMS-browser-0.1.6.txt)
 
+GitHub mirror (primary packages remain on GitLab):
+
+- [Chromium ZIP](https://github.com/SMProxy/smproxy-binary/releases/download/browser-extension-0.1.6/SMProxy-Browser-Chromium-Store-0.1.6.zip)
+- [Firefox ZIP](https://github.com/SMProxy/smproxy-binary/releases/download/browser-extension-0.1.6/SMProxy-Browser-Firefox-Store-0.1.6.zip)
+- [SHA-256](https://github.com/SMProxy/smproxy-binary/releases/download/browser-extension-0.1.6/SHA256SUMS-browser-0.1.6.txt)
+
+
 
 ### Additional extension headers
 
