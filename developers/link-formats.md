@@ -249,14 +249,33 @@ The same gating applies however the value arrives — HTTP header, `#key:` line 
 
 ### Docs for AI assistants (MCP) and mirrors
 
-This guide is published in machine-readable form, from **two hosts at once** — point your
-assistant at either, or both:
+Use the public SMProxy MCP server or the current documentation site's plain-text files:
 
 | Source | How to connect |
 |---|---|
-| GitHub — [`SMProxy/docs`](https://github.com/SMProxy/docs) | MCP server: `https://gitmcp.io/SMProxy/docs` · plain text: [`llms.txt`](https://raw.githubusercontent.com/SMProxy/docs/main/llms.txt), [`llms-full.txt`](https://raw.githubusercontent.com/SMProxy/docs/main/llms-full.txt) |
-| GitLab mirror — [`smproxy/docs`](https://gitlab.com/smproxy/docs) | plain text: [`llms.txt`](https://gitlab.com/smproxy/docs/-/raw/main/llms.txt), [`llms-full.txt`](https://gitlab.com/smproxy/docs/-/raw/main/llms-full.txt) |
+| SMProxy provider MCP | `https://provider.smproxy.io/provider/mcp?lang=en` |
+| Documentation site | [`llms.txt`](https://docs.smproxy.io/llms.txt), [`llms-full.txt`](https://docs.smproxy.io/llms-full.txt) |
+| GitLab source — [`smproxy/docs`](https://gitlab.com/smproxy/docs) | Source files for the documentation site |
 
-The mirrors carry the same content; the GitLab copy exists for networks where GitHub is
-unavailable. App binaries are mirrored the same way: [`github.com/SMProxy/smproxy-binary`](https://github.com/SMProxy/smproxy-binary)
+App binaries are available at: [`github.com/SMProxy/smproxy-binary`](https://github.com/SMProxy/smproxy-binary)
 and [`gitlab.com/smproxy/smproxy-binary`](https://gitlab.com/smproxy/smproxy-binary).
+
+## NaiveProxy, Mieru and HTTP/HTTPS proxies
+
+SMProxy supports these protocols on Android and Android TV, iPhone and iPad, macOS, Apple TV, Windows and Linux. They use the existing subscription, routing-profile, DNS and import controls; no active Provider ID is required for importing your own server.
+
+| Link | Transport and parameters |
+|---|---|
+| `naive+https://user:password@proxy.example:443?sni=proxy.example#Name` | NaiveProxy over HTTPS/HTTP/2 with the Chromium/Cronet network stack. `naive://` is an alias; default port 443. Username and password are required. |
+| `mieru://<official-base64-protobuf>` | Official Mieru share link, including complete profiles and multiple servers. |
+| `mierus://user:password@proxy.example?profile=Example&port=8443&protocol=TCP` | Official Mieru simple link. TCP and UDP server transports are supported. Native Mieru multiplexing and profile parameters are preserved. |
+| `http-proxy://user:password@proxy.example:8080#Name` | Ordinary HTTP CONNECT proxy; authentication is optional, default port 8080. |
+| `https-proxy://user:password@proxy.example:443?sni=proxy.example#Name` | HTTP CONNECT over TLS; authentication is optional, default port 443. Certificate verification is required. |
+
+Percent-encode credentials, query values and names; put IPv6 addresses in square brackets. `certificate=` may contain an explicit PEM trust anchor for your own server. NaiveProxy and HTTPS proxy links reject `insecure=1` and `insecure=true`.
+
+Ordinary `http://` and `https://` links remain subscription URLs. SMProxy never guesses whether a subscription URL should instead be used as a proxy.
+
+NaiveProxy uses HTTP/2. With an explicitly compatible server, `uot=1` enables UDP-over-TCP v2; without it, UDP is not carried by this transport. HTTP/HTTPS proxies carry TCP, not arbitrary UDP. Their DNS requests use TCP or DoH through the current routing rules; failure never enables a direct fallback. Mieru carries both TCP and UDP and uses its own multiplexing, rather than VLESS Mux. Changes to a saved routing profile apply at the next tunnel start, as with other protocols.
+
+Direct links, subscription text lists, Base64, JSON configurations, QR codes, files and SMProxy `crypt1`/`crypt2` envelopes use the same import pipeline. Device-bound imports still validate the device binding. Protected configurations remain hidden and are not revealed by Copy, Share or QR export. The public encryption API retains its existing `type: "crypt1" | "crypt2"` parameter; pass the complete proxy link unchanged as `url`.

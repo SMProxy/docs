@@ -1,0 +1,1313 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "SMProxy Support Operator API",
+    "version": "1.0.0",
+    "description": "Provider-scoped server-to-server API for integrating your support system with SMProxy. HTTPS JSON with Bearer authentication."
+  },
+  "servers": [
+    {
+      "url": "https://provider.smproxy.io"
+    }
+  ],
+  "security": [
+    {
+      "OperatorKey": []
+    }
+  ],
+  "paths": {
+    "/provider/support/api/v1/rpc": {
+      "post": {
+        "operationId": "supportOperatorRPC",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OperatorRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperatorResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation/business error"
+          },
+          "401": {
+            "description": "Invalid key"
+          },
+          "403": {
+            "description": "Missing scope or unavailable support"
+          },
+          "404": {
+            "description": "Missing/foreign object"
+          },
+          "409": {
+            "description": "Conflict"
+          },
+          "413": {
+            "description": "Body too large"
+          },
+          "429": {
+            "description": "Rate limited"
+          },
+          "500": {
+            "description": "Internal error"
+          },
+          "503": {
+            "description": "Unavailable"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "OperatorKey": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "SMProxy provider API key"
+      }
+    },
+    "schemas": {
+      "Attachment": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+          },
+          "filename": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 255
+          },
+          "mime": {
+            "enum": [
+              "image/png",
+              "image/jpeg",
+              "image/webp",
+              "text/plain"
+            ]
+          },
+          "size": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10485760
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "chunk_size": {
+            "const": 262144
+          },
+          "chunk_count": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "required": [
+          "id",
+          "filename",
+          "mime",
+          "size",
+          "sha256",
+          "chunk_size",
+          "chunk_count"
+        ]
+      },
+      "Capabilities": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "read": {
+            "type": "boolean"
+          },
+          "send": {
+            "type": "boolean"
+          },
+          "create": {
+            "type": "boolean"
+          },
+          "attachments": {
+            "type": "boolean"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "read",
+          "send",
+          "create",
+          "attachments",
+          "reason"
+        ]
+      },
+      "Context": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "app_version": {
+            "type": "string",
+            "maxLength": 128
+          },
+          "platform": {
+            "type": "string",
+            "maxLength": 128
+          },
+          "protocol": {
+            "type": "string",
+            "maxLength": 128
+          },
+          "server_label": {
+            "type": "string",
+            "maxLength": 128
+          },
+          "app_build": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "os_version": {
+            "type": "string",
+            "maxLength": 128
+          },
+          "device_model": {
+            "type": "string",
+            "maxLength": 128
+          },
+          "locale": {
+            "type": "string",
+            "maxLength": 128
+          },
+          "hwid": {
+            "type": "string",
+            "maxLength": 128
+          }
+        },
+        "required": []
+      },
+      "Event": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+          },
+          "type": {
+            "enum": [
+              "ticket.created",
+              "message.created",
+              "ticket.state_changed",
+              "ticket.read",
+              "capabilities.changed",
+              "ticket.deleted"
+            ]
+          },
+          "ticket_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "message_seq": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "at": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "Z$"
+          }
+        },
+        "required": [
+          "id",
+          "type",
+          "ticket_id",
+          "message_seq",
+          "at"
+        ]
+      },
+      "Message": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+          },
+          "ticket_id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+          },
+          "seq": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "author": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+              },
+              "role": {
+                "enum": [
+                  "customer",
+                  "operator"
+                ]
+              },
+              "display_name": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "role",
+              "display_name"
+            ]
+          },
+          "text": {
+            "type": "string",
+            "maxLength": 10000
+          },
+          "attachments": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Attachment"
+            },
+            "maxItems": 4
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "Z$"
+          }
+        },
+        "required": [
+          "id",
+          "ticket_id",
+          "seq",
+          "author",
+          "text",
+          "attachments",
+          "created_at"
+        ]
+      },
+      "Payload_attachment_begin": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "mutation_id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+          },
+          "ticket_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "filename": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 255
+          },
+          "mime": {
+            "enum": [
+              "image/png",
+              "image/jpeg",
+              "image/webp",
+              "text/plain"
+            ]
+          },
+          "size": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10485760
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          }
+        },
+        "required": [
+          "mutation_id",
+          "ticket_id",
+          "filename",
+          "mime",
+          "size",
+          "sha256"
+        ]
+      },
+      "Payload_attachment_chunk": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "upload_id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+          },
+          "index": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "data": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]+$",
+            "maxLength": 349526
+          }
+        },
+        "required": [
+          "upload_id",
+          "index",
+          "data"
+        ]
+      },
+      "Payload_attachment_complete": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "mutation_id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+          },
+          "upload_id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+          }
+        },
+        "required": [
+          "mutation_id",
+          "upload_id"
+        ]
+      },
+      "Payload_attachment_read": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "attachment_id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+          },
+          "index": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "attachment_id",
+          "index"
+        ]
+      },
+      "Payload_capabilities_get": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {},
+        "required": []
+      },
+      "Payload_events_poll": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          }
+        },
+        "required": [
+          "cursor",
+          "limit"
+        ]
+      },
+      "Payload_message_list": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "ticket_id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+          },
+          "after_seq": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          }
+        },
+        "required": [
+          "ticket_id",
+          "after_seq",
+          "limit"
+        ]
+      },
+      "Payload_message_send": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "mutation_id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+          },
+          "ticket_id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+          },
+          "text": {
+            "type": "string",
+            "maxLength": 10000
+          },
+          "attachment_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+            },
+            "maxItems": 4
+          }
+        },
+        "required": [
+          "mutation_id",
+          "ticket_id",
+          "text",
+          "attachment_ids"
+        ]
+      },
+      "Payload_ticket_close": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "mutation_id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+          },
+          "ticket_id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+          }
+        },
+        "required": [
+          "mutation_id",
+          "ticket_id"
+        ]
+      },
+      "Payload_ticket_get": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "ticket_id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+          }
+        },
+        "required": [
+          "ticket_id"
+        ]
+      },
+      "Payload_ticket_list": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50
+          },
+          "status": {
+            "anyOf": [
+              {
+                "enum": [
+                  "awaiting_support",
+                  "awaiting_customer",
+                  "closed"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "cursor",
+          "limit",
+          "status"
+        ]
+      },
+      "Payload_ticket_read": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "mutation_id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+          },
+          "ticket_id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+          },
+          "through_seq": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "mutation_id",
+          "ticket_id",
+          "through_seq"
+        ]
+      },
+      "Payload_ticket_reopen": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "mutation_id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+          },
+          "ticket_id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+          }
+        },
+        "required": [
+          "mutation_id",
+          "ticket_id"
+        ]
+      },
+      "Result_attachment_begin": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "upload_id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+          },
+          "chunk_size": {
+            "const": 262144
+          },
+          "expires_at": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "Z$"
+          }
+        },
+        "required": [
+          "upload_id",
+          "chunk_size",
+          "expires_at"
+        ]
+      },
+      "Result_attachment_chunk": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "received_index": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "received_index"
+        ]
+      },
+      "Result_attachment_complete": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "attachment": {
+            "$ref": "#/components/schemas/Attachment"
+          }
+        },
+        "required": [
+          "attachment"
+        ]
+      },
+      "Result_attachment_read": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "attachment_id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+          },
+          "index": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "data": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]+$",
+            "maxLength": 349526
+          },
+          "chunk_sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "has_more": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "attachment_id",
+          "index",
+          "data",
+          "chunk_sha256",
+          "has_more"
+        ]
+      },
+      "Result_capabilities_get": {
+        "$ref": "#/components/schemas/Capabilities"
+      },
+      "Result_events_poll": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "events": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Event"
+            },
+            "maxItems": 100
+          },
+          "next_cursor": {
+            "type": "string",
+            "minLength": 1
+          },
+          "has_more": {
+            "type": "boolean"
+          },
+          "unread_total": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "events",
+          "next_cursor",
+          "has_more",
+          "unread_total"
+        ]
+      },
+      "Result_message_list": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Message"
+            },
+            "maxItems": 100
+          },
+          "next_after_seq": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "has_more": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "items",
+          "next_after_seq",
+          "has_more"
+        ]
+      },
+      "Result_message_send": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "ticket": {
+            "$ref": "#/components/schemas/Ticket"
+          },
+          "message": {
+            "$ref": "#/components/schemas/Message"
+          }
+        },
+        "required": [
+          "ticket",
+          "message"
+        ]
+      },
+      "Result_ticket_close": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "ticket": {
+            "$ref": "#/components/schemas/Ticket"
+          }
+        },
+        "required": [
+          "ticket"
+        ]
+      },
+      "Result_ticket_get": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "ticket": {
+            "$ref": "#/components/schemas/Ticket"
+          }
+        },
+        "required": [
+          "ticket"
+        ]
+      },
+      "Result_ticket_list": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Ticket"
+            },
+            "maxItems": 50
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "sync_cursor": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "items",
+          "next_cursor",
+          "sync_cursor"
+        ]
+      },
+      "Result_ticket_read": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "customer_read_seq": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "operator_read_seq": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "unread_count": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "customer_read_seq",
+          "operator_read_seq",
+          "unread_count"
+        ]
+      },
+      "Result_ticket_reopen": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "ticket": {
+            "$ref": "#/components/schemas/Ticket"
+          }
+        },
+        "required": [
+          "ticket"
+        ]
+      },
+      "Ticket": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+          },
+          "provider_id": {
+            "type": "string"
+          },
+          "subject": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "status": {
+            "enum": [
+              "awaiting_support",
+              "awaiting_customer",
+              "closed"
+            ]
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "Z$"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "Z$"
+          },
+          "last_message_seq": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "customer_read_seq": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "operator_read_seq": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "unread_count": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "last_message": {
+            "anyOf": [
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+                  },
+                  "author_role": {
+                    "enum": [
+                      "customer",
+                      "operator"
+                    ]
+                  },
+                  "text_preview": {
+                    "type": "string",
+                    "maxLength": 120
+                  },
+                  "created_at": {
+                    "type": "string",
+                    "format": "date-time",
+                    "pattern": "Z$"
+                  }
+                },
+                "required": [
+                  "id",
+                  "author_role",
+                  "text_preview",
+                  "created_at"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "customer_reference": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 128
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "context": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Context"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "provider_id",
+          "subject",
+          "status",
+          "created_at",
+          "updated_at",
+          "last_message_seq",
+          "customer_read_seq",
+          "operator_read_seq",
+          "unread_count",
+          "last_message",
+          "customer_reference",
+          "context"
+        ]
+      },
+      "OperatorRequest": {
+        "oneOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "op",
+              "payload"
+            ],
+            "properties": {
+              "op": {
+                "const": "capabilities.get"
+              },
+              "payload": {
+                "$ref": "#/components/schemas/Payload_capabilities_get"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "op",
+              "payload"
+            ],
+            "properties": {
+              "op": {
+                "const": "ticket.list"
+              },
+              "payload": {
+                "$ref": "#/components/schemas/Payload_ticket_list"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "op",
+              "payload"
+            ],
+            "properties": {
+              "op": {
+                "const": "ticket.get"
+              },
+              "payload": {
+                "$ref": "#/components/schemas/Payload_ticket_get"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "op",
+              "payload"
+            ],
+            "properties": {
+              "op": {
+                "const": "message.list"
+              },
+              "payload": {
+                "$ref": "#/components/schemas/Payload_message_list"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "op",
+              "payload"
+            ],
+            "properties": {
+              "op": {
+                "const": "message.send"
+              },
+              "payload": {
+                "$ref": "#/components/schemas/Payload_message_send"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "op",
+              "payload"
+            ],
+            "properties": {
+              "op": {
+                "const": "ticket.read"
+              },
+              "payload": {
+                "$ref": "#/components/schemas/Payload_ticket_read"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "op",
+              "payload"
+            ],
+            "properties": {
+              "op": {
+                "const": "ticket.close"
+              },
+              "payload": {
+                "$ref": "#/components/schemas/Payload_ticket_close"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "op",
+              "payload"
+            ],
+            "properties": {
+              "op": {
+                "const": "ticket.reopen"
+              },
+              "payload": {
+                "$ref": "#/components/schemas/Payload_ticket_reopen"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "op",
+              "payload"
+            ],
+            "properties": {
+              "op": {
+                "const": "events.poll"
+              },
+              "payload": {
+                "$ref": "#/components/schemas/Payload_events_poll"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "op",
+              "payload"
+            ],
+            "properties": {
+              "op": {
+                "const": "attachment.begin"
+              },
+              "payload": {
+                "$ref": "#/components/schemas/Payload_attachment_begin"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "op",
+              "payload"
+            ],
+            "properties": {
+              "op": {
+                "const": "attachment.chunk"
+              },
+              "payload": {
+                "$ref": "#/components/schemas/Payload_attachment_chunk"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "op",
+              "payload"
+            ],
+            "properties": {
+              "op": {
+                "const": "attachment.complete"
+              },
+              "payload": {
+                "$ref": "#/components/schemas/Payload_attachment_complete"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "op",
+              "payload"
+            ],
+            "properties": {
+              "op": {
+                "const": "attachment.read"
+              },
+              "payload": {
+                "$ref": "#/components/schemas/Payload_attachment_read"
+              }
+            }
+          }
+        ]
+      },
+      "OperatorResponse": {
+        "type": "object",
+        "required": [
+          "ok",
+          "request_id",
+          "result"
+        ],
+        "properties": {
+          "ok": {
+            "const": true
+          },
+          "request_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "result": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Result_capabilities_get"
+              },
+              {
+                "$ref": "#/components/schemas/Result_ticket_list"
+              },
+              {
+                "$ref": "#/components/schemas/Result_ticket_get"
+              },
+              {
+                "$ref": "#/components/schemas/Result_message_list"
+              },
+              {
+                "$ref": "#/components/schemas/Result_message_send"
+              },
+              {
+                "$ref": "#/components/schemas/Result_ticket_read"
+              },
+              {
+                "$ref": "#/components/schemas/Result_ticket_close"
+              },
+              {
+                "$ref": "#/components/schemas/Result_ticket_reopen"
+              },
+              {
+                "$ref": "#/components/schemas/Result_events_poll"
+              },
+              {
+                "$ref": "#/components/schemas/Result_attachment_begin"
+              },
+              {
+                "$ref": "#/components/schemas/Result_attachment_chunk"
+              },
+              {
+                "$ref": "#/components/schemas/Result_attachment_complete"
+              },
+              {
+                "$ref": "#/components/schemas/Result_attachment_read"
+              }
+            ]
+          }
+        }
+      }
+    }
+  }
+}

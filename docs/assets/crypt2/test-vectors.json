@@ -1,0 +1,22 @@
+[
+  {
+    "source": "node",
+    "plain": "https://example.com/sub/тест?x=1&y=2",
+    "link": "smproxy://crypt2/uePCCk6u200qoOkbXv-3zqPp4uTt4wxcGHt9pYpb21W4-5yRKSj07zGv5-FGRfK09osyvGEXgwjzHAx8GYzxF3OeEHXXH1iYzMiHbiBCCFExUJay5NQOmbtfxFrDmZXtoUN1RkaPqkWZEWh--4gqd0KjnhQwE3X5_-BIqD6yhQVnZSaXy8R_fBnRwU2rPrn1vQXWBbpHyjPSITD43SmstAJliPh9bc70YrjGaEO3lRZAZN6nK_6BkNPbWP-Ugfx7aDJGRj7hf93LCv0Tq8SORg_5Bv6-dy8gWXTnfkdybQc0v4em7O1laSsd4FLhvZIZqOg98V7iWVaIQ-2zNRPdm9Lx-FDvn6KlfakMnDHbFdwVzE-x78IKWaUexhUnpnSF3TdaZUYTR76py7U9SZpdl2CsMLwKEQE_LEhCepmzgTBEyxFgoNdsE0tvherWgz_wZsWNUTTfsQna_90Try_rqrGAxPhTC4Xb8rYCLcoIo10QECZuJciEINOjgGMZDEJmAdG2J1ZMomKtEED5rFuvsWXyZUjZeqiFiqMwY09uaXjupu9Rs-JU7V_2iZYOSLy_FFgb0s72eZ9oD9RxTrRECuDDFUtBb7N94IE2Xw"
+  },
+  {
+    "source": "python",
+    "plain": "https://example.com/sub/тест?x=1&y=2",
+    "link": "smproxy://crypt2/uePCCk6u201eBga6hWMd9ba42s3-6g-fLKq04sTYgRmY6-5wMkWL1dY7cJdM3F3NEyqFKZoGxne9W5w97HWZumCnj8Y_j593osGizcahhrbbl-Hzn4NT4YBLDtNe24Gho7raXYd8o0fsN-xKrWkypS58VpvJKtiXC5UHqCCF_YvCwAJumyY8jPz8_Rw2jv2v-luv2K8XPzxzS6wTTU92uW-kR7RKC0r9WYjftXuTN2xF0HfqXw9ScgnX2Baq28suUeO3509ooP4voyFTdvudvJOifBkoh-1R9YrOUJ6ATxEImIfQbDNF7b6xgYPXmfAMv7LqOY6puje6UgsBn_6R4K2aTFLHzGv8iQTWdtdN0Xe2NlimpS8bhCND42uAq9Ud30_Qk0DZcoPj9_Rtzf00aTpWo-KayAU_juq5sudVEKlQeHh6Urd0hev0-d_Z2a_qWPZTElj5wMxQQG5uZ8ebuHFheXJE8-7TOVRnSxEyQhstD8T62B4tMTzZB99H1UzBs82ALt7fmWGqNvdn9hPrhgu_RQleUqdojZM_ZqbIrkx52w17w2MTo9ztBpiLzIrnCoTzpmYCQLQAIT8_5zS2y_2u5wXCxOQYTBkfVA"
+  },
+  {
+    "source": "go",
+    "plain": "https://example.com/sub/тест?x=1&y=2",
+    "link": "smproxy://crypt2/uePCCk6u202Kzy99zST3s0X0kCGnEHc9gZCZICrJs3D3NSP0upBkdn-4hxi6Jet0yKNsyQpDuoXdxhnsWrBwkbNFv5PksaRnUL0i17efkzGy_LavzZ0cKPeHvAQVeDjgGOeOPFyX3OkF4GGPuaJv6MOZLkRhZ-AVfKhZufl9C4K16wqfYD4WJNmr6RB8w2Ijbe2qm8Lpg8lUQpIGnMkcxyWlj_Kx_HA_XSC6LVyiy9LXmhHYLoCxBOkpdiJ_b8Lx8mNy0aZurHjuzJ1Iq2ZQmDl-boZ2Hsb-4RBMvM3QQD7p-k9SEynRRIYvApLrEaYbp5qds7KHRFKB9CVnlEnwpcwKQmbtxa_v1YdkEeU_v6OHkYwVIhTt3CfEFeo8Q8ciMxhX9MPSwNLuG2SW5dUNQZ3MBEjo_UysbDA4Ir0lqeWbqOIS2HN8cAE-hAMJCQLT-DuVgZrlPwdkBp6OQ5mzjXvqLo8laJZPYebHv5LGmpOYfSYTKFYXBPCzUJRbUP7kks6netfmmHOfs0vbt3yu4suH3kEeo_eo7nSBlbC4cTWjjRPTRLrPXKn7tKb2jyviL1IgjFTTRm2i2qpKeAT76Uwy2Aq5LEBAijmVpg"
+  },
+  {
+    "source": "php",
+    "plain": "https://example.com/sub/тест?x=1&y=2",
+    "link": "smproxy://crypt2/uePCCk6u201Y5yjUyAQj4Q8KSkXWxLWlcuXI0mJ3umdfq568EvyIjzcvN1tqrag6grtZyLIHzDIF3Fruh6vKWhs8M8d0vDeSELdwnrBJU-XRyrnbuEpJWPUDg7QDUdEDMAbkLe66A0PaNnXLQCOtEycTdKHzrVtYYp4nNyxBYDR-6qX2qYJjbV7qy1iPiZva_7UAupCQvyeV6g9NPv2XTRiMIgdquYxztxH8Hrv0q-6fyvFq_w5TJ_DF2H0n7BIw8YF20AYkUZD7V0n_AA76r-IcL_plOdH6UrIwzOdIEwW4olA5n6HoE327yzp78LhJmnkQBl5wSpw-xz48TBkVxD1qOL_s04G7A7DX1sg85x_JMF5yr-9d30B4SJeIQ_Xc8oUuZNG6MvRzEriQhjZoOTnhdhcz2yNSmF4-lvwOqQi9wmShwOe3rfMx6c-K0MFp0gKOIWYMhzAQdqWgP_eS0LVzVjrjIz7SMKW6pX0VlHCR1_MNR-cmX2BYgcLEtWO5njThXXw3J4g3Gdrlplf_N8RatUsHYr05teSIc7csxWu9oPTu87yrQlEDjwzutvOy8Zh4O_1hNFEqctn2oi1IZSUK3ZJUMDYGuBD_JQ"
+  }
+]

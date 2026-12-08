@@ -1,3 +1,7 @@
+---
+description: "SMProxy setting precedence: values supplied by subscriptions and provider accounts, clearing parameters and interaction between the two channels."
+---
+
 # Two channels, one rule: who set a value can clear it
 
 The same keys can arrive two ways — in the **subscription response** (an HTTP header or a `#key:` line) and from the **provider account** (applied to online devices within minutes). They follow one rule:

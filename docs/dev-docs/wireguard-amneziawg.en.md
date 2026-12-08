@@ -1,3 +1,7 @@
+---
+description: "WireGuard and AmneziaWG in SMProxy subscriptions: configuration formats, supported parameters and protocol versions for providers."
+---
+
 # WireGuard/AmneziaWG
 
 WireGuard and AmneziaWG servers behave like any others: they sit in the same list next to VLESS/Trojan/Shadowsocks and the user picks them the same way. There is no separate mode and no extra setup. It runs on the stock Xray core (a `wireguard` outbound) — nothing new is required on the provider side beyond the config itself.
@@ -171,8 +175,23 @@ Leave them out and you get plain WireGuard — the app and the core behave exact
 
 - **IPv6 endpoints** are supported, written the standard way: `[2606:4700:d0::a29f:c001]:2408`.
 
-- **`keepAlive`** (seconds) — persistent keepalive. Set it if your clients are behind NAT: without it the translation expires and the tunnel goes quiet in one direction.
+- **`keepAlive`** (seconds) — persistent keepalive. Starting with Android654, Windows/Linux425, Apple505 and SMProxy Lite7, the client uses 25 seconds when the field is absent. Explicit values, including `0` to disable it and supported AmneziaWG ranges, are preserved. The default is added only to the runtime configuration at tunnel startup.
 
 - **MTU in the config controls what the client sends.** What the server sends is set by the MTU of the `wg0` interface on the node — configure both, otherwise a path that can't carry full-size packets will pass the handshake and then stall.
 
 - **Routing on the node matters:** `ip route get <client ip>` must resolve via `wg0`. If it points at the default gateway the handshake still succeeds (the daemon answers it directly) but data never reaches the client. Looks like blocking — it isn't.
+
+## WireGuard / AmneziaWG URI-shaped links
+
+Android 573, Apple 439 and Windows/Linux 332 also accept `amneziawg://PRIVATE_KEY@host:port?publickey=PUBLIC_KEY&address=10.0.0.2%2F32#Name` and the equivalent `wireguard://`, `awg://` and `wg://` forms. Percent-encode keys, query values and the name; the default port is 51820. This is an additional format: existing Base64 `.conf` links remain supported.
+
+The URI is normalized through the same `.conf` parser. Supported fields include `publickey`, `presharedkey`, `address`, `dns`, `mtu`, `allowedips`, `keepalive`/`persistentkeepalive`; AWG options `jc`, `jmin`, `jmax`, `s1`–`s4`, `h1`–`h4` (including ranges), `headerprotectionkey`, `contentpaddingaddition`, the rekey/reject/keepalive timers, `maxhandshakeattempts`, `i1`–`i5`, `disablecookies` and `randomtrailers`. Query field names are case-insensitive; hyphen/underscore spelling variants normalize to the same field. IPv6 endpoints are supported. The existing `.conf` option rules apply. Native Amnezia WG/AWG containers are described below.
+
+
+## Native Amnezia containers
+
+Starting with Android 574, Apple 440 and Windows/Linux 334, WG/AmneziaWG imports also accept native Amnezia JSON containers packed as **Base64URL(uint32 big-endian uncompressed size + zlib(JSON))** (Qt `qCompress`). The same container is recognized for `vpn://`, `wireguard://`, `amneziawg://`, `awg://` and `wg://`; this is content-based decoding, not a special case limited to `vpn://`. A Base64-encoded uncompressed JSON container is accepted too. Existing plain Base64 `.conf` links and URI-shaped links continue to work.
+
+The importer selects the container named by `defaultContainer`, reads `awg.last_config` or `wireguard.last_config` (JSON string or object), and extracts its `config` INI text. A direct INI string in `last_config` is accepted. The original configuration goes through the existing WG/AWG parser, preserving its keys, ranges and obfuscation fields; `description` supplies the name unless the link has a `#Name` fragment. An unsupported selected container is rejected rather than silently selecting another VPN. This support covers WG/AWG payloads; it does not add OpenVPN or other unsupported native protocols.
+
+The compressed input is limited to 1 MiB of Base64 text and 4 MiB after decompression. Invalid size, corrupted zlib data and containers without a complete `[Interface]`/`[Peer]` configuration are rejected. Outer SMProxy encrypted links, Base64 wrappers and QR import continue through the same import pipeline.

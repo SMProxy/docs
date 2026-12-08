@@ -1,3 +1,7 @@
+---
+description: "Connect SMProxy documentation to Claude, Cursor and other AI assistants through the public MCP server, llms.txt and llms-full.txt."
+---
+
 # Documentation for AI
 
 You can connect the SMProxy documentation to an AI assistant, and it will answer questions
@@ -6,12 +10,12 @@ registration, the server is public.
 
 ## Connect in one command
 
-The server address is `https://provider.smproxy.io/mcp`.
+The server address is `https://provider.smproxy.io/provider/mcp?lang=en`.
 
 === "Claude Code"
 
     ```bash
-    claude mcp add --transport http smproxy-docs https://provider.smproxy.io/mcp
+    claude mcp add --transport http smproxy-docs "https://provider.smproxy.io/provider/mcp?lang=en"
     ```
 
 === "Claude Desktop"
@@ -23,7 +27,7 @@ The server address is `https://provider.smproxy.io/mcp`.
       "mcpServers": {
         "smproxy-docs": {
           "command": "npx",
-          "args": ["-y", "mcp-remote", "https://provider.smproxy.io/mcp"]
+          "args": ["-y", "mcp-remote", "https://provider.smproxy.io/provider/mcp?lang=en"]
         }
       }
     }
@@ -36,7 +40,7 @@ The server address is `https://provider.smproxy.io/mcp`.
     ```json
     {
       "mcpServers": {
-        "smproxy-docs": { "url": "https://provider.smproxy.io/mcp" }
+        "smproxy-docs": { "url": "https://provider.smproxy.io/provider/mcp?lang=en" }
       }
     }
     ```
@@ -48,7 +52,7 @@ The server address is `https://provider.smproxy.io/mcp`.
     ```json
     {
       "servers": {
-        "smproxy-docs": { "type": "http", "url": "https://provider.smproxy.io/mcp" }
+        "smproxy-docs": { "type": "http", "url": "https://provider.smproxy.io/provider/mcp?lang=en" }
       }
     }
     ```
@@ -60,7 +64,7 @@ The server address is `https://provider.smproxy.io/mcp`.
     ```toml
     [mcp_servers.smproxy-docs]
     command = "npx"
-    args = ["-y", "mcp-remote", "https://provider.smproxy.io/mcp"]
+    args = ["-y", "mcp-remote", "https://provider.smproxy.io/provider/mcp?lang=en"]
     ```
 
 === "Windsurf"
@@ -70,7 +74,7 @@ The server address is `https://provider.smproxy.io/mcp`.
     ```json
     {
       "mcpServers": {
-        "smproxy-docs": { "serverUrl": "https://provider.smproxy.io/mcp" }
+        "smproxy-docs": { "serverUrl": "https://provider.smproxy.io/provider/mcp?lang=en" }
       }
     }
     ```
@@ -85,7 +89,60 @@ Restart your editor after connecting.
 | `get_page` | One page in full, as Markdown |
 | `list_pages` | Table of contents: every page with its section and description |
 
-The default language is Russian; pass `lang=en` for English.
+## Choose the documentation language
+
+Select the default documentation language in the MCP server URL:
+
+- English: `https://provider.smproxy.io/provider/mcp?lang=en`
+- Russian: `https://provider.smproxy.io/provider/mcp?lang=ru`
+
+Example connection using English documentation:
+
+```sh
+claude mcp add --transport http smproxy-docs "https://provider.smproxy.io/provider/mcp?lang=en"
+```
+
+For Russian documentation, replace `lang=en` with `lang=ru`.
+In other MCP clients, use the selected URL in the existing HTTP server URL field.
+For an existing connection, update its URL in the client settings and reconnect.
+
+The URL language is used when `search_docs`, `get_page`, or `list_pages` is called
+without a `lang` argument, or with an empty/null argument. Override it for one call
+by providing a tool argument: for example, `"lang":"ru"` overrides `?lang=en`.
+With no URL language and no tool language argument, the default is Russian.
+
+Priority: tool argument `lang` → URL parameter `lang` → URL alias `l` → Russian.
+An empty URL `lang` falls back to `l`. Supported values are `ru` and `en`;
+an unknown non-empty URL value falls back to Russian.
+The short form `?l=en` is supported, but use `?lang=en` in documentation examples.
+
+Language is resolved independently for every HTTP request. Clients must preserve
+the URL query string for subsequent MCP requests. Search queries can be written
+in Russian or English regardless of the response language.
+If a page has no translation in the selected language, the available version is
+returned; `get_page` marks this fallback in a response comment.
+This setting selects the documentation language, not the AI assistant's reply language.
+
+Opening the endpoint in a browser returns HTTP405 with connection instructions:
+it is an HTTP MCP endpoint, not an HTML page. Use an MCP client that sends JSON-RPC
+requests over POST.
+
+Example tool call overriding the URL default for a single request:
+
+```json
+{
+  "jsonrpc": "2.0",
+  "id": 1,
+  "method": "tools/call",
+  "params": {
+    "name": "get_page",
+    "arguments": {
+      "path": "settings/provider-support",
+      "lang": "en"
+    }
+  }
+}
+```
 
 ## What to ask
 

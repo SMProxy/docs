@@ -51,3 +51,19 @@ Apps and release notes: **[smproxy/smproxy-binary](https://gitlab.com/smproxy/sm
 ---
 
 © 2026 SMProxy App · RB Media FZC LLC
+
+## SEO metadata
+
+Each RU/EN Markdown page in `docs/` has a specific `description` in its YAML front matter. Use a `title` override when a short heading would be ambiguous in search results. Keep the visible page content and metadata consistent.
+
+`scripts/seo.py` preserves self-canonical URLs, makes language alternates absolute, adds the default RU language fallback, Open Graph/Twitter metadata and WebSite/BreadcrumbList JSON-LD. `docs/robots.txt` points crawlers to the generated sitemap. Page URLs remain unchanged.
+
+Validate locally with:
+
+```sh
+mkdocs build --strict --site-dir public
+python3 scripts/gen_llms.py public
+python3 scripts/check_seo.py public
+```
+
+The CI check covers every sitemap page: unique titles/descriptions, self-canonical URLs, reciprocal RU/EN language links, social metadata and structured-data URLs. It prevents a new page silently inheriting a generic description.

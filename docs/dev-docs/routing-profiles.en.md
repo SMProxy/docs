@@ -1,3 +1,8 @@
+---
+title: "Routing profiles — provider integration"
+description: "SMProxy JSON routing profiles: rules, DNS, GeoIP and GeoSite, useChunkFiles and useTags, parameters and examples for providers."
+---
+
 # Routing profiles
 
 A **routing profile** is a full rule set: what goes straight out, what goes through the tunnel and what is blocked, plus optional split-DNS. It answers *“my subscription is a single `vless://` link, so there is no routing inside it”* — the profile carries routing separately from the servers.
@@ -10,6 +15,8 @@ A **routing profile** is a full rule set: what goes straight out, what goes thro
 {
   "Name": "Bypass RU",
   "GlobalProxy": true,
+  "useChunkFiles": true,
+  "useTags": ["geoip:ru", "geosite:youtube"],
   "DirectSites": ["geosite:category-ru", "domain:gosuslugi.ru"],
   "DirectIp":    ["geoip:ru", "192.168.0.0/16"],
   "ProxySites":  ["geosite:youtube"],
@@ -28,6 +35,8 @@ A **routing profile** is a full rule set: what goes straight out, what goes thro
 |---|---|
 | `Name` | Profile name. It is also the update key: importing a profile with the same name replaces the old one instead of creating a duplicate. |
 | `GlobalProxy` | Where unmatched traffic goes: true — through the tunnel, false — direct. |
+| `useChunkFiles` / `UseChunkFiles` | Default: `false`. Accepts `true`/`false` and strings `"true"`/`"false"`. Passes only categories referenced by rules and `useTags` to the core. Supported on Apple from 2.0.21 (364), Android from 2.0.6 (493); Windows/Linux use full databases. |
+| `useTags` / `UseTags` | Default: `[]`. Additional categories with `geoip:` / `geosite:` prefixes, e.g. `["geoip:ru", "geosite:youtube"]`. Effective only with `useChunkFiles: true`; does not create rules. Missing categories are skipped unless required by rules. |
 | `DirectSites / ProxySites / BlockSites` | Domains and categories: geosite:ru, domain:example.com, regexp:… |
 | `DirectIp / ProxyIp / BlockIp` | IPs, subnets and geoip:ru. |
 | `RemoteDNS* / DomesticDNS*` | Split-DNS: the remote resolver answers for proxied names, the domestic one for direct names. Six fields — see “Split-DNS fields” below. |
@@ -40,7 +49,7 @@ A **routing profile** is a full rule set: what goes straight out, what goes thro
 
 Rules are applied in the order **block → direct → proxy**, and they sit **ahead of** any rules that came with the server config.
 
-`GlobalProxy` and `FakeDNS` are accepted both as JSON booleans and as the strings `"true"` / `"false"` that Happ and INCY emit. Fields other clients add for their own UI — `RouteOrder`, `UseChunkFiles` — are ignored: SMProxy always applies rules in the order **block → direct → proxy**.
+`GlobalProxy` and `FakeDNS` are accepted both as JSON booleans and as the strings `"true"` / `"false"` that Happ and INCY emit. Fields other clients add for their own UI — `RouteOrder` — are ignored: SMProxy always applies rules in the order **block → direct → proxy**.
 
 ## Split-DNS fields
 
@@ -114,6 +123,8 @@ A profile arriving from a subscription is **added to the list but not switched o
 
 The payload may be `crypt1/<base64>`-encrypted, like any other header value.
 
+If unrelated text follows a base64 link in the header after whitespace, the app can import the first token only when it decodes to a complete JSON profile with a non-empty `Name`. Incomplete data is not repaired; raw JSON, URLs and encrypted values are not truncated. Providers should still send a clean value without trailing text.
+
 The same commands are also accepted as a **bare line in the subscription body**, right among the server links (INCY-compatible):
 
 ```
@@ -152,3 +163,27 @@ When a subscription refreshes, several of the headers above can arrive at once. 
 the `s-resolve` header → the `RemoteDNSDomain` field of the active routing profile → the user's own setting → the built-in list (if the user enabled it) → the system resolver.
 
 `s-resolve: off` disables pre-resolving altogether — the profile is not picked up in that case.
+
+## Optimized geo files: useChunkFiles and useTags
+
+Available on iOS/iPadOS, macOS (Mac Catalyst) and tvOS from **2.0.21 (364)**, and Android/Android TV from **2.0.6 (493)**. Windows and Linux are unchanged and use full databases; these fields have no effect there.
+
+```json
+{
+  "useChunkFiles": true,
+  "useTags": ["geoip:ru", "geosite:youtube"]
+}
+```
+
+| Field | Default | Meaning |
+|---|---|---|
+| `useChunkFiles` | `false` | Accepts JSON `true`/`false` and strings `"true"`/`"false"`. Enables trimming before passing geo files to Xray. Alias: `UseChunkFiles`. |
+| `useTags` | `[]` | An array of additional categories with mandatory `geoip:` or `geosite:` prefixes. Alias: `UseTags`. Adds categories to the selection; does not create routing rules. Ignored when trimming is disabled. |
+
+The client retains the union of categories referenced by the subscription JSON (routing and DNS), its applied routing profile, active user exclusions, and `useTags`. Attributes such as `geosite:google@cn` retain the complete category with its attributes; Xray applies the attribute filter. Standard `ext:geoip.dat:tag`, `ext-ip:geoip.dat:tag`, and `ext:geosite.dat:tag` references are also included.
+
+The prepared set belongs to the subscription. Switching between its servers reuses that set without cutting or parsing geo files again. Switching subscriptions reuses each subscription's cached set. Changed source content or a changed selection triggers preparation of a new set. All configurations retained in the subscription contribute references, so the set remains usable by every server.
+
+Full originals are cached by source URL and shared between subscriptions using the same URL. Original ETags and SHA-256 values are kept separately from derived files. A fresh original cache is reused for 24 hours. During revalidation of a cached original, an optional adjacent `.dat.sha256` file (64 hexadecimal characters) can avoid downloading unchanged content. Otherwise ETag/HTTP 304 is used when available. Trimming never overwrites the original or its HTTP metadata. Without server hashes or ETags, a freshness check may require downloading the original again.
+
+If the provider database cannot be downloaded or lacks a category required by a rule, the client checks its bundled database. If that also lacks required categories, it offers connection without geo rules, requiring user consent. A missing category referenced **only** in `useTags` is skipped with a diagnostic warning. If trimming fails but the selected full databases are valid and complete, the client uses those full databases.

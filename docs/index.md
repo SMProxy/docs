@@ -1,10 +1,11 @@
 ---
-title: Главная
+title: "SMProxy: документация VPN-клиента"
+description: "Документация SMProxy: подключение, подписки, маршрутизация и настройки VPN-клиента для iOS, Android, macOS, Windows, Linux и Apple TV."
 ---
 
 # Документация SMProxy
 
-**SMProxy** — клиент для VLESS, Reality, VMess, Trojan, Shadowsocks, WireGuard/AmneziaWG, Hysteria 2 и TUIC v5.
+**SMProxy** — клиент для VLESS, Reality, VMess, Trojan, Shadowsocks, WireGuard/AmneziaWG, Hysteria 2, TUIC v5, AnyTLS, NaiveProxy, Mieru и HTTP/HTTPS-прокси.
 iOS, iPadOS, macOS, Apple TV, Android, Android TV, Windows и Linux.
 
 Приложение не содержит серверов и не предоставляет VPN-услугу: пользователь добавляет
@@ -20,7 +21,7 @@ iOS, iPadOS, macOS, Apple TV, Android, Android TV, Windows и Linux.
 - [Добавление подписки](dev-docs/adding-a-subscription.md) — три способа импорта
 - [Метаданные подписки](dev-docs/subscription-metadata.md) — заголовки ответа: брендинг, срок действия, обновления
 - [Заголовки запроса](dev-docs/request-headers-client-server.md) — что приложение сообщает о себе
-- [Форматы ссылок](dev-docs/link-formats.md) — VLESS, VMess, Trojan, Shadowsocks, WireGuard, Hysteria 2, TUIC, deep-links
+- [Форматы ссылок](dev-docs/link-formats.md) — VLESS, VMess, Trojan, Shadowsocks, WireGuard, Hysteria 2, TUIC, AnyTLS, deep-links
 - [Скрытие URL подписки](dev-docs/hiding-the-subscription-url-hide-settings.md) — `hide-settings`
 
 **Маршрутизация и обход**
@@ -53,7 +54,7 @@ iOS, iPadOS, macOS, Apple TV, Android, Android TV, Windows и Linux.
 ищет нужную страницу, вместо того чтобы выдумывать заголовки.
 
 ```
-claude mcp add --transport http smproxy-docs https://provider.smproxy.io/mcp
+claude mcp add --transport http smproxy-docs "https://provider.smproxy.io/provider/mcp?lang=ru"
 ```
 
 Настройка для Cursor, VS Code, Codex и других — на странице
@@ -67,3 +68,5 @@ claude mcp add --transport http smproxy-docs https://provider.smproxy.io/mcp
 
 Загрузки и заметки о выпусках: [GitLab](https://gitlab.com/smproxy/smproxy-binary/-/packages) ·
 Сайт: [smproxy.io](https://smproxy.io)
+
+- [Настройка панелей](dev-docs/panel-setup.md) — 3x-ui, Remnawave, Marzban, PasarGuard, Hiddify

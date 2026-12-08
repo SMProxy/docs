@@ -1,40 +1,57 @@
 # Censorship bypass
 
-### TLS fragmentation
-*All platforms.* Default **off**.
+Open **Settings → Censorship bypass**. These options are available on all platforms and are off by default. After changing them, disconnect and reconnect the VPN.
 
-Splits the TLS handshake so DPI systems cannot match the SNI in a single packet. Parameters:
+Try one change at a time, using the same server and network. Check that several websites and your usual apps load. If a change does not help, turn it off and reconnect before trying another option. These settings cannot fix an unavailable server or guarantee access on every network.
 
-| Parameter | Default | Meaning |
+Your subscription may supply its own values. Those values take precedence for that subscription, so changing a local switch may not change the connection. Ask your provider if you are unsure which settings it requires.
+
+## REALITY: disable post-quantum key exchange
+
+**Available from Apple 2.0.39 (375), Android 2.0.6 (502), Windows/Linux 2.0.2 (258).**
+
+Try this when a VLESS/REALITY connection appears connected but websites stall on a particular network. It makes the opening handshake smaller for fingerprints that include a post-quantum key exchange.
+
+1. Select your VLESS/REALITY server.
+2. Open **Settings → Censorship bypass** and enable **REALITY: disable post-quantum key exchange**.
+3. Reconnect and open the same websites that failed before.
+4. If it makes no difference, disable it and reconnect.
+
+This applies only to REALITY. Conventional encrypted key exchange remains, but hybrid post-quantum protection for that exchange is disabled. Other protocols are unaffected. You do not need to change the server or choose an older fingerprint. A smaller handshake does not guarantee that it fits in a single packet.
+
+The connection log shows whether the option was applied and whether the value came from the subscription or your local settings. If the selected server does not use REALITY, the option has no effect.
+
+## TLS fragmentation
+
+Splits the opening TLS handshake into smaller pieces. This can help on networks that interfere with connection establishment.
+
+1. Enable **TLS fragmentation** in **Settings → Censorship bypass**.
+2. Keep the initial values below for your first test.
+3. Reconnect and check the same sites. Adjust values only if your provider recommends them.
+
+| Field in the app | Initial value | Meaning |
 |---|---|---|
-| Packets | `tlshello` | Which packets to fragment |
-| Length | `50-100` | Fragment size range, bytes |
-| Interval | `10-20` | Delay between fragments, ms |
-| Max split | *(empty)* | Optional cap on the number of fragments |
+| `packets` | `tlshello` | Fragment the opening TLS handshake |
+| `length` | `50-100` | Size range of the fragments in bytes |
+| `interval, ms` | `10-20` | Delay between fragments in milliseconds |
+| `maxSplit` | Empty | Optional limit on the number of fragments |
 
-A provider can enable fragmentation for its own users via a subscription header (or via a check-in response). **The provider's value takes precedence over this toggle** — including when the provider turns fragmentation off; your own switch applies only when the provider sends nothing. That is deliberate: these parameters have to match what the server expects. Defaults suit most blocking setups — change them only if a specific network needs it.
+Very small fragments or long delays can slow down connections. Fragmentation and the REALITY option above are separate switches; test each separately first.
 
-### Noise packets
-*All platforms.* Default **off**.
+## Noise packets
 
-Sends junk data before the handshake so DPI cannot recognise the start of the connection. Works alongside fragmentation — the two use the same egress and do not conflict.
+Adds extra data before the connection handshake. Enable **Noise packets** only when your provider recommends it for your network and server, then reconnect.
 
-| Parameter | Default | Meaning |
+| Field | Initial value | Meaning |
 |---|---|---|
-| Type | `rand` | Junk content: `rand`, `str` or `hex` |
-| Packet | `50-100` | Junk packet size range, bytes |
-| Delay | `10-20` | Delay before the handshake, ms |
+| Type | `rand` | Random content; `str` and `hex` are alternatives for a provider-supplied setup |
+| Packet | `50-100` | Packet size range in bytes |
+| Delay, ms | `10-20` | Delay in milliseconds |
 
-⚠️ As with fragmentation, **the provider's setting takes precedence over yours** — including when the provider turns it off. That is deliberate: noise has to match what the server expects. The same order applies to all four bypass features (`s-fragment`, `s-noise`, `s-dns`, `s-resolve`).
+Keep these values unless your provider supplies different ones. Noise can be used with fragmentation, but enabling every option together makes it harder to tell which change helped.
 
-### Server address over DoH
-*All platforms.* Default **off**.
+## If the server name cannot be resolved
 
-Looks up the server's address over HTTPS **before** connecting. Use it where the local DNS returns a forged answer for the server's domain — without it the app would get a wrong address and never connect.
+**Server address over DoH** is in **Settings → DNS**, not in Censorship bypass. It looks up the VPN server itself before connecting. See the [DNS guide](dns.md) for setup and the difference from DNS used by websites.
 
-| Parameter | Default | Meaning |
-|---|---|---|
-| DoH resolver | doh.ffmuc.net | Which resolver to ask |
-| Resolver IP | *(empty)* | Address of the resolver itself, for networks where even its domain is poisoned |
-
-If the resolver does not answer within a second and a half, the normal lookup is used — the setting can only help, never block a connection. The provider's setting takes precedence over yours.
+Provider integration formats are documented separately in the [developer reference](../dev-docs/censorship-bypass.md).

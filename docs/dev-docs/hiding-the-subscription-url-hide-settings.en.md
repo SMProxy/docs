@@ -1,3 +1,7 @@
+---
+description: "Hide subscription URLs and settings in SMProxy with hide-settings: header format, limitations and client behavior."
+---
+
 # Hiding the subscription URL — `hide-settings`
 
 `hide-settings: 1` stops the subscription URL and its raw content from leaving the device. It puts the subscription into exactly the same state as an encrypted (`crypt1`) or hardware-bound (`addhw`) one — internally the app treats “locked” and “hidden by the provider” as one condition.

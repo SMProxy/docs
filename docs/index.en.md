@@ -1,10 +1,11 @@
 ---
-title: Home
+title: "SMProxy: VPN client documentation"
+description: "SMProxy documentation: connections, subscriptions, routing and VPN client settings for iOS, Android, macOS, Windows, Linux and Apple TV."
 ---
 
 # SMProxy documentation
 
-**SMProxy** is a client for VLESS, Reality, VMess, Trojan, Shadowsocks, WireGuard/AmneziaWG, Hysteria 2 and TUIC v5. iOS, iPadOS, macOS, Apple TV, Android, Android TV, Windows and Linux.
+**SMProxy** is a client for VLESS, Reality, VMess, Trojan, Shadowsocks, WireGuard/AmneziaWG, Hysteria 2, TUIC v5, AnyTLS, NaiveProxy, Mieru and HTTP/HTTPS proxies. iOS, iPadOS, macOS, Apple TV, Android, Android TV, Windows and Linux.
 
 The app ships no servers and provides no VPN service: the user imports a subscription from
 a provider and connects. **Everything is free** — there are no paid tiers and no gated
@@ -19,7 +20,7 @@ Integration for subscription providers and panels.
 - [Adding a subscription](dev-docs/adding-a-subscription.md) — three ways to import
 - [Subscription metadata](dev-docs/subscription-metadata.md) — response headers: branding, expiry, updates
 - [Request headers](dev-docs/request-headers-client-server.md) — what the app tells you about itself
-- [Link formats](dev-docs/link-formats.md) — VLESS, VMess, Trojan, Shadowsocks, WireGuard, Hysteria 2, TUIC, deep links
+- [Link formats](dev-docs/link-formats.md) — VLESS, VMess, Trojan, Shadowsocks, WireGuard, Hysteria 2, TUIC, AnyTLS, NaiveProxy, Mieru, HTTP/HTTPS, deep links
 - [Hiding the subscription URL](dev-docs/hiding-the-subscription-url-hide-settings.md) — `hide-settings`
 
 **Routing & censorship bypass**
@@ -52,7 +53,7 @@ The documentation has **its own MCP server**: an assistant connects in one comma
 finds the right page by itself, instead of inventing header names.
 
 ```
-claude mcp add --transport http smproxy-docs https://provider.smproxy.io/mcp
+claude mcp add --transport http smproxy-docs "https://provider.smproxy.io/provider/mcp?lang=en"
 ```
 
 Setup for Cursor, VS Code, Codex and others is on the
@@ -66,3 +67,5 @@ If your assistant has no MCP support, point it at the whole documentation in one
 
 Downloads and release notes: [GitLab](https://gitlab.com/smproxy/smproxy-binary/-/packages) ·
 Website: [smproxy.io](https://smproxy.io)
+
+- [Panel setup](dev-docs/panel-setup.md) — 3x-ui, Remnawave, Marzban, PasarGuard, Hiddify

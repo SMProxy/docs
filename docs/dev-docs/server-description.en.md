@@ -1,3 +1,7 @@
+---
+description: "Server descriptions in SMProxy: how providers supply labels and additional text for server rows in the app."
+---
+
 # Server description
 
 A per-server caption shown under the server name **instead of** the default protocol label (`VLESS | TCP | Reality`). Use it to say something the label can't — *Netflix / streaming*, *for gaming*, *10 Gbps*. Unlike the keys above it is not sent per subscription: it rides with each individual server.

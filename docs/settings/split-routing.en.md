@@ -1,3 +1,7 @@
+---
+description: "SMProxy split routing: choose which apps and addresses use the VPN, configure direct connections and tunnel exclusions."
+---
+
 # Split routing
 
 Decide what actually goes through the tunnel and what goes straight out — by address, and on Android by app. Both lists work the same way: the list itself is just a list, and a **mode** decides what it means.
@@ -59,3 +63,10 @@ The picker shows each app's icon, name and package name, with search and a “sh
 - In “only list” mode with an empty list, nothing goes through the tunnel at all and the VPN is effectively off. The app warns about this in the interface.
 
 - Whatever the mode, the app's own service addresses and the hosts of your subscriptions always stay in the tunnel — otherwise a subscription refresh would leave over the direct connection. You don't need to add them by hand.
+
+
+### Restricting VPN access to selected apps (Android)
+
+From Android 555, selected-apps-only mode offers “Prevent other apps from using VPN”. It is off by default, including after upgrading. Android 10 or later is required; reconnect to apply. It is inactive in all-apps mode, bypass mode, with an empty selection and in proxy-only run mode.
+
+Connection ownership is checked against the selected app UIDs and SMProxy’s own UID before accepting TUN and local TCP/UDP proxy traffic, including internal proxy ports in provider configurations. Unselected or unidentified connections are rejected. Direct Internet access outside the VPN is not blocked. Shared-UID packages cannot be distinguished. VPN sharing, unidentified/system traffic and ICMP forwarding may stop working; turn the option off if needed. DNS, routing, QUIC blocking and chain configuration are not rewritten. Backups preserve the option; an older app-selection block without the field restores it as off.

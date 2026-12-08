@@ -1,3 +1,7 @@
+---
+description: "SMProxy subscription metadata: HTTP headers for names, expiry, traffic, updates, branding and app settings."
+---
+
 # Subscription metadata
 
 The subscription endpoint response is the **body** (server list) plus **metadata** (branding, expiry, updates). Metadata can be delivered **two ways**, and the client reads both.
@@ -43,7 +47,7 @@ Text fields can be encoded by prefixing `base64:` — works in both header and b
 
 ## Keys
 
-Each key works both as a header `Key: value` and as a body line `#key: value`. **All free.**
+Unless an exception is stated for a key, it works both as a header `Key: value` and as a body line `#key: value`. **All free.** Provider overrides marked 🔒 require an active Provider ID.
 
 ## Branding & links
 
@@ -75,7 +79,6 @@ Each key works both as a header `Key: value` and as a body line `#key: value`. *
 | Key (header / #body) | Purpose |
 |---|---|
 | `profile-update-interval`🔒 | Subscription auto-update interval (hours) |
-| `fallback-url`🔒 | Fallback subscription URL |
 | `geoipurl / geositeurl`🔒 | GeoIP / GeoSite database sources (section 07) |
 | `sort-order`🔒 | Order of servers in the list: ping (fastest first, by measured latency — unmeasured go last), name (alphabetical) or none (as sent, the default). Unknown values are treated as none. |
 
@@ -86,7 +89,36 @@ Each key works both as a header `Key: value` and as a body line `#key: value`. *
 | `new-url`🔒 | Fully replace the subscription URL (migration) — see below |
 | `new-domain`🔒 | Replace only the URL host: host or host:port (safe for personal links). Can also be driven from the provider portal without touching your panel — see section 05b |
 | `fallback-domains`🔒 | Backup hosts, comma-separated. If the subscription host stops answering, the app tries these in order, keeping each user's own path and token. Unlike new-domain this changes nothing permanently — a way out when your main address is blocked, not a migration. Set it from the provider portal or send it yourself (section 05b) |
+| `fallback-url`🔒 | Complete backup subscription URL — [retry order and example](#fallback-url) |
 | `hide-settings`🔒 | Hides the subscription URL and its config from the user — full details in section 04b. 1 hides, 0 un-hides; an absent header changes nothing. |
+
+### Fallback subscription URL — fallback-url {#fallback-url}
+
+`Fallback-Url` supplies a complete backup URL for fetching the same subscription. Supported on Android, iOS/iPadOS, macOS, tvOS, Windows and Linux.
+
+```http
+S-Providerid: YOUR_PROVIDER_ID
+Fallback-Domains: backup1.example.com, backup2.example.com
+Fallback-Url: https://backup.example.com/sub/USER_TOKEN
+```
+
+When loading the primary URL fails, the client tries addresses in this order:
+
+1. The saved primary subscription URL.
+2. Hosts from `Fallback-Domains`, in their listed order, keeping the primary URL's path, query and user token.
+3. The complete URL from `Fallback-Url`.
+
+A successful fallback refresh does not itself replace the saved primary URL. Permanent migration is controlled separately by `new-url` / `new-domain`.
+
+**Requires an active Provider ID.** Send `providerid` or `s-providerid` in the subscription response; fallback metadata is retained and applied only while that provider is active. The client must receive and save the backup addresses in a successful response before the primary address becomes unavailable.
+
+The body-comment form is also supported:
+
+```text
+#fallback-url: https://backup.example.com/sub/USER_TOKEN
+```
+
+The HTTP header takes priority over the body comment. Supply this user's backup subscription URL, including their token. If both the saved subscription and a fallback response contain `subid`, different values cause the client to reject that fallback response.
 
 ## Identification
 
@@ -101,16 +133,18 @@ Each key works both as a header `Key: value` and as a body line `#key: value`. *
 |---|---|
 | `s-noise`🔒 | Noise packets before the handshake — junk traffic sent ahead of the connection so DPI can't recognise its start. Works alongside s-fragment (they share the same egress). on / 1 uses the defaults (rand, packet 50-100, delay 10-20); off / 0 disables. Full form: type=rand;packet=50-100;delay=10-20, or positional rand,50-100,10-20; type is rand, str or hex. → full details in section 08 |
 | `s-resolve`🔒 | Pre-resolve the server address over DoH before the tunnel comes up — for networks where the local DNS forges the answer for your node’s domain. on / 1, off / 0, or a resolver URL with an optional bootstrap IP. → full details in section 08 |
+| `s-reconnect-on-update` | Reconnect the active VPN when the connected server changes after a subscription update. Enabled by default; header overrides the local switch; no Provider ID required. |
+| `s-reality-disable-pq` | Disable REALITY ML-KEM without changing the fingerprint; HTTP/file/URL; no active Provider ID. See [Censorship bypass](censorship-bypass.md). |
 | `s-fragment`🔒 | TLS ClientHello fragmentation against SNI-based DPI (full reference — section 08). |
 | `s-dns`🔒 | DNS-over-HTTPS inside the tunnel: on / 1 — the built-in default resolver (doh.ffmuc.net); a URL — that resolver; off / 0 — disable. → full details in section 08 |
 
-🔒 Locked keys work **only with an active provider** — [see the full list](#gating).
+🔒 Locked keys work **only with an active provider** — [see the full list](what-needs-an-active-provider-id.md).
 
 ## Per-app proxy (Android) — `per-app-proxy-*`
 
 Drive the user's "Proxy for apps" screen from the subscription — the same keys Happ uses, so one panel serves both apps. Android only: iOS/macOS/tvOS and desktop have no per-app routing and ignore these keys.
 
-| Key (header / #body) | Purpose |
+| Key (HTTP response header) | Purpose |
 |---|---|
 | `per-app-proxy-enable`🔒 | `1` / `0` — turn the feature on or off. `1` without a mode keeps the user's current mode (bypass if it was off). |
 | `per-app-proxy-mode`🔒 | `off` · `on` — only the listed apps go through the tunnel · `bypass` — the listed apps go around the tunnel, everything else through it. |
@@ -125,6 +159,8 @@ per-app-proxy-enable: 1
 per-app-proxy-mode: bypass
 per-app-proxy-list: ru.sberbankmobile,ru.alfabank.mobile.android,com.idamob.tinkoff.android,ru.yandex.yandexmaps
 ```
+
+Send `per-app-proxy-*` as HTTP response headers; these keys are not read from body comments.
 
 ## Provider banner — `banner-*`
 
@@ -144,6 +180,7 @@ A summary of the four bypass headers — the detailed reference for each is in s
 
 | Header | Values |
 |---|---|
+| `s-reality-disable-pq` | `true` / `1` / `on` or `false` / `0` / `off`; absent inherits the local toggle (off). |
 | `s-fragment` | `on` \| `off` \| `packets=<tlshello\|1-3\|all>;length=<min-max>;interval=<min-max>[;maxsplit=<n>]` · default when only `on` is sent: `packets=tlshello;length=50-100;interval=10-20` |
 | `s-noise (`s-noises`)` | `on` \| `off` \| `type=<rand\|str\|hex>;packet=<value>;delay=<min-max>` · default when only `on` is sent: `type=rand;packet=50-100;delay=10-20` |
 | `s-resolve` | `on` \| `off` \| `<doh-url>[;ip=<bootstrap>][, …]` · default when only `on` is sent: the built-in resolver |
@@ -173,7 +210,7 @@ Re-point the saved subscription URL — the provider can move without the user h
 
 - `new-domain` — changes only the host (scheme, port, path, query are kept); each subscription keeps its own path/token — safe for personal URLs. If both are sent, `new-url` wins.
 
-Applies only if the same response contains `providerid` AND that provider has `provider_active == true`. All local subscriptions with that providerId are migrated. The `locked` flag is preserved: a subscription from `crypt1`/`addhw` stays locked on the new URL.
+Applies only if the same response contains `providerid` AND that provider account is active. All local subscriptions with that providerId are migrated. The `locked` flag is preserved: a subscription from `crypt1`/`addhw` stays locked on the new URL.
 
 ## Compatibility aliases (Happ / INCY)
 
@@ -194,3 +231,194 @@ Headers other clients use are read as their SMProxy counterparts when the SMProx
 | `expire=<milliseconds> in subscription-userinfo` | seconds — values above 32 000 000 000 are treated as ms |
 
 The SMProxy header always wins when both are present.
+
+## Reconnect after an update — `s-reconnect-on-update`
+
+
+Available on Apple 3.0.2 (385), Android 3.0.1 (514), Windows/Linux 2.0.2 (267). No active Provider ID is required. The local setting is enabled by default. An explicit valid header overrides the local setting for that subscription; absent or invalid values use the local setting.
+
+Accepted values: `true`, `false`, `1`, `0`, `on`, `off` (case-insensitive; quoted boolean strings are accepted). Encrypted `crypt1/` header values are supported. An HTTP response header takes precedence over a body comment and the subscription URL query parameter.
+
+```http
+s-reconnect-on-update: true
+```
+
+Body alternative:
+
+```text
+#s-reconnect-on-update: false
+```
+
+URL alternative:
+
+```text
+https://panel.example.com/subscription?s-reconnect-on-update=true
+```
+
+After saving a successful refresh, only an active connection using the changed server is restarted. Match first uses a unique unchanged configuration, then an unambiguous name and protocol in the same subscription. Keep names unique and stable when changing server endpoints. Removed or ambiguous entries do not trigger automatic server selection. Names, descriptions and JSON object key order do not trigger a restart. Changing other connection parameters may trigger it. The setting and subscription override are included in portable backups.
+
+
+## Appearance — subscription text sizes
+
+Available from Android 562, Apple 3.0.35 (427), and Windows/Linux 313. Four sizes can be adjusted independently from **60–120%**: general card text, subscription names, server names, and protocol labels. The selected server label on Home also follows the server-name size. Defaults: general text 100%, names 90%, protocol labels 95%.
+
+Providers can supply these values in metadata for **that subscription only**. An **active Provider ID** is required. Overrides never write to the user's global preferences or change another subscription.
+
+```http
+s-fonts: {"text":80,"subscription-name":85,"server-name":80,"protocol":70}
+```
+
+In a server-list body use the same value after `#s-fonts: `. Plain responses, Base64 lists and `crypt1`-encrypted metadata values are supported like other headers. Provider-panel delivery uses the same key in provider-panel settings.
+
+| JSON field | Scope |
+|---|---|
+| `text` | General text in this subscription's card and server rows, including traffic, expiry, update time and contacts |
+| `subscription-name` | Subscription name |
+| `server-name` | Server names in lists and the selected server label on Home |
+| `protocol` | Protocol and transport labels |
+
+Values must be **numeric percentages**, such as `80`, not `0.8` or the string `"80"`. The inclusive range is 60–120. Unknown fields, wrong types, out-of-range values and malformed JSON are ignored. Missing fields inherit the user's local preference. `text` sets the general scale; the other fields additionally scale their respective labels. System font enlargement remains respected and touch targets do not shrink.
+
+When the subscription response stops sending `s-fonts`, local preferences apply again unless the value belongs to provider-panel delivery. provider-panel settings follows the existing ownership rule: the panel clears only values it set. Overrides are not applied while the Provider ID is absent or inactive.
+
+
+## Appearance — density and spacing
+
+Available from Android 562, Apple 3.0.35 (427), and Windows/Linux 314. **Settings → Appearance → Density and spacing** contains global card layout preferences. Values use **dp**, Android logical units that scale with screen density, rather than physical pixels or font-size percentages.
+
+Density: `compact`, `normal` (default), or `comfortable`. Selecting a preset resets individual spacing to that preset; each spacing value can then be adjusted separately. Reset spacing restores the normal preset.
+
+| Parameter | Range, dp | Compact / normal / comfortable | Purpose |
+|---|---|---|---|
+| `card-padding-x` | 6–24 | 6 / 10 / 16 | Left and right padding inside the subscription header |
+| `card-padding-y` | 0–16 | 0 / 2 / 8 | Top and bottom padding inside the subscription header |
+| `info-gap` | 0–12 | 0 / 1 / 6 | Space between contact, traffic, expiry and update-time rows |
+| `server-padding-y` | 2–16 | Android: 4 / 9 / 12; Apple 449+ / Windows/Linux 343+: 2 / 4 / 12 | Padding inside each server row above and below its name/protocol |
+| `server-gap` | 0–12 | 0 / 6 / 8 | Additional spacing between server rows |
+| `card-gap` | 0–24 | 6 / 10 / 16 | Additional spacing between subscription cards |
+
+Font sizes are separate (`s-fonts`). Touch targets do not shrink: server rows retain a minimum height of 48 dp, so reducing padding further may stop reducing the row's height.
+
+### Provider delivery — `s-layout`
+
+```http
+s-layout: {"density":"compact","card-padding-x":8,"info-gap":2,"server-gap":0}
+```
+
+In a subscription body:
+
+```text
+#s-layout: {"density":"compact","card-padding-x":8,"info-gap":2,"server-gap":0}
+vless://…
+```
+
+Plain server lists, whole-list Base64, `crypt1`-encrypted values and provider-panel settings delivery are supported. HTTP headers take priority over body lines. An **active Provider ID** is required. Overrides apply **only to that subscription**, never write global preferences and never change another subscription.
+
+A supplied `density` selects the base preset; explicit numeric JSON fields override it. Without `density`, the user's global layout is the base. Unknown fields are ignored for future extension. Wrong types, out-of-range numbers and unknown preset names are ignored. Removal follows existing header ownership: a subscription clears its own values, while panel delivery clears only its own. Inactive providers use local preferences. Units follow the platform: Android dp, iOS/macOS pt, and Windows/Linux CSS px. tvOS scales the base spacing grid by 1.5 and retains a minimum row focus height of 66 pt. Older app versions ignore the optional parameter.
+
+
+## crypt2 metadata values
+
+From Apple3.0.45(460), Android596 and desktop2.0.21(373), any header may also carry `crypt2/<payload>` created locally with our public key. Existing per-field Provider ID requirements and HTTP/body precedence remain unchanged. See [public key and encryption examples](deep-links-smproxy.md#crypt2-local-public-key-encryption).
+
+## Visual examples
+
+Screenshots of actual desktop components rendered in a browser with demo data: dark theme on the left, light theme on the right. Placement and sizing differ on mobile platforms. Numbers match the examples below. Open an image to read the text at full resolution.
+
+Provider overrides require an active Provider ID: see the [access table](what-needs-an-active-provider-id.md). These examples do not bypass those requirements. Send only the fields you intend to set; an omitted header is not an explicit off value.
+
+[![Title, announcement and banners in both themes](../assets/metadata/metadata-en-1-2x.png)](../assets/metadata/metadata-en-1-2x.png)
+
+### 1. Title, usage and contact links
+
+```http
+profile-title: Example VPN
+profile-web-page-url: https://vpn.example.com/account
+support-url: https://vpn.example.com/support
+support-email: support@example.com
+subscription-userinfo: upload=0; download=25769803776; total=107374182400; expire=1830254400
+```
+
+Account, support URL and email are separate actions. `total=0` displays unlimited traffic; a positive quota displays usage progress.
+
+### 2. Clickable announcement
+
+```http
+announce: New servers are available. Click to read the details.
+announce-url: https://vpn.example.com/news
+```
+
+Without `announce-url`, the announcement is plain text. Up to five lines are shown; longer text is truncated.
+
+### 3. Banner with a button
+
+```http
+banner-text: Invite a friend and get an extra month of service.
+banner-button-text: Invite a friend
+banner-button-url: https://vpn.example.com/invite
+banner-button-color: #F4C95D
+```
+
+The button appears when both its text and URL are supplied. Omitting `banner-bg-color` keeps the default background.
+
+### 4. Custom banner colors
+
+```http
+banner-text: Offer for existing subscribers
+banner-button-text: Learn more
+banner-button-url: https://vpn.example.com/offer
+banner-bg-color: #808080
+banner-button-color: #F4C95D
+```
+
+Custom colors are fixed and do not switch with the theme. Check both themes: the button caption color is chosen from its background, while the banner body text follows the app theme.
+
+[![Renewal, expiry and appearance in both themes](../assets/metadata/metadata-en-2-2x.png)](../assets/metadata/metadata-en-2-2x.png)
+
+### 5. Renewal through Telegram
+
+```http
+s-showexpire: 1
+sub-expire-button-text: Renew subscription
+sub-expire-button-link-tg: https://t.me/example_bot
+```
+
+Renewal can open **Telegram only**, **a website only**, or show **both buttons**. For website-only renewal replace `sub-expire-button-link-tg` with `sub-expire-button-link-site: https://vpn.example.com/renew`; send both headers for two buttons. `s-showexpire:1` requests the button before expiry when a renewal link is provided.
+
+### 6. Expired subscription: website and Telegram
+
+```http
+sub-expire: 1
+subscription-userinfo: upload=0; download=107374182400; total=107374182400; expire=1795608000
+sub-expire-button-text: Renew subscription
+sub-expire-button-link-site: https://vpn.example.com/renew
+sub-expire-button-link-tg: https://t.me/example_bot
+```
+
+`sub-expire:1` does not itself mean that the subscription has already expired. Actual expiry is determined by `expire` in `subscription-userinfo`; this example uses a past date. Without explicit `s-showexpire:1`, renewal buttons for `sub-expire:1` appear at expiry or during the final three days. `notification-subs-expire:1` controls notifications separately from these buttons.
+
+### 7. Compact spacing and 80% text
+
+```http
+s-fonts: {"text":80,"subscription-name":80}
+s-layout: {"density":"compact"}
+```
+
+Sizes are numeric percentages: `80`, not `0.8` or `"80"`. Overrides affect only this subscription; individual spacing values can be supplied in `s-layout`.
+
+### 8. Comfortable spacing and 120% text
+
+```http
+s-fonts: {"text":120,"subscription-name":120}
+s-layout: {"density":"comfortable"}
+```
+
+Font sizes and density are independent: send only `s-fonts` or only `s-layout` if needed. The `server-name` and `protocol` fields of `s-fonts` control the server name and protocol caption respectively.
+
+
+## Global app settings
+
+[`s-settings`](provider-settings.md) provisions app preferences, including autostart and autoconnect. All fields require an active Provider ID; see the complete typed registry and platform limits.
+
+
+[Subscription appearance: s-fonts, s-layout and s-actions](subscription-appearance.md). Action styles are not global s-settings.

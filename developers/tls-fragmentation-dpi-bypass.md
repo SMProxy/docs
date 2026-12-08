@@ -29,3 +29,55 @@ The defaults suit most networks. Tune only for a specific DPI: heavier blocking 
 
 ### User override
 A user can also enable fragmentation and edit these same parameters themselves, in the app under **Settings → Censorship bypass → TLS fragmentation**. That switch applies **only when you send no `s-fragment` at all** — whenever you do send it, your value wins, `off` included (see §4, «Bypass features: your setting wins over the user's»). The same order applies to `s-dns`, `s-noise` and `s-resolve`.
+
+## REALITY: disable post-quantum key exchange
+
+**Available starting with iOS/macOS/tvOS 2.0.39 (375), Android 2.0.6 (502), Windows/Linux 2.0.2 (258).** Off by default. Open **Settings → Censorship bypass → REALITY: disable post-quantum key exchange**. Reconnect to apply changes.
+
+### Why this exists
+
+Modern Chrome, Firefox and Safari presets can include the hybrid `X25519MLKEM768` group with a 1216-byte key share in TLS ClientHello. This often makes ClientHello span more than one TCP segment. On some networks, DPI or intermediate equipment may interfere with that handshake: the VPN appears connected but requests stall, or connections time out. This is only one possible cause of stalls.
+
+When enabled, SMProxy keeps the selected fingerprint, removes **only `X25519MLKEM768` from supported_groups and key_share**, and rebuilds ClientHello, matching sing-box's REALITY client behavior. Other preset extensions remain. This does not select an older `hellochrome_120` fingerprint and is independent of TLS fragmentation. Presets without ML-KEM, such as `ios`, need no such modification.
+
+Only outbound **REALITY** connections are affected, including REALITY outbounds in chains. Ordinary TLS, WireGuard/AmneziaWG, Hysteria2 and TUIC are unchanged. REALITY ML-DSA authentication is not disabled. Conventional X25519 key exchange remains, but hybrid post-quantum protection for key agreement is disabled. ClientHello size also depends on the fingerprint, SNI and other extensions: a single TCP segment and successful bypass are **not guaranteed**.
+
+### Subscription control — `s-reality-disable-pq`
+
+No active Provider ID is required. Applies only to servers belonging to that subscription, never to other subscriptions.
+
+| Value | Effect |
+|---|---|
+| `true`, `1`, `on` | Remove the REALITY ML-KEM group and key share |
+| `false`, `0`, `off` | Keep the original preset, even when the local toggle is on |
+| Absent | Inherit the local toggle (off by default) |
+
+Values are case-insensitive; quoted `"true"` and `"false"` also work. Invalid values do not enable the setting. Standard `crypt1/…` header-value decryption is supported.
+
+**HTTP response header on the subscription URL:**
+
+```http
+s-reality-disable-pq: true
+```
+
+**First lines of a text file containing share links (local import or server response):**
+
+```text
+#s-reality-disable-pq: true
+vless://UUID@vpn.example.com:443?security=reality&fp=chrome&...
+```
+
+**Subscription URL or direct-link query parameter:**
+
+```text
+https://panel.example.com/subscription?s-reality-disable-pq=true
+vless://UUID@vpn.example.com:443?security=reality&fp=firefox&s-reality-disable-pq=true&...
+```
+
+Source precedence: **HTTP header → file/body comment → URL query → local toggle**. Explicit `false` has the same priority as `true`. Removing the subscription value restores the local setting after refresh unless a separately managed provider header still supplies it. For a full JSON configuration, use an HTTP header or URL query rather than putting a comment before JSON. Our engine receives `streamSettings.realitySettings.disablePq` as a JSON boolean.
+
+### Verification
+
+Reconnect to the same server. The connection log records whether disabling PQ is enabled or disabled, its source (subscription or local settings), and the number of affected REALITY outbounds. Toggle changes are logged with a reconnect reminder. Zero outbounds means the current configuration was not affected.
+
+Compare on the same network and server; first disable TLS fragmentation and change only this setting. Server-side tcpdump shows TCP sizes and segmentation; the application log shows the effective setting and handshake errors. If connections still stall without PQ, further investigation is required: a small ClientHello alone proves neither the network nor the server is healthy.

@@ -1,0 +1,138 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://docs.smproxy.io/assets/subscription-actions-v1.schema.json",
+  "title": "SMProxy subscription action appearance",
+  "type": "object",
+  "properties": {
+    "check": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "button": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "scale": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 75,
+          "maximum": 150
+        },
+        "size": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 2
+        },
+        "style": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "glass",
+            "filled",
+            "outline",
+            null
+          ]
+        }
+      },
+      "additionalProperties": true
+    },
+    "account": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "button": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "scale": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 75,
+          "maximum": 150
+        },
+        "size": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 2
+        },
+        "style": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "glass",
+            "filled",
+            "outline",
+            null
+          ]
+        }
+      },
+      "additionalProperties": true
+    },
+    "support": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "button": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "scale": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 75,
+          "maximum": 150
+        },
+        "size": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 2
+        },
+        "style": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "glass",
+            "filled",
+            "outline",
+            null
+          ]
+        }
+      },
+      "additionalProperties": true
+    }
+  },
+  "additionalProperties": true
+}

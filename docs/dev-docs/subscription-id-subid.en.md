@@ -1,3 +1,7 @@
+---
+description: "The subid subscription identifier in SMProxy: format, purpose and how subscriptions are associated with provider data."
+---
+
 # Subscription ID — `subid`
 
 **What it solves.** When you hand a user a *new* subscription URL — a domain migration, a re-issued token, a move to another panel — the app has no way to tell it is the same subscription. It adds a second entry and the user ends up with two copies of the same thing.

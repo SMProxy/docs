@@ -27,7 +27,23 @@ Your subscription may supply its own connection and routing rules. Where it does
 
 ## Connection
 
-### Run mode — VPN or proxy only
+### Checking a new connection
+
+**Android 3.0.6 (652) · Windows/Linux 2.0.71 (423) · Apple 3.0.68 (503); SMProxy Lite 1.0 (5)**
+
+After the core starts, the app shows **Checking connection** with an attempt counter. **Connected** appears after a successful HTTPS response through the selected VPN server or balancer. This applies to every protocol; a running process alone does not confirm data transfer.
+
+During the first 20 seconds, failed attempts keep the checking state. If connectivity remains unverified, the app shows **Server unavailable**. The tunnel stays running and checks continue; a successful reply restores Connected without reconnecting. The previous mandatory check that stopped VPN after 25 seconds is not restored. Errors from the core are still shown.
+
+### Connected server availability
+
+Only the current connection is checked, including its proxy chain or automatic balancer. HTTPS requests use the running core’s pinned diagnostic path and never fall back to the physical network on failure. Checks continue while the tunnel runs, independently of the app window; results from an earlier session are discarded.
+
+A successful check shows **Server online · N ms**. This measures an HTTPS response through the server, not ICMP ping, and does not guarantee that every destination is reachable. A failure can also mean the test destination or network is unavailable. Delays between attempts are 1 second during initial checking, 5 seconds when unavailable and 30 seconds after success; each request is bounded to approximately 7 seconds.
+
+Checks never disconnect or restart VPN, change routes or DNS, or reset the connection timer. Manual connection checks and latency checks for other servers remain separate actions.
+
+## Run mode — VPN or proxy only
 
 **Android, Windows, Linux**
 
@@ -66,6 +82,15 @@ off
 
 When enabled, disconnecting is blocked while the tunnel is active, so traffic can't silently fall back to the open network.
 
+#### Disconnect VPN when swiping away the app
+
+**Android634+:** this switch shows a visible saved/error confirmation after writing the setting. The displayed value is read from persisted storage, as used by the VPN service. Pressing Android Back closes settings without requiring Done to apply the switch. A failed write is not shown as an enabled, saved option. Other switches and Back navigation are unchanged.
+
+
+**Android631 and later · on by default (625–630: off by default)**
+
+Available under Connection. An explicitly saved choice is preserved on update. When enabled, swiping the SMProxy card away from recent apps stops VPN as a manual disconnect. Auto-connect does not immediately reconnect it on the same network. When disabled, VPN and its notification continue after the app card is removed. Switching apps or returning to the home screen does not disconnect VPN.
+
 #### Silent reconnect
 
 on
@@ -75,6 +100,9 @@ on
 Restores the connection after an unexpected drop, without notifications (still written to the connection log). An explicit Connect always takes over the VPN slot even from another VPN app; a silent reconnect deliberately does not — if another VPN took the slot, SMProxy stands down.
 
 #### Auto-connect
+
+**Startup screen — Android633+ and iOS/iPadOS3.0.54(486)+:** launching the app opens **Connection** when Auto-connect is enabled or SMProxy VPN is already connected. Otherwise it opens Subscriptions. Restoring the initial VPN status may complete asynchronously; a tab selected manually in the meantime is preserved. Later connection-state updates do not change the selected tab. Android TV and tvOS already use the connection screen as their main screen. Windows, Linux and macOS startup navigation is unchanged.
+
 
 off
 
@@ -87,6 +115,10 @@ Connects to the last used server when the app starts. Separate switches connect 
 off
 
 **Android · macOS · Windows · Linux**
+
+On Android and Android TV, **Launch when the device starts** is off by default. It opens SMProxy after a restart; VPN connects only when Auto-connect (or a separate network auto-connect rule) is enabled. When enabling startup, grant the system permission to display over other apps. If permission is refused, the switch stays off. Some device firmware also requires allowing autostart in its own app settings. Settings backups preserve this preference, but system permissions must be granted separately on the restored device.
+
+On macOS use **System → Launch at login**; Auto-connect is separate. iOS/iPadOS and tvOS do not support opening the app automatically after boot; use the existing tunnel auto-restore / VPN On Demand option for the connection.
 
 On Windows this requires the signed build ([System requirements](https://docs.smproxy.io/en/settings/system-requirements/)). Not available on iOS and tvOS — the system doesn't permit apps to launch themselves.
 
@@ -111,6 +143,8 @@ On iOS, iPadOS, macOS, tvOS, Android, Windows and Linux, connecting includes a �
 Verified provider databases are cached separately for each URL for 24 hours after a successful HTTP 200 or 304. Reconnecting uses fresh cache without an HTTP request; prepared category checks are reused until the source files or selected rules change on Apple and Android. Windows/Linux use full databases. Changing the URL, a corrupt file or cache expiry triggers another download/check. Refreshing a subscription or manually refreshing databases requests the current version immediately, regardless of cache age.
 
 If a provider database cannot be downloaded or lacks required categories, the app checks its bundled databases. It connects with those when all categories are available. Otherwise it offers cancellation or connection without geo-based rules; geo rules are never removed without the user's consent.
+
+After you choose to connect without geo-based rules, Apple 3.0.48 (464), Android 600 and Windows/Linux 2.0.26 (378) retry the configured geo database sources in the background through the working connection. Up to three attempts are made; disconnecting or switching servers cancels the previous recovery. Downloads populate the source-specific cache without restarting the current tunnel. Routing is prepared again from these files on the next connection. A download cannot supply categories absent from the provider’s database.
 
 ## Quick toggle
 
@@ -225,6 +259,8 @@ Enable this only if the server-address resolver is unreachable on your network. 
 
 Reconnect and try several unrelated sites. If only one site fails, that alone does not establish a DNS problem. Open the connection log and look for lookup errors or timeouts. When contacting support, share the relevant log with the approximate failure time and say which network and server you used.
 
+During startup auto-connect, the indicator shows progress while connection preparation is pending. Cancel stops the pending request. Opening the app while VPN is already active preserves the tunnel and its connection timer.
+
 ## Multiplexing
 
 Multiplexing carries several logical connections over one physical connection to the server. It can reduce handshake overhead, but it is not automatically better — leave both toggles off unless you have a reason.
@@ -240,6 +276,8 @@ Multiplexing carries several logical connections over one physical connection to
 | **TCP connections** | 8 — concurrent streams per connection (−1 to 1024) |
 | **XUDP connections** | 8 — concurrent UDP streams (−1 to 1024) |
 | **QUIC handling** | reject — what happens to QUIC inside the Mux tunnel: reject / allow / skip |
+
+For VLESS Vision, locally enabled Mux uses `concurrency: -1`: TCP connections are sent without Mux, while XUDP remains available. Vision does not support TCP inside Mux. Explicit Mux settings in a subscription retain priority; the client does not rewrite them.
 
 ### XMUX
 
@@ -328,6 +366,8 @@ A **routing profile** is a complete rule set — what goes straight out, what go
 
 **Choosing one.** Settings → Routing → *Routing profiles*: pick a profile, or **Off** to use none. A profile marked ↻ updates itself from its source on its own schedule.
 
+**When changes take effect.** On all platforms, choosing, disabling, editing or updating a routing profile applies the next time the tunnel starts. The current connection keeps its routing rules, DNS and geo databases. Saving a profile does not restart VPN or download its geo databases immediately. Disconnect and connect again when you want to apply the new profile.
+
 **Per subscription.** A subscription can use its own profile regardless of the global choice — set it while editing that subscription:
 
 | Choice | Effect |
@@ -404,13 +444,17 @@ Provider integration formats are documented separately in the [developer referen
 |---|---|
 | **Automatic refresh** | on — Reloads your subscriptions in the background so new servers and expiry dates stay current |
 | **Refresh interval** | 1 hour — How often that happens. Your value overrides whatever interval the provider suggested |
-| **Refresh on open** | off — Also reloads every subscription each time you open the app |
+| **Refresh on open** | off — Checks subscriptions once when a new application process starts; returning from the background or tray does not trigger this option |
 | **Collapsible subscriptions** | on — Lets you fold a subscription's server list in the main screen. Groups start expanded; which ones you collapsed is remembered |
 | **Refresh all subscriptions** | — — Reloads everything right now, ignoring the interval |
+
+Automatic refresh uses one deadline per subscription, measured from completion of its last attempt, including a failed attempt. The subscription’s `profile-update-interval` takes priority; otherwise the app interval applies. Launch refresh, background workers, timers and automatic connection do not bypass this deadline. A manual refresh can run earlier and restarts the interval when it finishes. If the selected subscription is due for refresh at startup, automatic connection waits for that refresh and uses the updated server configuration. Other subscriptions do not delay the connection. Failed refreshes retain the saved configuration; the displayed update date still refers to the last successful update.
 
 A subscription is also refreshed regardless of these settings when it looks expired, so a renewal on the provider's side is picked up rather than reported as “expired”.
 
 A subscription link may also point at a **plain WireGuard / AmneziaWG `.conf`** (any URL that returns the `[Interface]` / `[Peer]` text) — it is added as a single server and refreshed like any other subscription. *Android 449, iOS / macOS / tvOS 331, desktop 218 and later.*
+
+At the bottom of each expanded server group, a narrow button with an upward chevron collapses that group. It is available for subscriptions, “My servers” and filtered lists; it does not change the selected server or disconnect the VPN. It uses the same collapse behavior as the group header. Available in Apple 3.0.44 (459), Android 595 and Windows/Linux 2.0.19 (371).
 
 ##### “My servers”
 
@@ -434,7 +478,7 @@ Sharing a subscription link remains a separate action. Configurations hidden by 
 
 ### Filter servers by protocol
 
-On the **Servers** screen, choose **All protocols** or one of the protocols present in your saved subscriptions and personal servers. The list of choices updates when subscriptions are added, refreshed or removed. **WireGuard** and **AmneziaWG** are separate categories; all AmneziaWG versions share one category. Provider captions do not change a server’s protocol category.
+On the **Subscriptions** screen, choose **All protocols** or one of the protocols present in your saved subscriptions and personal servers. The list of choices updates when subscriptions are added, refreshed or removed. **WireGuard** and **AmneziaWG** are separate categories; all AmneziaWG versions share one category. Provider captions do not change a server’s protocol category.
 
 The protocol filter combines with text search and shows a matching-server count. Subscription groups with no matches are hidden from these results. Filtering only changes the displayed list: it does not remove servers, change favorites, switch the selected server or disconnect the VPN. If the selected category disappears after a refresh/removal, the filter returns to **All protocols**. Importing a subscription or server clears the filter so the imported item is visible.
 
@@ -456,9 +500,9 @@ On tvOS 3.0.26 (412), **Selected** has a cyan outline; **Connected** uses a gree
 Refreshing a subscription shows a pinned progress banner and a spinner on its refresh button until completion. The subscription header also shows the last successful update date and time. A separate message reports success or failure; a failed request does not advance the successful-update timestamp.
 
 
-## Favorites and the Servers tab
+## Favorite servers and the Connection tab
 
-On iOS, iPadOS, macOS and Android phones/tablets, stars control what appears on **Home**. **Servers** always contains the full catalog; changing a star does not remove a server from that tab. Search and the collapse arrow work independently of favorites.
+On iOS, iPadOS, macOS and Android phones/tablets, stars control what appears on the **Connection** tab. **Subscriptions** always contains the full catalog; changing a star does not remove a server from that tab. Search and the collapse arrow work independently of favorites.
 
 - A subscription's star selects all its servers. Tap it again to clear that selection.
 - If all servers are selected, removing the star from one server keeps the others selected and clears the subscription's overall star.
@@ -487,11 +531,15 @@ Paste the complete `http://` or `https://` URL into **Add subscription**. Plain 
 
 This option applies only to fetching and refreshing subscriptions, including automatic refresh. It does not change certificate checks for VPN connections, routing-profile downloads, geo databases or application updates. The preference is included in settings backups and returns to the enabled default when settings are reset. The subscription log records whether untrusted certificates are allowed or blocked.
 
-## Import a configuration file
+## Import a configuration file or an image with a QR code
 
-Starting with Apple 3.0.14 (400), Android 3.0.1 (532), Windows 2.0.2 (283) and Linux 2.0.2 (282), you can drag one `.json`, `.txt` or `.conf` file into the import dialog. On Apple, use Finder or Files; on Android this requires a device and file manager that support dragging files between windows. File selection remains available. tvOS uses its existing import and transfer controls.
+In **Add configuration**, choose **Config file or image with a QR code**. Select one `.conf`, `.json` or `.txt` configuration file, or an image containing a QR code. You can also drag a file into the existing import dialog where the platform supports file dragging.
 
-The file must contain UTF-8 text and be no larger than 512 KiB. Its contents appear in the input field for review; keep or enter an optional name, then select **Add**. The same importer handles pasted content, selected files and dropped files. A file name does not replace a server's name. Unsupported, empty and oversized files are rejected.
+Text configurations use UTF-8 and are limited to 512 KiB. QR images can be up to 20 MiB; PNG and JPEG are the most portable choices, and other image formats depend on system support. The image is processed locally. Use an image with one QR code. An unreadable image or a missing/ambiguous code produces an error; data is never truncated.
+
+The file text or decoded QR payload appears in the same input field. Review it, optionally enter a name, then select **Add**. Links, subscriptions, Base64 and protected/device-bound links continue through the ordinary importer with the same checks. A file name does not replace the server's own name.
+
+On phones and computers, **View config → Show QR code** exports an open single link. Protected configurations are not exposed. A generated QR supports up to 2300 UTF-8 bytes; larger configurations remain available through Copy or file sharing. Apple TV receives configurations through the existing phone-to-TV pairing flow: import the file or QR image on your phone, then send the configuration to the TV.
 
 ## Import a Base64-encoded link
 
@@ -505,7 +553,7 @@ You can also paste Base64 containing a complete server list with body metadata (
 
 ### Scope of ping checks
 
-On Home, the subscription’s ping action checks only that subscription’s favorite servers. On the Servers tab, the subscription header checks all servers in that subscription. A server’s menu checks only that server. Other subscriptions are not included and their previous results are retained. Desktop and TV connection-screen actions check the selected server; subscription headers still check their own group.
+On Home, the subscription’s ping action checks only that subscription’s favorite servers. On the Subscriptions tab, the subscription header checks all servers in that subscription. A server’s menu checks only that server. Other subscriptions are not included and their previous results are retained. Desktop and TV connection-screen actions check the selected server; subscription headers still check their own group.
 
 WireGuard and AmneziaWG endpoints use UDP: connecting to their port over TCP cannot measure latency. For these profiles, iOS/iPadOS, macOS, Android and Windows/Linux perform an HTTP check through an isolated tunnel even when TCP mode is selected. The test destination domain is resolved before SOCKS; HTTP Host and TLS SNI stay unchanged, and the HTTP request still travels through the tested tunnel. On tvOS, WireGuard/AmneziaWG latency checks are unavailable: the TV app cannot start an isolated WireGuard core for a pre-connection measurement.
 
@@ -556,7 +604,7 @@ Opening a log shows the last **128 KiB**. Select **Show full log** to view the e
 
 **All platforms**
 
-Grouped into tabs — connections, subscriptions and statistics (plus per-connection core logs) — each viewable, copyable and clearable in the app. Trimmed automatically (oldest first) and never grow without bound. Nothing is uploaded.
+Connection/core, application and subscription logs can be viewed, copied and cleared in the app. Trimmed automatically (oldest first) and never grow without bound. Nothing is uploaded.
 
 #### Theme
 
@@ -633,11 +681,30 @@ Open **Settings → Backups**. Available from **3.0.1 on iOS, macOS, tvOS and An
 
 **Share backup** opens the system file-sharing menu on iOS, macOS and Android. On Windows/Linux it copies the generated backup file for pasting into a messenger or email client. The same subscription selection, password and encryption apply to both export actions. File sharing is available from Apple build **382**, Android **511** and desktop **265**.
 
-Settings include connection options, DNS, censorship bypass, local proxies, appearance, subscription refresh, routing profiles and exclusions. Where supported, the selected servers for automatic Wi-Fi/mobile connections are retained. Android app selection is restored on Android; settings specific to another platform are retained for a later transfer, rather than applied to an unrelated feature.
+Settings include connection options, DNS, censorship bypass, local proxies, appearance, subscription refresh, routing profiles and exclusions. Where supported, the selected servers for automatic Wi-Fi/mobile connections are retained. Settings can be restored only on the exact source platform: Android, iOS, macOS, tvOS, Windows and Linux are separate. Windows settings cannot be restored on Linux, or vice versa. On another platform, restore subscriptions only; the app disables settings restoration before changing any data. Appearance backups include text scales, density, padding and spacing overrides. Device identity/HWID is never transferred.
+
+Subscriptions remain transferable between platforms. Their full configurations, keys, protocol and transport parameters, provider metadata and favorites are preserved. Restoring subscriptions without settings imports their linked routing profiles only, leaving unrelated global profiles and settings unchanged.
 
 Subscriptions include the URL, downloaded configuration, single servers, favorites, provider identifier, linked routing profiles and subscription options received in response headers. An internet connection is not required just to read the saved configurations; refreshing a subscription still requires access to its provider.
 
 **Protected subscriptions remain encrypted inside every backup**, including a backup without an overall password. Their URLs, configurations and header options are encrypted together. Routing profile contents are also encrypted. An optional backup password adds protection to the entire file, including settings and ordinary subscriptions. Keep that password: there is no password recovery.
+
+## Transfer over Wi-Fi
+
+Available from Apple build **454**, Android **589** and Windows/Linux **349**. Both devices must have a version with Wi-Fi transfer support to use the app scanner. No internet or third-party app is required: connect both devices to the same local network. A computer may use Ethernet; a phone hotspot also works if devices can reach each other. Guest-network isolation may prevent a connection.
+
+1. On the sending device, select the backup contents and choose **Send over Wi-Fi**.
+2. Scan the QR with the receiving phone’s normal camera or the SMProxy QR scanner. The normal camera opens a local web page: choose **Open in SMProxy** or download the backup file.
+3. Without a camera, enter the displayed local address and eight-digit code in **Backups → Wi-Fi transfer → Connect**.
+4. The receiving app shows a preview. Enter the backup password if needed, choose the contents and confirm **Restore**. Opening a QR never adds a subscription or restores data automatically.
+
+For the reverse direction, choose **Receive over Wi-Fi** on the destination. Scan its QR on the sending device, select the contents and choose **Send over Wi-Fi**. The local browser page also lets you upload an existing `.smproxybackup` file. Password entry and restoration confirmation remain on the receiving device. Apple TV and Android TV use these same **Send over Wi-Fi** and **Receive over Wi-Fi** buttons.
+
+The QR contains a temporary local address, not the backup itself. A session lasts ten minutes and stops when you leave the backup screen or choose **End transfer**. Files travel directly between devices; they are not uploaded to a backup service. Only subscriptions transfer between different platforms; the app blocks incompatible settings.
+
+## Backup filenames
+
+Saved, shared and transferred files use `SMProxy_YYYY-MM-DD.smproxybackup`. When exactly one subscription is selected, its name is included: `SMProxy_SmartVPN_2026-11-21.smproxybackup`. This also applies to settings plus one subscription. Emoji, flags and special characters are removed, spaces become underscores, and letters and digits are retained. If the cleaned name is empty, the generic name is used. The date is always last.
 
 ## Restore a backup
 
@@ -682,7 +749,7 @@ A provider can override the switch for its subscription using `s-reconnect-on-up
 
 ## Refresh server links after an app update
 
-Apple 3.0.7 (392), Android 524 and Windows/Linux 273 fix importing encryption and connection options from server links. Install the update, open **Servers**, and refresh the affected subscription. For a server you added as an individual link, import that link again. You do not need to edit the provider's link or disable certificate checks.
+Apple 3.0.7 (392), Android 524 and Windows/Linux 273 fix importing encryption and connection options from server links. Install the update, open **Subscriptions**, and refresh the affected subscription. For a server you added as an individual link, import that link again. You do not need to edit the provider's link or disable certificate checks.
 
 ### Server requirements take precedence
 
@@ -693,9 +760,9 @@ An already saved individual VLESS link containing this requirement is recognized
 
 ### Opening an imported subscription or server
 
-Since Apple 3.0.9 (394), Android 526 and Windows/Linux 275, a successful import opens the added subscription or individual server in the complete server list. The containing group expands and the list scrolls to the new entry. This applies to the add form, pasted links, files and supported app import links. Import does not switch an existing VPN connection or add the entry to favorites. The Home tab continues to show the current provider and favorites; the Servers list contains all imported entries.
+Since Apple 3.0.9 (394), Android 526 and Windows/Linux 275, a successful import opens the added subscription or individual server in the complete server list. The containing group expands and the list scrolls to the new entry. This applies to the add form, pasted links, files and supported app import links. Import does not switch an existing VPN connection or add the entry to favorites. The Connection tab continues to show the current provider and favorites; the Subscriptions list contains all imported entries.
 
-On Android, the bottom Home / Servers / Settings tabs stay above the system navigation area in both gesture and three-button mode.
+On Android, the bottom Subscriptions / Connection / Settings tabs stay above the system navigation area in both gesture and three-button mode.
 
 ### Geo database update recovery
 
@@ -723,7 +790,8 @@ Use **Check for updates** in Settings, then choose **Update** when a newer build
 
 - **Android APK, including Android TV:** the app downloads the APK and shows progress. It checks that the package belongs to SMProxy, has the same signing certificate and has a newer build number before opening Android's installer. Android may ask you to allow installation from SMProxy; return to the app after granting permission. Download failures are shown in the app rather than silently opening a browser.
 - **Google Play on phones and tablets:** updates use Google Play's in-app update dialog, according to the release track available to your Google account. Google Play on Android TV uses the native store because In-App Updates is unavailable there.
-- **Windows / Linux:** download progress appears inside SMProxy. The package checksum is verified before launching the installer. A system confirmation or administrator password may be needed. If downloading fails, retry in SMProxy.
+- **Windows, from 2.0.66 (418):** install the signed SMProxy package once to add or repair the update service. Later updates download and verify a signed package, replace the application files and restart SMProxy without installer windows or an update-related UAC prompt. Downloads can be paused or cancelled before installation starts. If the service update fails or is unavailable, SMProxy starts the verified installer for the new version instead of silently reopening an older version; Windows may request administrator approval for this recovery installation. A successful installation launches the new application without a final confirmation page. Installation errors remain visible. Subscriptions and settings are preserved. Installation uses the standard Program Files\SMProxy folder. The update service does not change the separate administrator approval used by the VPN helper. If an older build keeps reopening after an update, run the current signed installer once to repair the legacy service and launch shortcuts. When needed, Windows VPN-helper permission is requested when SMProxy starts, before connecting. Connections reuse the approved helper and do not open another UAC prompt. If approval is declined, the interface remains available but VPN connections require restarting SMProxy and granting permission. During an update, a status window shows installation and application-start stages; repeated service failures switch to the verified normal installer.
+- **Linux:** download progress appears inside SMProxy. The package checksum is verified before launching the installer. Administrator confirmation may be needed. If downloading fails, retry in SMProxy.
 - **iOS, tvOS and the current Mac App Store version:** Update opens the native App Store. These distributions receive updates through Apple. A separately distributed Mac build would require a separate signed update channel.
 
 ### First subscription and favorites
@@ -746,11 +814,11 @@ A chain is a separate local configuration snapshot. Source subscriptions and the
 
 ### User-created automatic server selection
 
-Android 551, Windows/Linux 304 and Apple 3.0.31 (417) add **Servers → ⋮ → Create profile → Automatic server selection**. This is a separate user-created profile; it is never inserted into every subscription automatically. Choose all servers of one subscription, all subscriptions, or favorites; set a name and a check interval of 1, 5, 15, 30 or 60 minutes (default 15). The source follows subscription updates. The fastest responding candidate among the completed connection checks is selected. Unresponsive candidates are excluded; no direct-connection fallback is added.
+Android 551, Windows/Linux 304 and Apple 3.0.31 (417) add **Subscriptions → ⋮ → Create profile → Automatic server selection**. This is a separate user-created profile; it is never inserted into every subscription automatically. Choose all servers of one subscription, all subscriptions, or favorites; set a name and a check interval of 1, 5, 15, 30 or 60 minutes (default 15). The source follows subscription updates. The fastest responding candidate among the completed connection checks is selected. Unresponsive candidates are excluded; no direct-connection fallback is added.
 
 The selected server keeps its complete configuration and its subscription’s DNS, routing profile, geo database sources and provider settings. Candidate rules are not flattened into one shared balancer. The actual selected server name appears under the Auto profile while connected; protected endpoint addresses stay hidden. On Android and desktop periodic checks run in the background process and reconnect when a different server is selected. Apple performs bounded sequential checks before tunnel startup; the configured interval starts a fresh tunnel session for another selection, including when the app is closed. A large list is scanned in turns to bound startup work on Apple.
 
-The chain builder is also in **Servers → ⋮ → Create profile → Server chain**. Chain and Auto forms have a pinned **Save** action and an **Add to favorites** checkbox, enabled by default. On Android 552 and newer, Save and Add to favorites are pinned at the top of both editors. Native window insets reserve the system navigation area and keyboard; the form body scrolls independently. A chain is a saved snapshot; an Auto profile refers to its live source list. User-created Auto profiles cannot be inserted as fixed hops in a chain. Android TV exposes the constructors in the server menu; Apple TV offers a Create profile menu and can use ready-made chains.
+The chain builder is also in **Subscriptions → ⋮ → Create profile → Server chain**. Chain and Auto forms have a pinned **Save** action and an **Add to favorites** checkbox, enabled by default. On Android 552 and newer, Save and Add to favorites are pinned at the top of both editors. Native window insets reserve the system navigation area and keyboard; the form body scrolls independently. A chain is a saved snapshot; an Auto profile refers to its live source list. User-created Auto profiles cannot be inserted as fixed hops in a chain. Android TV exposes the constructors in the server menu; Apple TV offers a Create profile menu and can use ready-made chains.
 
 
 <a id="windows-companion-import"></a>
@@ -766,7 +834,7 @@ Successful entries are recorded separately for each Windows user and are not imp
 
 ### Automatic selection progress and cancellation (Android 553, desktop 306, Apple 418)
 
-The + button imports subscriptions and servers. User-created Auto and chain profiles are in Servers → ⋮ → Create profile, hidden when no subscriptions exist. Tapping outside the menu closes it. Apple TV offers Auto creation and supports imported ready-made chains.
+The + button imports subscriptions and servers. User-created Auto and chain profiles are in Subscriptions → ⋮ → Create profile, hidden when no subscriptions exist. Tapping outside the menu closes it. Apple TV offers Auto creation and supports imported ready-made chains.
 
 During initial Auto selection, the app shows how many candidates were checked and offers Cancel. Startup checks are sequential, stop after three successful responses or a 25-second check window, and choose the lowest measured latency among completed checks. An in-flight native network call may finish after the window; cancellation prevents it from starting a tunnel. Source traversal rotates between checks. This is not a guarantee of finding the fastest server across the entire source on each attempt. The selected server keeps its original DNS, routing and geo sources.
 
@@ -848,7 +916,7 @@ A network failure preserves a valid original cached for that exact source. Bundl
 
 ## Оформление — размеры текста подписки
 
-Доступно с Android 562, Apple 3.0.35 (427), Windows/Linux 313. Все четыре размера регулируются независимо в диапазоне **60–120%**: общий текст карточки, названия подписок, названия серверов и подписи протоколов. Название выбранного сервера на главной также учитывает размер названий серверов. По умолчанию: общий текст — 100%, названия — 90%, протоколы — 95%.
+Доступно с Android 562, Apple 3.0.35 (427), Windows/Linux 313. Все четыре размера регулируются независимо в диапазоне **60–120%**: общий текст карточки, названия подписок, названия серверов и подписи протоколов. Название выбранного сервера в «Избранном» также учитывает размер названий серверов. По умолчанию: общий текст — 100%, названия — 90%, протоколы — 95%.
 
 Провайдер может передать эти значения в метаданных **только своей подписки**. Требуется **активный Provider ID**. Значения не записываются в общие настройки пользователя и не меняют другие подписки.
 
@@ -862,13 +930,32 @@ s-fonts: {"text":80,"subscription-name":85,"server-name":80,"protocol":70}
 |---|---|
 | `text` | Общий размер текста карточки и строк серверов этой подписки, включая сведения о трафике, сроке действия, обновлении и контакты |
 | `subscription-name` | Название подписки |
-| `server-name` | Названия серверов в списках и выбранного сервера на главной |
+| `server-name` | Названия серверов в списках и выбранного сервера в «Избранном» |
 | `protocol` | Подписи протоколов и транспортов |
 
 Все значения — **числа в процентах**, например `80`, а не `0.8` и не строка `"80"`. Разрешены 60–120 включительно. Неизвестные поля, неверный тип, значения вне диапазона и некорректный JSON игнорируются. Отсутствующее поле использует локальную настройку пользователя. `text` задаёт общий масштаб, остальные размеры дополнительно масштабируют соответствующую подпись. Системное увеличение шрифта сохраняется; размеры областей нажатия не уменьшаются.
 
 После исчезновения `s-fonts` из ответа подписки её оформление возвращается к локальным настройкам, если значением не владеет панель провайдера. Для настройки панели провайдера действует общее правило владения: панель очищает только свои значения. При неактивном или отсутствующем Provider ID настройки провайдера не применяются.
 
+
+## Кнопки действий
+
+**Настройки → Оформление → Кнопки действий**: отдельно для **Проверить**, **Личный кабинет** и **Поддержка**.
+
+Сначала выберите действие в поле «Настраиваемое действие». Для выбранного действия показаны его название, расположение в приложении и предпросмотр над параметрами. На экране отображаются настройки только одного действия.
+
+По умолчанию сохраняется прежний вид действий. Настраивается только **размер текста**, от **75% до 150%**, стандартное значение **100%**. Настройка не превращает ссылки в кнопки автоматически.
+
+Включите **Показывать кнопкой** для нужного действия, чтобы открыть дополнительные параметры: При первом включении используется компактный размер с уменьшенными внутренними отступами; размер шрифта задаётся отдельно. Можно выбрать обычный или крупный размер, если нужны более просторные кнопки.
+
+| Параметр | Варианты |
+|---|---|
+| Размер кнопки | Компактная, обычная, крупная |
+| Оформление кнопки | Стекло, заливка, контур |
+
+Предпросмотр показывает изменения сразу. «Сбросить это действие» возвращает стандартный вид и размер текста 100% только для выбранного действия; остальные действия сохраняют свои настройки. Если выключить «Показывать кнопкой», действие снова выглядит как прежде; выбранный размер текста сохраняется. Настройки хранятся на устройстве и применяются ко всем местам, где показано соответствующее действие. Они не добавляют отсутствующую ссылку кабинета и не включают поддержку: встроенная поддержка по-прежнему доступна только при активном Provider ID и включении у провайдера.
+
+Доступно на Android, iOS/iPadOS, macOS, Windows/Linux и Apple TV. На Apple TV процент выбирается пультом; настройки действуют на доступные в интерфейсе действия. Новые размеры не меняют плотность списка серверов.
 
 ## Оформление — плотность и отступы
 
@@ -883,7 +970,7 @@ s-fonts: {"text":80,"subscription-name":85,"server-name":80,"protocol":70}
 | `card-padding-x` | 6–24 | 6 / 10 / 16 | Отступ слева и справа внутри шапки подписки: место между краем карточки и текстом/действиями |
 | `card-padding-y` | 0–16 | 0 / 2 / 8 | Отступ сверху и снизу внутри шапки подписки |
 | `info-gap` | 0–12 | 0 / 1 / 6 | Промежуток между строками контактов, трафика, срока действия и времени обновления |
-| `server-padding-y` | 2–16 | 4 / 9 / 12 | Отступ внутри строки сервера над и под названием/протоколом |
+| `server-padding-y` | 2–16 | Android: 4 / 9 / 12; Apple 449+ / Windows/Linux 343+: 2 / 4 / 12 | Отступ внутри строки сервера над и под названием/протоколом |
 | `server-gap` | 0–12 | 0 / 6 / 8 | Дополнительное расстояние между соседними строками серверов |
 | `card-gap` | 0–24 | 6 / 10 / 16 | Дополнительное расстояние между карточками подписок |
 
@@ -936,3 +1023,422 @@ Windows 2.0.2 (320) shows its window when launched, including at login. Launchin
 Returning from Exclusions or another settings subpage preserves the Settings scroll position and expanded groups. Setting values are reloaded to reflect changes made in subpages.
 
 In Windows 2.0.2 (321), Auto-connect is in System, immediately below Launch at login. It is configured separately from login startup.
+
+## Смена сетевого адаптера
+
+Windows/Linux 2.0.2 (327) автоматически восстанавливают выбранное подключение при изменении физического маршрута, например при переходе с Ethernet на Wi-Fi. Пока сети нет, клиент показывает ожидание и позволяет отменить подключение. После стабилизации нового маршрута движок запускается заново с тем же профилем; неуспешные повторы выполняются с паузой, без параллельных запусков.
+
+Это относится и к WireGuard/AmneziaWG, и к TCP/QUIC-протоколам. Восстановление зависит от доступности сервера в новой сети; действующие TCP-сеансы могут оборваться при смене внешнего адреса. Ручное отключение отменяет дальнейшие повторы.
+
+## Switching network adapters
+
+Windows/Linux 2.0.2 (327) automatically restore the selected connection when the physical route changes, for example when switching from Ethernet to Wi-Fi. While no network is available, the app shows a waiting state and lets you cancel. Once the new route stabilizes, the engine restarts with the same profile. Failed attempts retry with a delay, without parallel starts.
+
+This applies to WireGuard/AmneziaWG and TCP/QUIC protocols. Recovery depends on server availability on the new network; existing TCP sessions can break when the external address changes. Manual disconnection cancels further retries.
+
+Windows/Linux 327: language is next to theme; text sizes and spacing use separate collapsible sections.
+
+## Desktop compact window and Settings — Windows/Linux 328
+
+Hide servers narrows the native window (460–640 logical pixels), keeps its right edge and centers the connection controls. Show servers restores the previous width or maximized state. Settings and other pages temporarily expand the window; returning Home restores compact mode. System is directly after Connection, Diagnostics starts collapsed, expanded groups are visually distinct, and the IP type selector uses a plain label.
+
+
+## Connection check — country flag
+
+The manual external-IP and country check first tries HTTPS `/public/ip` URLs using the current telemetry domain list. Built-in order: `data.smproxy.io`, `data.smproxy.com`, `data.smartvpnapp.com`, `data.smvpnapp.com`; a saved server-provided list takes priority, with built-ins retained as fallbacks. It then tries `https://ipwho.is/`, `https://api.country.is/`, and `http://ip-api.com/json` in order. The current stage and an “Attempt N of M” counter are shown; DNS and HTTP waits are bounded to 5 seconds per attempt. Each IP lookup request has a 5-second deadline; the first valid response ends the lookup. This applies only to the manual external-IP and country lookup: the periodic connected-server availability indicator is unchanged. When VPN is connected, manual DNS, internet and IP checks use the running core’s pinned diagnostic path through the selected VPN server or balancer, including SMProxy domains even when the profile sends them directly. A missing or failed diagnostic path is reported as a failed check; requests never fall back to the physical network and never restart VPN. With VPN off, direct diagnostics remain available. Available from Android649, Apple500 and Windows/Linux421.
+
+The manual external-IP and country check first tries HTTPS `/public/ip` URLs using the current telemetry domain list. Built-in order: `data.smproxy.io`, `data.smproxy.com`, `data.smartvpnapp.com`, `data.smvpnapp.com`; a saved server-provided list takes priority, with built-ins retained as fallbacks. It then tries `https://ipwho.is/`, `https://api.country.is/`, and `http://ip-api.com/json` in order. The current stage and an “Attempt N of M” counter are shown; DNS and HTTP waits are bounded to 5 seconds per attempt. Each IP lookup request has a 5-second deadline; the first valid response ends the lookup. This applies only to the manual external-IP and country lookup: the periodic connected-server availability indicator is unchanged. When VPN is connected, manual DNS, internet and IP checks use the running core’s pinned diagnostic path through the selected VPN server or balancer, including SMProxy domains even when the profile sends them directly. A missing or failed diagnostic path is reported as a failed check; requests never fall back to the physical network and never restart VPN. With VPN off, direct diagnostics remain available. Available from Android649, Apple500 and Windows/Linux421.
+
+The connection check shows a country flag alongside the external IP and country/city when the IP lookup response includes a two-letter country code. It uses the existing IP lookup response, without an extra country request. No flag is shown when the code is unavailable. Tapping the address still copies only the IP. Available from Android 571, Apple 437 and Windows/Linux 330. Windows/Linux use SVG flags so display does not depend on emoji font support.
+
+## Copying the device ID
+
+In About, tapping the device ID copies the complete value and shows “ID copied to clipboard” (Android 572, Apple 438, Windows/Linux 331). On desktop and Apple platforms the confirmation appears over the content without moving the rows; repeated taps renew it. tvOS has no device-ID clipboard action. On Windows/Linux, Statistics is collapsed by default alongside the other optional settings; startup controls, update checking and reset remain visible.
+
+
+### Apple appearance sections
+
+On iOS, macOS and Apple TV, text sizes and density/spacing are separate collapsible sections under Appearance. Both start closed; opening or closing them does not change saved sizes or spacing. On iOS and macOS, language is immediately below the theme selector, above both sections.
+
+### Порядок подписок и закрепление групп
+
+Начиная с Android и Android TV **584**, Apple (iOS, iPadOS, macOS и tvOS) **3.0.40 (448)** и Windows/Linux **341**, в меню подписки доступны **«Вверх»** и **«Вниз»** со стрелками в общем стиле меню. Закреплённые подписки перемещаются только среди закреплённых, обычные — среди обычных. На границе своей группы соответствующий пункт недоступен. Раздел **«Свои серверы»** тоже можно закрепить через его меню **⋮**: он перемещается в начало списка. Порядок подписок и закрепление сохраняются после перезапуска и входят в резервную копию подписок.
+
+
+### crypt2 encrypted import
+From Apple3.0.45(460), Android596 and desktop2.0.21(373), paste or scan `smproxy://crypt2/…` exactly like crypt1. The app decrypts locally; no encryption API request is required. The subscription URL/config remains hidden under the same rules as crypt1, including backups and TV transfer. Older clients need crypt1. Provider documentation includes the public key and tested Node.js/Python/Go/PHP examples.
+
+<a id="plain-vless"></a>
+
+## VLESS without TLS
+
+From Apple **3.0.46 (462)**, Android / Android TV **598**, and Windows / Linux **2.0.23 (375)**, SMProxy accepts VLESS configurations with `security=none` and `encryption=none` for public IP addresses and domains as well as private endpoints. This restores compatibility with existing providers' plain VLESS configurations; there is no extra switch or subscription header.
+
+The supplied connection settings are preserved: SMProxy does not automatically add TLS, REALITY or VLESS Encryption. TLS certificate verification and the requirements of transports such as XDrive remain unchanged. Existing saved plain VLESS configurations can be used after updating the application; the subscription does not need to be recreated for this core compatibility change.
+
+## Message inbox retention
+
+Apple463 / Android599 / desktop377: read messages are removed after7days from first read, on inbox load/sync (also list opening on Apple/Android). Repeated reading does not extend the timer; unread messages are not aged out. Legacy read messages start their timer on first upgraded launch. Only ID/read-time tombstones remain to suppress replay; reset clears them. See https://docs.smproxy.io/en/dev-docs/messages-notifications/#read-message-retention.
+
+
+## In-app provider support
+
+**Своя система поддержки (CRM/API)**
+
+Для подключения CRM и собственного сервера поддержки: https://docs.smproxy.io/dev-docs/support-operator-api/ . API работает с общей историей кабинета и Telegram; ключи хранятся только на сервере интеграции. OpenAPI: https://docs.smproxy.io/assets/support-operator-api.openapi.json .
+
+
+
+
+
+From Apple build 465, Android 601 and Windows/Linux 379, the subscription **Support** button can open tickets inside SMProxy. The provider must have an active Provider ID and enable in-app support in their dashboard. **Account** remains a separate action. If in-app support is not enabled, the provider's ordinary contact link is retained.
+
+Open Support → New ticket, enter a subject and message, optionally choose attachments, then select Send. On Apple TV, support is available from subscription management; use a phone or computer to send and save files.
+
+- Conversations and attachments are encrypted in transit. The provider reads tickets in their dashboard; this does not mean the support service itself cannot read the text.
+- A new ticket includes the SMProxy version/build, platform, OS version, device model, language and HWID for diagnostics. HWID does not grant access to another device's conversation. Configurations, keys and personal subscription URLs are not attached automatically. Files are selected by the user.
+- Attach up to 4 PNG, JPEG, WebP or text files: up to 10 MiB per image, 5 MiB per text file and 20 MiB total per message. Images are re-encoded without their original metadata before upload.
+- Replies refresh while the support screen is open. Read messages, close a ticket or reopen it. After a network failure, pending sends are stored securely and retried with the same identifier to avoid duplicate messages.
+- Disabling support or deactivating the provider prevents new tickets and messages. An already-open conversation may remain available as read-only history. The ordinary provider contact remains available as Other contact method when supplied.
+- History belongs to the device and provider. Settings backups do not transfer support credentials to another phone. The 7-day retention for read notifications does not apply to support conversations.
+
+Linux requires a working system keyring for persistent secure storage. If it is unavailable, the app shows an error instead of saving secrets in plaintext.
+
+### Telegram for operators
+
+Providers can connect their own bot to receive SMProxy tickets and attachments in Telegram. Operator replies are saved in the shared ticket history and appear in the app. Subscribers can keep using SMProxy without switching to Telegram.
+
+#### Connect a bot and link a chat
+
+1. Open the [provider dashboard](https://provider.smproxy.io/provider/support) → Customer support → Telegram for operators. Enable in-app support for the active Provider ID used by your subscription.
+2. Prepare a dedicated Telegram bot created through [@BotFather](https://t.me/BotFather). Enter its token in the Bot token field. Connecting replaces the bot's webhook: do not use a bot that already serves another integration.
+3. Confirm that this is a dedicated bot and allow replacing its webhook and forwarding conversations to Telegram, then select Connect bot. The token is stored encrypted and is not displayed after saving.
+4. Once the bot is ready, select Get binding code. The dashboard displays a command such as `/bind <code>`.
+5. Send that command to the connected bot in a private chat, or in a private group where both you and the bot are administrators. The code is single-use and valid for 10 minutes. Request a new code if it expires.
+6. Check the linked chat and allowed operator list in the dashboard. The operator who links the chat is added automatically.
+
+Linking forwards conversations and attachments to Telegram. Consider who can access the chosen group: the operator list restricts replies and ticket actions, not who can view messages in the group.
+
+#### Operator access and replies
+
+Enter **numeric user IDs separated by commas** in Allowed Telegram operators, then select Save operators. Keep existing operators in the list when adding others. Up to 50 IDs are supported. `@username` handles, group IDs and bot IDs are not accepted.
+
+To find their ID, each operator opens [@userinfobot](https://t.me/userinfobot), selects Start and sends the administrator the number from the `Id` field. This numeric ID stays the same when the username changes.
+
+To send a reply to the subscriber, use **Reply on the bot message for the correct ticket**. Ordinary text sent without replying is not delivered to the subscriber. Only allowed operators can reply and use ticket buttons. Delivery to Telegram does not itself mark a message as read.
+
+Use Disconnect bot in the same section to disable the integration. This is a separate action from the in-app support switch.
+
+This integration is separate from the subscription's ordinary support link and the Telegram contact in the provider profile. Adding a bot link alone does not enable ticket forwarding.
+
+### Navigation and mobile dark theme (Apple466 / Android602 / desktop380)
+
+Mobile tabs are ordered Subscriptions, Connection, Settings; the first tab opens on launch. Connection retains the connection controls and starred servers. Desktop labels its existing left-hand catalog Subscriptions. The mobile dark theme uses graphite surfaces and teal accents, preserving geometry and green connected status. Desktop shows a busy Disconnecting state until shutdown completes, suppressing duplicate clicks and retaining connected truth if stopping fails.
+
+
+### Отдельная инструкция по поддержке провайдера
+
+RU: https://docs.smproxy.io/settings/provider-support/
+
+EN: https://docs.smproxy.io/en/settings/provider-support/
+
+Активный Provider ID не включает чат автоматически. Встроенную поддержку нужно включить в кабинете именно того провайдера, чей ID выдаётся в подписке. Пока она выключена, кнопка открывает обычный контакт провайдера, например Telegram.
+
+
+### Непрочитанные ответы и кэш поддержки (468/606/382)
+
+#### Непрочитанные ответы
+
+Начиная с Apple 468, Android 606 и Windows/Linux 382, рядом с кнопкой «Поддержка» показывается число непрочитанных ответов этого провайдера. После прочтения счётчик обновляется. Обращения другого провайдера не влияют на этот значок. Индикатор проверяется при открытом приложении; на телевизоре он также виден в управлении подписками.
+
+#### Уведомления об ответах поддержки
+
+Начиная с Apple 489, Android 637 и Windows/Linux 400, новый ответ поддержки вызывает уведомление. Нажатие открывает нужное обращение. На Apple TV уведомление показывается внутри приложения. Для системных уведомлений нужно разрешение ОС.
+
+Один и тот же ответ не уведомляет повторно после очередной проверки или перезапуска. Старые, собственные и уже прочитанные сообщения не вызывают нового уведомления. После подтверждения прочтения карточка уведомления удаляется.
+
+При открытом чате ответы проверяются примерно раз в 20секунд, вне чата — примерно раз в минуту. Windows/Linux могут проверять ответы, пока приложение работает в трее. Фоновые проверки на мобильных устройствах выполняются по расписанию ОС; они не гарантируют немедленную доставку при полностью закрытом приложении. Постоянная серверная push-доставка пока не реализована.
+
+#### Кэш переписки
+
+История хранится локально в защищённом хранилище и сохраняется после перезапуска. Уже загруженную переписку можно открыть без сети; для отправки и получения новых сообщений нужна связь с поддержкой.
+
+При первом открытии обращения загружаются последние 100 сообщений. Кнопка «Ранние сообщения» подгружает предыдущую страницу. При следующих проверках приложение получает изменения и только новые сообщения, а не скачивает всю переписку заново. Вложения загружаются отдельно по выбору пользователя. Пока чат открыт, ответы проверяются примерно раз в 20 секунд; вне чата, при открытом приложении, счётчик проверяется примерно раз в минуту.
+
+
+## Настройки от провайдера (`s-settings`)
+
+Активный провайдер выбранной подписки может сохранять только 18 разрешённых настроек всего приложения: автоподключение, автозапуск, тему, язык и общие параметры интерфейса. Оформление карточки и действий передаётся через s-fonts, s-layout, s-actions; DNS, обходы и обновление — через собственные заголовки подписки. Локальные прокси, безопасность устройства, диагностика и настройки ядра без отдельного контракта подписки не входят в удалённую глобальную команду. Пользовательские поля, которых нет в команде, не меняются. Это не блокировка интерфейса; пользователь может изменить значения. Изменения ядра действуют при следующем подключении, разрешения ОС по-прежнему требуются. При отключении Provider ID новые команды не применяются; уже сохранённые предпочтения не сбрасываются. Полный реестр и ограничения платформ: https://docs.smproxy.io/dev-docs/provider-settings/ .
+
+
+# Оформление подписки
+
+Провайдер задаёт оформление **своей подписки** отдельными заголовками ответа. Это не глобальная команда `s-settings`. Требуется активный `s-providerid`; импорт обычной подписки и подключение не требуют Provider ID.
+
+```http
+s-providerid: YOUR_PROVIDER_ID
+s-fonts: {"text":90,"subscription-name":95}
+s-layout: {"density":"compact","info-gap":2}
+s-actions: {"check":{"button":true,"scale":110,"size":0,"style":"glass"},"account":{"button":true,"style":"outline"},"support":{"scale":110}}
+```
+
+## Три отдельных заголовка
+
+| Заголовок | Что меняет |
+|---|---|
+| `s-fonts` | Размеры текста, названия подписки, сервера и протокола: `text`, `subscription-name`, `server-name`, `protocol`; числа 60–120 в процентах. |
+| `s-layout` | Плотность `compact`, `normal`, `comfortable` и отступы карточки/строк. |
+| `s-actions` | Оформление действий `check` («Проверить»), `account` («Личный кабинет»), `support` («Поддержка»). |
+
+Полные значения `s-fonts` и `s-layout`: [метаданные подписки](subscription-metadata.md#оформление--размеры-текста-подписки).
+
+## Кнопки — s-actions
+
+Поддерживается с Android 615, Apple 3.0.50 (475), Windows/Linux 2.0.35 (387). Каждое действие содержит независимый объект с необязательными полями:
+
+| Поле | Значение |
+|---|---|
+| `button` | JSON `true` — кнопка; `false` — исходный вид ссылки. Без настройки меняется только шрифт. |
+| `scale` | Число 75–150 процентов: `110` = 110%, не `1.1`. |
+| `size` | Целое `0` компактная, `1` обычная, `2` крупная. Влияет только при `button:true`. |
+| `style` | `glass`, `filled`, `outline`. Влияет только при `button:true`. |
+
+Исходное оформление приложения: ссылка, шрифт 100%, размер кнопки 0, стиль glass. Пользователь может изменить локальные базовые настройки в «Оформление → Кнопки действий».
+
+## Область действия и приоритет
+
+- Кабинет и поддержка используют оформление своей карточки. «Проверить» использует подписку выбранного сервера; без неё действуют локальные настройки. Две подписки одного провайдера тоже независимы.
+- Заголовки не записывают значения в глобальные предпочтения. Явно заданное поле активной подписки перекрывает локальный параметр только при её отображении. Остальные поля берутся локально.
+- Отсутствующий заголовок/поле или JSON `null` не задаёт override. `false` и `0` — явные значения. При исчезновении заголовка или деактивации провайдера возвращается локальное оформление. Для полей из панели провайдера сохраняется существующее правило: каждый источник очищает только свои значения.
+- HTTP имеет приоритет над одноимённой строкой `#s-actions: {...}` в теле; поддерживаются whole-list Base64 и существующие crypt1/crypt2 значения метаданных.
+- JSON до 8192 байт UTF-8, без CR/LF. Невалидное известное поле отменяет весь `s-actions`; неизвестные поля игнорируются. Не кодируйте числовые поля в Base64.
+- Оформление не создаёт отсутствующие ссылки и не включает поддержку. Встроенная поддержка требует активного Provider ID, включения поддержки и поддерживаемого протокола.
+
+## Что остаётся общим
+
+Тема, язык, масштаб всего приложения, автозапуск и автоподключение относятся ко всему приложению. [Настройки приложения от провайдера](provider-settings.md) содержат только отдельный разрешённый список `s-settings`; там больше нет шрифтов карточки, отступов и `action.*`.
+
+**Совместимость:** Android 614 / Apple 474 / Desktop 386 принимали ошибочный расширенный `s-settings`, сохранявший оформление глобально. Обновите клиент и замените `action.*`, `layout.*` и шрифты в этом заголовке отдельными `s-actions`, `s-layout`, `s-fonts`. Новые клиенты эти старые ключи игнорируют. Ранее сохранённые локальные значения не сбрасываются автоматически: их прежнее пользовательское значение неизвестно; при необходимости используйте локальный сброс оформления.
+
+
+# Subscription appearance
+
+Providers style **their own subscription** using separate response headers. These are not the global `s-settings` command. An active `s-providerid` is required. Ordinary subscription import and connections do not require a Provider ID.
+
+```http
+s-providerid: YOUR_PROVIDER_ID
+s-fonts: {"text":90,"subscription-name":95}
+s-layout: {"density":"compact","info-gap":2}
+s-actions: {"check":{"button":true,"scale":110,"size":0,"style":"glass"},"account":{"button":true,"style":"outline"},"support":{"scale":110}}
+```
+
+## Three separate headers
+
+| Header | Purpose |
+|---|---|
+| `s-fonts` | Text, subscription name, server name and protocol sizes: `text`, `subscription-name`, `server-name`, `protocol`; numeric percentages 60–120. |
+| `s-layout` | Density (`compact`, `normal`, `comfortable`) and card/row spacing. |
+| `s-actions` | Styles for `check` (Check), `account` (Account), `support` (Support). |
+
+Full `s-fonts` and `s-layout` values: [subscription metadata](subscription-metadata.md).
+
+## Action controls — s-actions
+
+Supported from Android 615, Apple 3.0.50 (475), Windows/Linux 2.0.35 (387). Each action is an independent object with optional fields:
+
+| Field | Value |
+|---|---|
+| `button` | JSON `true`: button; `false`: original link appearance. Changing text size alone does not enable a button. |
+| `scale` | Numeric percentage 75–150: `110` means 110%, not `1.1`. |
+| `size` | Integer `0` compact, `1` regular, `2` large. Used only when `button:true`. |
+| `style` | `glass`, `filled`, `outline`. Used only when `button:true`. |
+
+App defaults: link appearance, 100% text size, compact button size 0, glass style. Local defaults remain editable under Appearance → Action controls.
+
+## Scope and precedence
+
+- Account and Support use their own card's subscription. Check uses the selected server's subscription; without one it uses local defaults. Two subscriptions from the same provider remain independent.
+- Headers do not write global preferences. Explicit fields from an active subscription override local defaults only while displaying that subscription. Other fields inherit local defaults.
+- Missing header/field or JSON `null` means no override. `false` and `0` are explicit values. Header removal or provider deactivation restores local appearance. Provider-panel values retain the existing ownership rule: each source clears only its own values.
+- HTTP takes priority over a same-name `#s-actions: {...}` body line. Whole-list Base64 and existing crypt1/crypt2 metadata values are supported.
+- JSON limit: 8192 UTF-8 bytes, no CR/LF. An invalid known field invalidates the entire `s-actions`; unknown fields are ignored. Do not Base64-wrap numeric fields.
+- Styling does not create missing links or enable support. In-app support still requires an active Provider ID, support enablement and a supported protocol.
+
+## Global app preferences
+
+Theme, language, overall app text size, autostart and autoconnect belong to the app. [Provider app settings](provider-settings.md) now use a separate `s-settings` allowlist without card fonts, spacing or `action.*`.
+
+**Compatibility:** Android 614 / Apple 474 / Desktop 386 accepted an incorrectly broad `s-settings` that saved appearance globally. Update clients and replace those `action.*`, `layout.*` and font keys with `s-actions`, `s-layout`, `s-fonts`. New clients ignore the old keys. Previously saved local values are not reset automatically: their earlier user values are unknown. Use the local appearance reset if needed.
+
+### Стеклянные поверхности
+
+Карточки подписок, фильтры и панели действий используют полупрозрачную заливку, светлую кромку и мягкие блики. Активная подписка выделяется зелёным; отключённая кнопка подключения остаётся графитовой, подключённая — зелёной. Плотность списков, размеры областей нажатия и порядок действий сохраняются. Светлая тема использует светлые поверхности и тёмный текст. Системное уменьшение движения учитывается; в Apple уменьшение прозрачности сохраняет непрозрачную основу.
+
+
+### Glass surfaces
+
+Subscription cards, filters and action panels use translucent fills, bright edges and soft highlights. The active subscription is green; the disconnected connect button is graphite and the connected button is green. List density, hit target sizes and action order stay the same. Light mode uses light surfaces and dark text. System reduced motion is respected; Apple Reduce Transparency keeps an opaque base.
+
+
+### Настройка жидкого стекла / Liquid glass setting
+
+Настройки → Оформление → Жидкое стекло: Выключено / Умеренное / Выраженное. По умолчанию Выраженное. Настройка действует на карточки, навигацию и новые блики кнопки подключения, применяется сразу и сохраняется локально. Она не меняет явно выбранный стиль кнопок действий подписки через s-actions. Поддержка в карточке выровнена вправо как для ссылки, так и для кнопки; кабинет остаётся слева.
+
+Settings → Appearance → Liquid glass: Off / Moderate / Strong (default Strong). Changes apply immediately to app cards, navigation and the new connection-button highlights, and are saved locally. Explicit subscription action button styles via s-actions remain independent. Support stays at the right edge of the subscription card in both link and button modes; Account stays on the left.
+
+Жидкое стекло сохраняется локально. Активный провайдер может задать `s-appearance` только для карточки своей подписки и её круга подключения; глобальная навигация и сохранённый выбор пользователя не меняются. Размер круга провайдера задаётся `connect-scale` (75–125%, по умолчанию 100%).
+
+Liquid glass is saved locally. An active provider may override only its subscription card and connection orb through `s-appearance`; app navigation and saved user preferences remain unchanged. The provider orb scale uses `connect-scale` (75–125%, default 100%).
+
+
+## Шифрование данных на Windows и Linux
+
+Начиная с **2.0.52 (404)** сохранённые подписки, настройки приложения и профили маршрутизации зашифрованы с помощью системного хранилища ключей. В Windows используется защита учётной записи Windows; в Linux требуется доступная и разблокированная связка ключей, например GNOME Keyring или KWallet. Небезопасный режим `basic_text` не используется.
+
+Существующие данные переносятся автоматически. Если ключ недоступен или файл не удаётся расшифровать, приложение показывает ошибку и сохраняет исходный файл. Разблокируйте системную связку ключей и откройте приложение снова. Для переноса на другое устройство используйте экспорт резервной копии, а не копирование внутренних файлов приложения; пароль всей резервной копии задаётся отдельно.
+
+Рабочая конфигурация VPN передаётся ядру через stdin, без временных JSON-файлов. Очистка Temp не удаляет необходимый для запуска конфиг. Журналы и явно экспортированные пользователем файлы не становятся автоматически зашифрованными от этой настройки хранения.
+
+## Data encryption on Windows and Linux
+
+From **2.0.52 (404)**, saved subscriptions, app settings and routing profiles are encrypted using the system key store. Windows protects them with the Windows user account; Linux requires an available, unlocked keyring such as GNOME Keyring or KWallet. The insecure `basic_text` backend is not used.
+
+Existing data migrates automatically. If the key is unavailable or a file cannot be decrypted, the app displays an error and preserves the original file. Unlock the system keyring and reopen the app. To move data to another device, export a backup instead of copying internal app files; a password for the entire backup is a separate choice.
+
+The runtime VPN configuration is passed to the core through stdin without temporary JSON files. Cleaning Temp cannot remove a required launch configuration. Logs and files explicitly exported by the user are not automatically encrypted by this storage protection.
+
+## NaiveProxy, Mieru and HTTP/HTTPS proxies
+
+SMProxy supports these protocols on Android and Android TV, iPhone and iPad, macOS, Apple TV, Windows and Linux. They use the existing subscription, routing-profile, DNS and import controls; no active Provider ID is required for importing your own server.
+
+| Link | Transport and parameters |
+|---|---|
+| `naive+https://user:password@proxy.example:443?sni=proxy.example#Name` | NaiveProxy over HTTPS/HTTP/2 with the Chromium/Cronet network stack. `naive://` is an alias; default port 443. Username and password are required. |
+| `mieru://<official-base64-protobuf>` | Official Mieru share link, including complete profiles and multiple servers. |
+| `mierus://user:password@proxy.example?profile=Example&port=8443&protocol=TCP` | Official Mieru simple link. TCP and UDP server transports are supported. Native Mieru multiplexing and profile parameters are preserved. |
+| `http-proxy://user:password@proxy.example:8080#Name` | Ordinary HTTP CONNECT proxy; authentication is optional, default port 8080. |
+| `https-proxy://user:password@proxy.example:443?sni=proxy.example#Name` | HTTP CONNECT over TLS; authentication is optional, default port 443. Certificate verification is required. |
+
+Percent-encode credentials, query values and names; put IPv6 addresses in square brackets. `certificate=` may contain an explicit PEM trust anchor for your own server. NaiveProxy and HTTPS proxy links reject `insecure=1` and `insecure=true`.
+
+Ordinary `http://` and `https://` links remain subscription URLs. SMProxy never guesses whether a subscription URL should instead be used as a proxy.
+
+NaiveProxy uses HTTP/2. With an explicitly compatible server, `uot=1` enables UDP-over-TCP v2; without it, UDP is not carried by this transport. HTTP/HTTPS proxies carry TCP, not arbitrary UDP. Their DNS requests use TCP or DoH through the current routing rules; failure never enables a direct fallback. Mieru carries both TCP and UDP and uses its own multiplexing, rather than VLESS Mux. Changes to a saved routing profile apply at the next tunnel start, as with other protocols.
+
+Direct links, subscription text lists, Base64, JSON configurations, QR codes, files and SMProxy `crypt1`/`crypt2` envelopes use the same import pipeline. Device-bound imports still validate the device binding. Protected configurations remain hidden and are not revealed by Copy, Share or QR export. The public encryption API retains its existing `type: "crypt1" | "crypt2"` parameter; pass the complete proxy link unchanged as `url`.
+
+## Import a configuration file or an image with a QR code
+
+In **Add configuration**, choose **Config file or image with a QR code**. Select one `.conf`, `.json` or `.txt` configuration file, or an image containing a QR code. You can also drag a file into the existing import dialog where the platform supports file dragging.
+
+Text configurations use UTF-8 and are limited to 512 KiB. QR images can be up to 20 MiB; PNG and JPEG are the most portable choices, and other image formats depend on system support. The image is processed locally. Use an image with one QR code. An unreadable image or a missing/ambiguous code produces an error; data is never truncated.
+
+The file text or decoded QR payload appears in the same input field. Review it, optionally enter a name, then select **Add**. Links, subscriptions, Base64 and protected/device-bound links continue through the ordinary importer with the same checks. A file name does not replace the server's own name.
+
+On phones and computers, **View config → Show QR code** exports an open single link. Protected configurations are not exposed. A generated QR supports up to 2300 UTF-8 bytes; larger configurations remain available through Copy or file sharing. Apple TV receives configurations through the existing phone-to-TV pairing flow: import the file or QR image on your phone, then send the configuration to the TV.
+
+
+## Результаты ручной проверки
+
+DNS проверяет корректный DNS-ответ через DoH внутри действующего туннеля, а не доступность страницы сайта. Результаты DNS, доступа в интернет и внешнего IP появляются по мере завершения. Каждый запрос определения IP ограничен 5 секундами; после таймаута действительно запускается следующий адрес. Закрытие проверки отменяет её запросы. Если отдельный тестовый адрес интернета недоступен, но внешний IP успешно получен через тот же туннель, доступ в интернет подтверждён.
+
+На Android653, Apple504 / SMProxy Lite6 и Windows/Linux424 исправлены отмена запросов и последовательные попытки ручной проверки. VPN и таймер при проверке сохраняются; запросы подключённой сессии не переходят на прямое соединение.
+
+
+## Keepalive WireGuard и AmneziaWG
+
+Если у peer не указан `PersistentKeepalive` (в JSON — `keepAlive`), при запуске SMProxy использует **25 секунд**. Это поддерживает NAT-сессию во время простоя. Явное значение провайдера сохраняется: `0` отключает постоянный keepalive; поддерживаемый диапазон AmneziaWG также остаётся без изменений. Значение добавляется только в рабочий конфиг, сохранённая подписка не переписывается. Действующее подключение не перезапускается: изменение применяется при следующем запуске туннеля.
+
+Применяется на Android654, Windows/Linux425, Apple505 и SMProxy Lite7. Keepalive помогает сохранять NAT-сессию, но не гарантирует доступность сервера и не исправляет неверные ключи или параметры обфускации.
+
+## График задержки за две минуты
+
+В окне проверки соединения показаны замеры за последние **120 секунд** — до 120 вертикальных полосок. Зелёная полоска означает ответ за **800 мс или быстрее**, жёлтая — дольше 800 мс, красная — отсутствие ответа. Рядом отображаются последний результат и число потерь ответа.
+
+Это время HTTPS-ответа через текущую VPN-цепочку или балансировщик, а не ICMP-пинг. Запросы используют диагностический путь действующего ядра; прямого подключения при ошибке нет. Проверка выполняется последовательно примерно раз в секунду, каждый запрос ограничен примерно 7 секундами. Если запрос длится дольше секунды, новые не запускаются параллельно; промежутки без замеров не считаются потерями.
+
+График собирается, пока окно проверки открыто и приложение активно. Закрытие окна, переход в фон или сворачивание прекращают замеры и отменяют текущий запрос. Новая сессия VPN очищает историю; кнопка «Повторить» полной проверки сохраняет её. График не отключает и не перезапускает VPN, не меняет правила, DNS и таймер подключения.
+
+Доступно с Android 3.0.9 (655), Windows/Linux 2.0.74 (426), Apple 3.0.71 (506) и SMProxy Lite 1.0 (8).
+
+## Какое подключение проверяется
+
+**Android 656, Windows/Linux 427, Apple 507 и SMProxy Lite 9:** перед результатами проверки отображаются название подписки и название сервера. Для отдельно импортированного сервера показывается только сервер. Длинные названия переносятся без обрезки. Используется работающее подключение, а не другой сервер, выбранный для следующего запуска. Если VPN выключен, подпись прямо указывает, что проверяется текущая сеть.
+
+
+## Browser extension: User-Agent and installation ID
+
+Starting with extension 0.1.6 (build 6), subscription requests send `X-Hwid: smpb-<UUID>` and `User-Agent: SMProxy/<version>/<build>-BrowserChromium`, `-BrowserEdge`, or `-BrowserFirefox`. External IP checks use this User-Agent too, but do not send `X-Hwid`. Ordinary web pages retain their browser User-Agent and do not receive this identifier.
+
+The extension's `X-Hwid` is a random installation identifier for one browser profile, not a hardware HWID or the SMProxy app's device ID. It survives extension updates and browser restarts. Clearing extension data, uninstalling, or using another profile creates a new ID. It is not synced between browsers. Providers can count installations against subscription limits, but this is not protection against limit evasion. Browsers do not provide a hardware HWID; the extension does not invent a device model or OS version.
+
+Examples: `SMProxy/0.1.6/6-BrowserChromium`, `SMProxy/0.1.6/6-BrowserEdge`, `SMProxy/0.1.6/6-BrowserFirefox`. Extension build numbers are independent of native app builds; compare versions within the same client family. Use `(?i)^SMProxy/` for general detection. Standalone extension support is limited to HTTP/HTTPS and SOCKS; other protocols require a compatible app. These headers do not imply support for all native client features.
+
+Version 0.1.1 used the ordinary browser User-Agent without an installation ID.
+
+
+## Browser extension: User-Agent and installation ID
+
+Starting with extension 0.1.6 (build 6), subscription requests send `X-Hwid: smpb-<UUID>` and `User-Agent: SMProxy/<version>/<build>-BrowserChromium`, `-BrowserEdge`, or `-BrowserFirefox`. External IP checks use this User-Agent too, but do not send `X-Hwid`. Ordinary web pages retain their browser User-Agent and do not receive this identifier.
+
+The extension's `X-Hwid` is a random installation identifier for one browser profile, not a hardware HWID or the SMProxy app's device ID. It survives extension updates and browser restarts. Clearing extension data, uninstalling, or using another profile creates a new ID. It is not synced between browsers. Providers can count installations against subscription limits, but this is not protection against limit evasion. Browsers do not provide a hardware HWID; the extension does not invent a device model or OS version.
+
+Examples: `SMProxy/0.1.6/6-BrowserChromium`, `SMProxy/0.1.6/6-BrowserEdge`, `SMProxy/0.1.6/6-BrowserFirefox`. Extension build numbers are independent of native app builds; compare versions within the same client family. Use `(?i)^SMProxy/` for general detection. Standalone extension support is limited to HTTP/HTTPS and SOCKS; other protocols require a compatible app. These headers do not imply support for all native client features.
+
+Version 0.1.1 used the ordinary browser User-Agent without an installation ID.
+
+
+
+
+[Chrome and Edge](https://chromewebstore.google.com/detail/smproxy/cjoagcphajeoichphainpmheoeadjlkp) · [Firefox](https://addons.mozilla.org/en-US/firefox/addon/smproxy/) · [Website guide](https://smproxy.io/browser-extension.html)
+
+
+## Two modes
+
+**Browser only** needs no app and configures the browser proxy. It supports HTTP/HTTPS and passwordless SOCKS4/SOCKS5. Firefox also supports authenticated SOCKS5 with remote DNS. Chromium requires the app for password-protected SOCKS. Other device apps are unaffected.
+
+**Through SMProxy** needs a compatible desktop client and a separately installed Native Messaging bridge. It lists the client's servers and subscriptions and executes explicit user commands. Existing or starting app VPN sessions are only observed: opening the popup or refreshing a list never restarts them. Disconnect the current connection before starting another. Current public desktop releases do not yet include the bridge; this integration needs a compatible client.
+
+## Import and connection
+
+1. Install from the store and open the extension from the browser toolbar.
+2. Add a server/subscription. Paste a link, configuration list, or select a text file.
+3. Choose Browser only, select a server and connect.
+4. Check exit IP and latency. Use explicit Disconnect to finish.
+
+Ordinary `http://` and `https://` URLs remain subscriptions. Individual proxies use `http-proxy://USER:PASSWORD@proxy.example:8080` or `https-proxy://USER:PASSWORD@proxy.example:443`. SOCKS5: `socks5://USER:PASSWORD@proxy.example:1080`.
+
+Imports include individual links, text and Base64 lists, simple JSON proxies and compatible Xray configurations. Browser-incompatible protocols and options are marked app-required instead of silently rewritten. Custom TLS certificates, special SNI settings and complex chains require the app. A failed subscription refresh preserves the old list and never changes the active proxy snapshot.
+
+## Verification and exceptions
+
+The check is an HTTPS IP lookup through the selected proxy with a five-second timeout, not an ICMP ping. A failed check keeps the proxy in place without an automatic direct fallback. Only explicit domain exceptions connect directly, and edited exceptions apply on the next connection. If the check endpoint is excluded, verification refuses a direct request. Browser-internal traffic and loopback bypass remain subject to browser rules; this is not a system-wide kill switch.
+
+## Installation ID and storage
+
+Subscription requests send `X-Hwid: smpb-<UUID>` and `User-Agent: SMProxy/0.1.6/6-BrowserChromium`, `-BrowserEdge`, or `-BrowserFirefox`. This is a random installation ID in a browser profile, not a hardware HWID or the desktop app's HWID. It survives updates and restarts; clearing data or using another profile creates a new ID. IP checks do not send X-Hwid. Ordinary websites do not receive the ID and keep their browser User-Agent.
+
+Servers and credentials are stored locally with AES-256-GCM and a non-extractable IndexedDB key in the same profile. This is not the system keychain or protection against a compromised browser. There is no cloud sync or browsing-history analytics. [Privacy policy](https://smproxy.io/extension-privacy.html).
+
+## Packages
+
+Use Firefox Add-ons for normal installation. ZIP archives are intended for manual testing and development.
+
+- [Chromium ZIP · 0.1.6](https://gitlab.com/api/v4/projects/85891243/packages/generic/browser-extension/0.1.6/SMProxy-Browser-Chromium-Store-0.1.6.zip)
+- [Firefox ZIP · 0.1.6](https://gitlab.com/api/v4/projects/85891243/packages/generic/browser-extension/0.1.6/SMProxy-Browser-Firefox-Store-0.1.6.zip)
+- [SHA-256](https://gitlab.com/api/v4/projects/85891243/packages/generic/browser-extension/0.1.6/SHA256SUMS-browser-0.1.6.txt)
+
+
+### Additional extension headers
+
+Only subscription requests send the browser metadata that is actually available:
+
+| Header | Source and value |
+|---|---|
+| `X-Device-Os` | `runtime.getPlatformInfo()`: Windows, macOS, Linux, Android, ChromeOS, OpenBSD or iOS, when the browser returns a known OS family. |
+| `X-Device-Locale` | Browser UI locale, such as `ru_RU` or `en_US`; a region is not invented when only a language is available. |
+| `X-App-Version` | Extension version and build: `0.1.6 (6)`. |
+| `X-App-Build` | Extension build number: `6`, independent of native app builds. |
+| `X-Device-Model` | Only a nonempty model actually returned by the browser's Client Hints API. Usually absent on desktop browsers. |
+
+`X-Ver-Os` is omitted: the OS family is available, but an exact version is not guaranteed. Unavailable fields are omitted. These fields, like X-Hwid, are not added to ordinary pages or IP checks.

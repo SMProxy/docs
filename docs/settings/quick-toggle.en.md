@@ -1,3 +1,7 @@
+---
+description: "SMProxy quick toggle: control VPN connections through supported system buttons and shortcuts."
+---
+
 # Quick toggle
 
 Turn the tunnel on and off without opening the app. On both platforms you add the control yourself, once.

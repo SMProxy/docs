@@ -5,6 +5,7 @@
 * [Local proxy](local-proxy.md)
 * [DNS](dns.md)
 * [Subscriptions](subscriptions.md)
+* [Backups](backups.md)
 * [Routing rules (exclusions)](routing-rules-exclusions.md)
 * [Routing profiles](routing-profiles.md)
 * [Censorship bypass](censorship-bypass.md)

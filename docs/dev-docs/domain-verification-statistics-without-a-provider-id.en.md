@@ -1,46 +1,48 @@
+---
+description: "Verify your provider domain in SMProxy: ownership verification setup and access to statistics without a Provider ID."
+---
+
 # Domain verification — statistics without a Provider ID
 
-Statistics only work when the app knows your Provider ID. If a build does not send it — an older release, a client you do not control, a config imported by hand — those check-ins land nowhere and you lose sight of your own users.
+Verify the domain serving your subscriptions to see its users in the provider portal, including subscriptions without a Provider ID.
 
-Verify the domain your subscriptions are served from, and check-ins **without** a Provider ID are attributed to you automatically, based on the subscription URL the app reports.
+Open [Domains](https://provider.smproxy.io/provider/domains?lang=en) and choose a verification method. You can paste a full subscription URL; the portal extracts the host.
 
-**How to verify**
+## DNS TXT: parent domain and subdomains
 
-1. Open [provider.smproxy.io/provider/domains](https://provider.smproxy.io/provider/domains?lang=en) and add your domain. You can paste a full subscription URL — the domain is extracted for you.
-2. Add the TXT record shown on the page.
-3. Press **Check**. DNS does not propagate instantly — if the first attempt fails, wait a couple of minutes and try again.
+1. Add the domain in the portal.
+2. Create the TXT record with the exact name and value shown there.
+3. Press **Check**. If DNS has not propagated, wait and try again.
 
-```
-Name:  smproxy-verification.your-domain.com
-Value: 8f3a91c24b774c1e9a025e6d1f0b7c33
-```
+For Cloudflare, **Add via Cloudflare** creates the record automatically after you grant permission. The record stays in DNS after verification.
 
-☁️
-**Cloudflare shortcut.** If your DNS is on Cloudflare, press **Add via Cloudflare** instead. You are taken to Cloudflare's consent screen, we create the TXT record for you, and the domain is verified straight away — no copying required. We ask for DNS access only, and the record stays in place afterwards.
+DNS verification of `example.com` covers `sub.example.com`, `eu.sub.example.com` and other subdomains. Multi-level suffixes are handled correctly: `example.co.uk` is registrable, while `co.uk` is not. `evil-example.com` does not match `example.com`.
 
-## What it covers
+## HTML file: exact host only
 
-Subdomains are included. Verifying `example.com` covers `sub.example.com`, `eu.sub.example.com` and any other depth — you do not need to add them separately.
+Use this method when you can upload a file to the website but cannot edit DNS.
 
-Matching is done on the registrable domain, so multi-level suffixes behave correctly: `example.co.uk` is a domain you can own, `co.uk` is not, and `evil-example.com` never matches `example.com`.
+1. Select **HTML file** and add the exact host, such as `sub.example.com`.
+2. Download **`smproxy-verify.html`** from the portal. Keep its generated `<meta>` verification token unchanged.
+3. Place it at `https://sub.example.com/smproxy-verify.html`, accessible without authentication.
+4. Ensure the server returns the file itself, rather than a placeholder, login page or redirect to another host.
+5. Press **Check** in the portal. Success shows the verified status and exact-host scope.
 
-A domain belongs to one provider. If someone else has already verified it, adding it again is refused.
+Verification tries HTTPS with a valid certificate first, then HTTP if retrieval fails. If the token does not match, download the current file from the portal and replace the old one.
 
-## Priority — Provider ID wins
+HTML verification of `sub.example.com` does **not** cover `example.com`, `other.example.com` or subdomains below `sub.example.com`. Verify other hosts separately, or use DNS TXT for the parent domain.
 
-| Check-in contains | Attributed to |
-|---|---|
-| A Provider ID that exists | That provider — the domain is not consulted |
-| No Provider ID, subscription URL on a verified domain | The domain's owner |
-| A Provider ID we do not know, URL on a verified domain | The domain's owner |
-| Neither | Nobody; the check-in is marked unattributed |
+## Provider ID and management scope
 
-Domain verification never overrides an explicit Provider ID — it only fills the gap when one is missing or unusable.
+If a subscription specifies an existing Provider ID, its users belong to that provider. A verified domain helps identify the owner when the ID is absent or unknown; it does not override an explicitly specified existing ID.
 
-## Where the domain shows up
+A verified domain belongs to one provider. A domain already assigned to an account cannot be claimed by another account.
 
-- **Statistics** — a *Subscription domains* breakdown showing how many devices use each host, and the host under each device's `subid`. Full hosts are shown, so you can tell `sub.example.com` from `sub3.example.com`.
+## Where domains are used
 
-- **Messages** — you can target a message at a domain: `*.example.com` for the domain and all its subdomains, or a single host for just its users.
+- **Statistics:** subscription-domain breakdown and a host in the device row. `sub.example.com` and `sub3.example.com` remain distinct.
+- **Messages:** target a specific host; DNS verification also supports `*.example.com` and its subdomains. HTML verification supports the exact host only.
+- **Client settings:** per-domain overrides in addition to shared values.
+- **Migrations and backup addresses:** rules for your own verified domains.
 
-Only the host is ever displayed — subscription tokens in the URL are never shown.
+The domain list shows the host, not a secret token from a subscription URL. See [Provider portal](provider-portal.md) for settings and [Moving users to another domain](moving-users-to-another-domain.md) for migrations.

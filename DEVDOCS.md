@@ -17,7 +17,7 @@ It's a universal client: it imports a config and connects. Everything else — b
 This documentation is published as a machine-readable source, so Claude Code, Cursor, Codex and other MCP clients can read the real header formats and deep links instead of guessing them.
 
 ```
-claude mcp add --transport http smproxy-docs https://provider.smproxy.io/mcp
+claude mcp add --transport http smproxy-docs "https://provider.smproxy.io/provider/mcp?lang=en"
 ```
 
 [Setup for other clients →](ai-assistants.md)
@@ -67,6 +67,7 @@ One place to check instead of hunting for the 🔒 marks. **Active** means the P
 
 | Capability | Keys and purpose |
 |---|---|
+| App settings | `s-settings` — all keys, including autostart/autoconnect. [Contract and complete registry](provider-settings.md). |
 | Provider bypass and DNS | `s-fragment`, `s-noise`, `s-noises`, `s-resolve`, `s-dns`; compatible `fragmentation-*`, `noises-*`, `server-address-resolve-*`. User-selected local settings do not require a Provider ID. |
 | Migration and fallbacks | `new-url`, `new-domain`, `fallback-url`, `fallback-domains`. Migration requires the active provider identifier in the response. |
 | Provider buttons | `s-siteurl`, `s-sitename`, `s-tgbot`, `x-tgbot` — website and Telegram. |
@@ -96,7 +97,7 @@ One place to check instead of hunting for the 🔒 marks. **Active** means the P
 | `s-reconnect-on-update` | Reconnect after updating the connected server; overrides the local setting. |
 | `s-reality-disable-pq` | REALITY ML-KEM compatibility setting. |
 | `geoipurl`, `geositeurl` | Geo database sources from subscription responses. |
-| Local appearance | User-selected theme, text sizes, density and spacing. Only provider-supplied `s-fonts` / `s-layout` overrides need an active Provider ID. |
+| Local appearance | User-selected theme, text sizes, density and spacing. Only provider-supplied `s-fonts` / `s-layout` / `s-actions` overrides need an active Provider ID. |
 
 Active Provider ID status is checked for the particular subscription. Unknown or inactive IDs do not authorize provider overrides; importing and connecting still work. Fields with inactive-provider clearing lose their old values; other fields follow their individual documented behavior.
 
@@ -219,7 +220,7 @@ Unless an exception is stated for a key, it works both as a header `Key: value` 
 | Key (header / #body) | Purpose |
 |---|---|
 | `profile-update-interval`🔒 | Subscription auto-update interval (hours) |
-| `fallback-url`🔒 | Fallback subscription URL |
+| `fallback-url`🔒 | Complete backup subscription URL; tried after fallback-domains. Requires an active Provider ID. |
 | `geoipurl / geositeurl`🔒 | GeoIP / GeoSite database sources (section 07) |
 | `sort-order`🔒 | Order of servers in the list: ping (fastest first, by measured latency — unmeasured go last), name (alphabetical) or none (as sent, the default). Unknown values are treated as none. |
 
@@ -343,9 +344,38 @@ The SMProxy header always wins when both are present.
 
 ---
 
+## Fallback subscription URL — fallback-url
+
+`Fallback-Url` supplies a complete backup URL for fetching the same subscription. Supported on Android, iOS/iPadOS, macOS, tvOS, Windows and Linux.
+
+```http
+S-Providerid: YOUR_PROVIDER_ID
+Fallback-Domains: backup1.example.com, backup2.example.com
+Fallback-Url: https://backup.example.com/sub/USER_TOKEN
+```
+
+When loading the primary URL fails, the client tries addresses in this order:
+
+1. The saved primary subscription URL.
+2. Hosts from `Fallback-Domains`, in their listed order, keeping the primary URL's path, query and user token.
+3. The complete URL from `Fallback-Url`.
+
+A successful fallback refresh does not itself replace the saved primary URL. Permanent migration is controlled separately by `new-url` / `new-domain`.
+
+**Requires an active Provider ID.** Send `providerid` or `s-providerid` in the subscription response; fallback metadata is retained and applied only while that provider is active. The client must receive and save the backup addresses in a successful response before the primary address becomes unavailable.
+
+The body-comment form is also supported:
+
+```text
+#fallback-url: https://backup.example.com/sub/USER_TOKEN
+```
+
+The HTTP header takes priority over the body comment. Supply this user's backup subscription URL, including their token. If both the saved subscription and a fallback response contain `subid`, different values cause the client to reject that fallback response.
+
+
 ## Request headers (client → server)
 
-Every subscription fetch carries these headers, so a panel can identify the device and bind a subscription to it (a routing-profile download carries only the `User-Agent`; geo-database downloads carry none):
+Every native app subscription fetch carries these headers, so a panel can identify the device and bind a subscription to it (a routing-profile download carries only the `User-Agent`; geo-database downloads carry none):
 
 | Header | Value |
 |---|---|
@@ -379,12 +409,32 @@ SMProxy/<marketing version>/<build>-<OS>
 It is sent on every subscription fetch and whenever a routing profile is downloaded by URL. **The build number is what you gate on** — the third segment grows on every release and never repeats, while the marketing version can stay the same across several builds. A panel that serves different content to different builds should parse it like this:
 
 ```
-^SMProxy/[^/]+/(\d+)-(AndroidTV|Android|iOS|macOS|tvOS|Windows|Linux)$
+^SMProxy/[^/]+/(\d+)-(AndroidTV|Android|iOS|macOS|tvOS|Windows|Linux|BrowserChromium|BrowserEdge|BrowserFirefox)$
 ```
 
 From Android build 506, TVs and TV boxes send the `-AndroidTV` suffix; phones and tablets keep `-Android`. TV detection uses television UI mode or the Leanback/television system features. Older builds also sent `-Android` on TVs. `X-Device-Os` remains `Android`; use `User-Agent` to distinguish TVs.
 
 ---
+
+## Browser extension: User-Agent and installation ID
+
+Starting with extension 0.1.6 (build 6), subscription requests send `X-Hwid: smpb-<UUID>` and `User-Agent: SMProxy/<version>/<build>-BrowserChromium`, `-BrowserEdge`, or `-BrowserFirefox`. External IP checks use this User-Agent too, but do not send `X-Hwid`. Ordinary web pages retain their browser User-Agent and do not receive this identifier.
+
+The extension's `X-Hwid` is a random installation identifier for one browser profile, not a hardware HWID or the SMProxy app's device ID. It survives extension updates and browser restarts. Clearing extension data, uninstalling, or using another profile creates a new ID. It is not synced between browsers. Providers can count installations against subscription limits, but this is not protection against limit evasion. Browsers do not provide a hardware HWID; the extension does not invent a device model or OS version.
+
+Examples: `SMProxy/0.1.6/6-BrowserChromium`, `SMProxy/0.1.6/6-BrowserEdge`, `SMProxy/0.1.6/6-BrowserFirefox`. Extension build numbers are independent of native app builds; compare versions within the same client family. Use `(?i)^SMProxy/` for general detection. Standalone extension support is limited to HTTP/HTTPS and SOCKS; other protocols require a compatible app. These headers do not imply support for all native client features.
+
+Version 0.1.1 used the ordinary browser User-Agent without an installation ID.
+
+## Browser extension: User-Agent and installation ID
+
+Starting with extension 0.1.6 (build 6), subscription requests send `X-Hwid: smpb-<UUID>` and `User-Agent: SMProxy/<version>/<build>-BrowserChromium`, `-BrowserEdge`, or `-BrowserFirefox`. External IP checks use this User-Agent too, but do not send `X-Hwid`. Ordinary web pages retain their browser User-Agent and do not receive this identifier.
+
+The extension's `X-Hwid` is a random installation identifier for one browser profile, not a hardware HWID or the SMProxy app's device ID. It survives extension updates and browser restarts. Clearing extension data, uninstalling, or using another profile creates a new ID. It is not synced between browsers. Providers can count installations against subscription limits, but this is not protection against limit evasion. Browsers do not provide a hardware HWID; the extension does not invent a device model or OS version.
+
+Examples: `SMProxy/0.1.6/6-BrowserChromium`, `SMProxy/0.1.6/6-BrowserEdge`, `SMProxy/0.1.6/6-BrowserFirefox`. Extension build numbers are independent of native app builds; compare versions within the same client family. Use `(?i)^SMProxy/` for general detection. Standalone extension support is limited to HTTP/HTTPS and SOCKS; other protocols require a compatible app. These headers do not imply support for all native client features.
+
+Version 0.1.1 used the ordinary browser User-Agent without an installation ID.
 
 ## Appearance — subscription text sizes
 
@@ -549,7 +599,7 @@ Everything the client accepts, in one place. All schemes are case-insensitive.
 |---|---|
 | `vless:// vmess:// trojan:// ss:// socks://` | Standard share links, as issued by any panel |
 | `wireguard:// · amneziawg:// · awg:// · wg:// · vpn://` | base64 of a plain WireGuard .conf — the same text the official client takes — or base64 of xray-style JSON settings |
-| `hysteria2:// · hy2://` | Hysteria 2: `hysteria2://<auth>@host:port?sni=…&insecure=0&obfs=salamander&obfs-password=…#name`. TLS over QUIC (ALPN h3) is implied; `obfs=salamander` with `obfs-password` enables Salamander obfuscation. `pinSHA256` (comma-separated SHA-256 of the certificate DER) pins the certificate and is the only way to use a self-signed certificate: the core no longer supports `insecure=1`. `ech` (base64 ECHConfigList) and `fp` (uTLS fingerprint) are passed through. Port hopping (`mport`) is supported in Android 566+, Apple 3.0.37 (432)+ and Windows/Linux 319+, including Salamander obfuscation. Android 469+, iOS/macOS/tvOS 2.0.17 (344)+, Windows/Linux 238+. |
+| `hysteria2:// · hy2://` | Hysteria 2: `hysteria2://<auth>@host:port?sni=…&insecure=0&obfs=salamander&obfs-password=…#name`. TLS over QUIC (ALPN h3) is implied; `obfs=salamander` with `obfs-password` enables Salamander obfuscation. `pinSHA256` (comma-separated SHA-256 of the certificate DER) pins the certificate. From Android 582, Apple 3.0.39 (447) and Windows/Linux 339, explicit `insecure=1` disables certificate verification for this Hysteria 2 server; verification stays enabled by default. JSON uses `streamSettings.tlsSettings.allowInsecure: true`. `ech` (base64 ECHConfigList) and `fp` (uTLS fingerprint) are passed through. Port hopping (`mport`) is supported in Android 566+, Apple 3.0.37 (432)+ and Windows/Linux 319+, including Salamander obfuscation. Android 469+, iOS/macOS/tvOS 2.0.17 (344)+, Windows/Linux 238+. |
 | `tuic:// · tuic5://` | TUIC v5: `tuic://<uuid>:<password>@host:port?sni=…&alpn=h3&congestion_control=bbr&udp_relay_mode=native&pinSHA256=…#name` (the v2rayN / sing-box share format). TLS over QUIC; `congestion_control`: bbr · cubic · new_reno; `udp_relay_mode`: native (QUIC datagrams) · quic (streams). `pinSHA256` pins a self-signed certificate — `allow_insecure=1` alone is not supported by the core. TCP and UDP (with fragmentation) are relayed. Android 469+, Windows/Linux 240+, iOS/macOS/tvOS 2.0.17 (346)+; `tuic5://` alias and pasting into the “Add servers” form on iOS: Android 475+, Windows/Linux 246+, Apple 2.0.18 (355)+. |
 | `anytls://` | AnyTLS over TLS: `anytls://PASSWORD@vpn.example.com:443/?sni=vpn.example.com&insecure=0#AnyTLS`. Default port: 443. Percent-encode the password and name. Certificate verification is enabled; `insecure=1` disables it only for this AnyTLS server. JSON, Base64, crypt1 and QR import are supported. [Parameters and JSON example](#anytls-and-xray-26119). |
 
@@ -598,20 +648,51 @@ The client strips the prefix, decrypts the payload and then treats the result ex
 
 **The encryption is exactly the one used by `smproxy://crypt1/…` links** — AES-256-GCM, `nonce || ciphertext || tag`, base64-encoded, under the same shared key. A panel that already issues those links needs no new code: encrypt the value, prefix it with `crypt1/`, and put it in the header.
 
-To get an encrypted value without writing any code, use the public generator — no authentication needed. The response has two fields: `link` is the full ready-made link, and `cryptedPart` is just the encrypted payload, which is what goes into a header after the `crypt1/` prefix.
+### Public encryption API
 
+`POST https://provider.smproxy.io/public/crypto-link` — no authentication; accepts JSON or form-urlencoded.
+
+| Request field | Required | Meaning |
+|---|---|---|
+| `url` | Yes | Original UTF-8 value to encrypt. |
+| `type` | No | `crypt1` or `crypt2`. Omit it to use **crypt1**. |
+
+The response contains `type` (the format actually used), `link` (complete import link), and `cryptedPart` (ciphertext only). For a metadata value, concatenate `type + "/" + cryptedPart`. An unknown type returns HTTP 400.
+
+Default request and response:
+
+```http
+POST /public/crypto-link
+Content-Type: application/json
+
+{"url":"https://example.com/routing.json"}
 ```
-POST https://provider.smproxy.io/public/crypto-link
-{ "url": "https://example.com/routing.json" }
 
-→ {
-    "link": "smproxy://crypt1/AbCd…",
-    "cryptedPart": "AbCd…"
-  }
-
-routing-update-url: crypt1/AbCd…
-s-dns: crypt1/AbCd…
+```json
+{"type":"crypt1","link":"smproxy://crypt1/<payload>","cryptedPart":"<payload>"}
 ```
+
+Explicit crypt2:
+
+```sh
+curl -X POST https://provider.smproxy.io/public/crypto-link \
+  -H 'Content-Type: application/json' \
+  -d '{"url":"https://example.com/routing.json","type":"crypt2"}'
+```
+
+```json
+{"type":"crypt2","link":"smproxy://crypt2/<payload>","cryptedPart":"<payload>"}
+```
+
+The equivalent form request is:
+
+```sh
+curl -X POST https://provider.smproxy.io/public/crypto-link \
+  --data-urlencode 'url=https://example.com/routing.json' \
+  --data-urlencode 'type=crypt2'
+```
+
+For example, use `routing-update-url: crypt2/<payload>` with the crypt2 response. Local public-key encryption is also available; it does not require the API.
 
 [Encrypted link generator →](https://smproxy.io/link-crypto.html) — public, no sign-in needed. All tools: [Link generators](tools.md).
 
@@ -630,6 +711,7 @@ Besides its own schemes the app is registered for `vpn://` (WireGuard/AmneziaWG 
 | `smproxy://add?url=<encoded URL>` | Add a subscription |
 | `smproxy://add/<https://…> · add/<base64 URL>` | Same, path form |
 | `smproxy://crypt1/<base64>` | Add from an encrypted payload |
+| `smproxy://crypt2/<base64>` | Local public-key encrypted import (Apple460+, Android596+, desktop373+); see crypt2 below. |
 | `smproxy://routing/add/<base64\|url>` | Import a routing profile, don't switch to it |
 | `smproxy://routing/onadd/<base64\|url>` | Import and activate |
 | `smproxy://autorouting/add\|onadd/<url>` | Same, plus keep it updated from that URL |
@@ -784,6 +866,8 @@ A profile arriving from a subscription is **added to the list but not switched o
 
 The payload may be `crypt1/<base64>`-encrypted, like any other header value.
 
+If unrelated text follows a base64 link in the header after whitespace, the app can import the first token only when it decodes to a complete JSON profile with a non-empty `Name`. Incomplete data is not repaired; raw JSON, URLs and encrypted values are not truncated. Providers should still send a clean value without trailing text.
+
 The same commands are also accepted as a **bare line in the subscription body**, right among the server links (INCY-compatible):
 
 ```
@@ -914,12 +998,12 @@ If a provider database cannot be downloaded or lacks required categories, the ap
 
 ### Categories in bundled databases
 
-Extracted directly from the bundled `.dat` files updated on **7 October 2026** (Apple 2.0.19 / build 361, Android 2.0.5 / build 479, Windows/Linux 2.0.2 / build 250). This is a snapshot of these database versions; app updates or provider downloads can change the available categories.
+Extracted directly from the bundled `.dat` files updated on **30 November 2026** (Apple 3.0.54 / build 487, Android 3.0.1 / build 635, Windows/Linux 2.0.44 / build 396). This is a snapshot of these database versions; app updates or provider downloads can change the available categories.
 
 | Platforms | Dataset | GeoIP categories | GeoSite categories |
 |---|---|---:|---:|
 | iOS / iPadOS / macOS / tvOS / Android | RU | 3 | 9 |
-| Windows / Linux x64 / Linux ARM64 | Full | 260 | 1549 |
+| Windows / Linux x64 / Linux ARM64 | Full | 260 | 1565 |
 
 Use `geoip:<category>` for IP rules and `geosite:<category>` for domain rules. For example, `geoip:ru` is present in both datasets. Names below omit the prefix. A country in GeoIP does not imply a category with the same name in GeoSite.
 
@@ -942,198 +1026,206 @@ category-ads, category-gov-ru, category-ru, direct, ipcheck, private, proxy, tor
 ##### `geoip.dat` — 260 categories
 
 ```text
-ad, ae, af, ag, ai, al, am, ao, aq, ar, as, at, au, aw, ax, az, ba, bb, bd, be, bf, bg, bh, bi, bj,
-bl, bm, bn, bo, bq, br, bs, bt, bv, bw, by, bz, ca, cc, cd, cf, cg, ch, ci, ck, cl, cloudflare,
-cloudfront, cm, cn, co, cr, cu, cv, cw, cx, cy, cz, de, dj, dk, dm, do, dz, ec, ee, eg, eh, er, es,
-et, facebook, fastly, fi, fj, fk, fm, fo, fr, ga, gb, gd, ge, gf, gg, gh, gi, gl, gm, gn, google,
-gp, gq, gr, gs, gt, gu, gw, gy, hk, hm, hn, hr, ht, hu, id, ie, il, im, in, io, iq, ir, is, it, je,
-jm, jo, jp, ke, kg, kh, ki, km, kn, kp, kr, kw, ky, kz, la, lb, lc, li, lk, lr, ls, lt, lu, lv, ly,
-ma, mc, md, me, mf, mg, mh, mk, ml, mm, mn, mo, mp, mq, mr, ms, mt, mu, mv, mw, mx, my, mz, na, nc,
-ne, netflix, nf, ng, ni, nl, no, np, nr, nu, nz, om, pa, pe, pf, pg, ph, pk, pl, pm, pn, pr,
-private, ps, pt, pw, py, qa, re, ro, rs, ru, rw, sa, sb, sc, sd, se, sg, sh, si, sj, sk, sl, sm, sn,
-so, sr, ss, st, sv, sx, sy, sz, tc, td, telegram, tf, tg, th, tj, tk, tl, tm, tn, to, tor, tr, tt,
-tv, tw, twitter, tz, ua, ug, um, us, uy, uz, va, vc, ve, vg, vi, vn, vu, wf, ws, xk, ye, yt, za, zm,
-zw
+ad, ae, af, ag, ai, al, am, ao, aq, ar, as, at, au, aw, ax, az, ba, bb, bd, be, bf, bg, bh, bi,
+bj, bl, bm, bn, bo, bq, br, bs, bt, bv, bw, by, bz, ca, cc, cd, cf, cg, ch, ci, ck, cl,
+cloudflare, cloudfront, cm, cn, co, cr, cu, cv, cw, cx, cy, cz, de, dj, dk, dm, do, dz, ec, ee,
+eg, eh, er, es, et, facebook, fastly, fi, fj, fk, fm, fo, fr, ga, gb, gd, ge, gf, gg, gh, gi,
+gl, gm, gn, google, gp, gq, gr, gs, gt, gu, gw, gy, hk, hm, hn, hr, ht, hu, id, ie, il, im, in,
+io, iq, ir, is, it, je, jm, jo, jp, ke, kg, kh, ki, km, kn, kp, kr, kw, ky, kz, la, lb, lc, li,
+lk, lr, ls, lt, lu, lv, ly, ma, mc, md, me, mf, mg, mh, mk, ml, mm, mn, mo, mp, mq, mr, ms, mt,
+mu, mv, mw, mx, my, mz, na, nc, ne, netflix, nf, ng, ni, nl, no, np, nr, nu, nz, om, pa, pe, pf,
+pg, ph, pk, pl, pm, pn, pr, private, ps, pt, pw, py, qa, re, ro, rs, ru, rw, sa, sb, sc, sd, se,
+sg, sh, si, sj, sk, sl, sm, sn, so, sr, ss, st, sv, sx, sy, sz, tc, td, telegram, tf, tg, th,
+tj, tk, tl, tm, tn, to, tor, tr, tt, tv, tw, twitter, tz, ua, ug, um, us, uy, uz, va, vc, ve,
+vg, vi, vn, vu, wf, ws, xk, ye, yt, za, zm, zw
 ```
 
-##### `geosite.dat` — 1549 categories
+##### `geosite.dat` — 1565 categories
 
 ```text
 0x0, 115, 1337x, 17zuoye, 18comic, 2ch, 2gis, 2kgames, 36kr, 4399, 4chan, 4pda, 4plebs, 51job,
 54647, 58tongcheng, 5ch, 6park, 7tv, 800best, 8btc, 928plus, 9news, 9to5, aamgame, abc, abema,
-accuweather, acer, acfun, actalis, activision, activision-blizzard, adblock, adblockplus, addthis,
-addtoany, adguard, adidas, adjust, adobe, adobe-activation, aerogard, afdian, afp, agilebits, agora,
-aiqicha, airbnb, airchina, airwick, aisiku, aixcoder, akamai, akiko, alibaba, alibabacloud,
-aligames, aliyun, aliyun-drive, aljazeera, alphabet, amap, amazon, amazontrust, amc, amd, amp,
-amplitude, anaconda, anandtech, android, anexia, anime, anker, annas-archive, anon-v, anthropic, ap,
-apa, aparat, apifox, apipost, apkcombo, apkmirror, apkpure, apple, apple-cn, apple-dev,
-apple-intelligence, apple-music, apple-pki, apple-podcasts, apple-tvplus, apple-update, appledaily,
-applysquare, aptoide, archive, archiveofourown, archivetoday, archlinux, arphic, artstation, asahi,
-askdiandian, asobo, asproex, asus, atlassian, att, attwatchtv, autodesk, autoru, auxgroup, avaxhome,
-aviasales, avito, avmoo, awempire, aws, aws-cn, azure, b3log, bahamut, baidu, baishancloud,
-baltamatica, bamtech, bandcamp, bandwagonhost, bangumi, barrons, bbc, bdsmhub, beats, beget, beisen,
-bestbuy, bestchange, bestore, bestv, betboom, bethesda, betterexplained, bilibili, bilibili-cdn,
-bilibili-game, bilibili2, binance, bing, bitauto, bitflyer, bitly, bitsquare, bitwarden, bjyouth,
-blender, blizzard, blogspot, bloomberg, bluearchive, bluepoch, bluepoch-games, bluesky, blurams,
-bmw, boboporn, boc, bohemia, bongacams, booking, books, boomerang, bootcdn, bootstrap,
-borneoschematics, boslife, boxun, boylove, braveux, brazzers, bridgestone, brightcove, brilliant,
-broadcom, btdig, bttzyw, bushiroad, buymeacoffee, buypass, bybit, bytedance, bytedance-ai-!cn,
-c-span, cabletv, cainiao, calgoncarbon, cambridge, camwhores, canon, canonical, canva,
-capitalonline, carrotquest, cas, casimages, catchplay, category-acg, category-ads, category-ads-all,
+accuweather, acer, acfun, actalis, activision, activision-blizzard, adblock, adblockplus,
+addthis, addtoany, adguard, adidas, adjust, adobe, adobe-activation, aerogard, afdian, afp,
+agilebits, agora, aiqicha, airbnb, airchina, airwick, aisiku, aixcoder, akamai, akiko, alibaba,
+alibabacloud, aligames, aliyun, aliyun-drive, aljazeera, alphabet, amap, amazon, amazontrust,
+amc, amd, amp, amplitude, anaconda, anandtech, android, anexia, anime, anker, annas-archive,
+anon-v, anthropic, ap, apa, aparat, apifox, apipost, apkcombo, apkmirror, apkpure, apple, apple-
+cn, apple-dev, apple-intelligence, apple-music, apple-pki, apple-podcasts, apple-tvplus, apple-
+update, appledaily, applysquare, aptoide, archive, archiveofourown, archivetoday, archlinux,
+arphic, artstation, asahi, askdiandian, asobo, asproex, asus, atlassian, att, attwatchtv,
+autodesk, autoru, auxgroup, avaxhome, aviasales, avito, avmoo, awempire, aws, aws-cn, azure,
+b3log, bahamut, baidu, baishancloud, baltamatica, bamtech, bandcamp, bandwagonhost, bangumi,
+barrons, bbc, bdsmhub, beats, beget, beisen, bestbuy, bestchange, bestore, bestv, betboom,
+bethesda, betterexplained, bilibili, bilibili-cdn, bilibili-game, bilibili2, binance, bing,
+bitauto, bitflyer, bitly, bitrix, bitsquare, bitwarden, bjyouth, blender, blizzard, blogspot,
+bloomberg, bluearchive, bluepoch, bluepoch-games, bluesky, blurams, bmw, boboporn, boc, bohemia,
+bongacams, booking, books, boomerang, bootcdn, bootstrap, borneoschematics, boslife, boxun,
+boylove, braveux, brazzers, bridgestone, brightcove, brilliant, broadcom, btdig, bttzyw,
+bushiroad, buymeacoffee, buypass, bybit, bytedance, bytedance-ai-!cn, c-span, cabletv, cainiao,
+calgoncarbon, cambridge, camwhores, canon, canonical, canva, capitalonline, carrotquest, cas,
+casimages, catchplay, category-acg, category-ads, category-ads-all, category-ads-and-telemetry,
 category-ads-ir, category-ai-!cn, category-ai-chat-!cn, category-ai-cn, category-ai-ru,
-category-android-app-download, category-anticensorship, category-antivirus, category-automobile-cn,
-category-bank-cn, category-bank-ir, category-bank-jp, category-bank-mm, category-bank-ru,
+category-android-app-download, category-anticensorship, category-antivirus, category-automobile-
+cn, category-bank-cn, category-bank-ir, category-bank-jp, category-bank-mm, category-bank-ru,
 category-betting-ru, category-blog-cn, category-bourse-ir, category-browser-!cn, category-cas,
-category-cdn-!cn, category-cdn-cn, category-collaborate-cn, category-communication,
-category-companies, category-consent-management, category-container, category-cryptocurrency,
-category-ddns, category-dev, category-dev-cn, category-documents-cn, category-doh,
-category-ecommerce, category-ecommerce-ru, category-education-cn, category-education-ir,
-category-education-ru, category-electronic-cn, category-emby, category-enhance-gaming,
-category-enterprise-query-platform-cn, category-entertainment, category-entertainment-cn,
-category-entertainment-ru, category-finance, category-food-cn, category-forums, category-forums-ir,
-category-forums-ru, category-game-accelerator-cn, category-game-platforms-download, category-games,
-category-games-!cn, category-games-cn, category-gov-ir, category-gov-ru, category-hospital-cn,
-category-httpdns-cn, category-insurance-ir, category-ip-geo-detect, category-ipfs, category-ir,
-category-logistics-cn, category-media, category-media-cn, category-media-ir, category-media-ru,
-category-media-ru-blocked, category-medicine-ru, category-mobile-repair, category-mooc-cn,
-category-netdisk-!cn, category-netdisk-cn, category-network-security-cn, category-news-ir,
-category-novel, category-ntp, category-ntp-cn, category-ntp-jp, category-number-verification-cn,
-category-olympiad-in-informatics, category-orgs, category-outsource-cn,
+category-cdn-!cn, category-cdn-cn, category-collaborate-cn, category-communication, category-
+companies, category-consent-management, category-container, category-cryptocurrency, category-
+ddns, category-dev, category-dev-cn, category-documents-cn, category-doh, category-ecommerce,
+category-ecommerce-ru, category-education-cn, category-education-ir, category-education-ru,
+category-electronic-cn, category-emby, category-enhance-gaming, category-enterprise-query-
+platform-cn, category-entertainment, category-entertainment-cn, category-entertainment-ru,
+category-finance, category-flight-simulator, category-food-cn, category-forums, category-forums-
+ir, category-forums-ru, category-game-accelerator-cn, category-game-platforms-download,
+category-games, category-games-!cn, category-games-cn, category-gov-ir, category-gov-ru,
+category-hospital-cn, category-httpdns-cn, category-insurance-ir, category-ip-geo-detect,
+category-ipfs, category-ir, category-logistics-cn, category-media, category-media-cn, category-
+media-ir, category-media-ru, category-media-ru-blocked, category-medicine-ru, category-mobile-
+repair, category-mooc-cn, category-netdisk-!cn, category-netdisk-cn, category-network-security-
+cn, category-news-ir, category-novel, category-ntp, category-ntp-cn, category-ntp-jp, category-
+number-verification-cn, category-olympiad-in-informatics, category-orgs, category-outsource-cn,
 category-password-management, category-payment-ir, category-porn, category-proxy-tunnels,
 category-pt, category-public-tracker, category-remote-control, category-retail-ru, category-ru,
-category-scholar-!cn, category-scholar-cn, category-scholar-hk, category-scholar-ir,
-category-scholar-uk, category-securities-cn, category-shopping-ir, category-social-media-!cn,
-category-social-media-cn, category-social-media-ir, category-speedtest, category-stun,
-category-tech-ir, category-tech-media, category-tech-media-ru, category-tm, category-travel-ir,
-category-travel-ru, category-urlshortner, category-voip, category-vpnservices, category-web-archive,
-category-wiki-cn, cavporn, cbs, ccb, cctv, cdek, cdn77, ceno, cerebras, cern, certinomis, certum,
-changyou, chaoxing, chatango, chatwhores, cheetahmobile, chegg, chesscom, china-list, chinabroadnet,
-chinamobile, chinanews, chinapost, chinapower, chinaso, chinatelecom, chinatower, chinaunicom,
-chinaz, cian, cisco, citic, citizenlab, cityu-hk, ciweimao, ck101, clarivate, clearasil, clearbit,
-clips4sale, cloudcone, cloudconvert, cloudflare, cloudflare-cn, cloudflare-ipfs, cloudinary,
-cloudns, clubhouse, cmb, cn, cnb, cnbc, cnbeta, cnblogs, cnet, cnki, cnn, code, codeberg,
-codecademy, codeforces, coding, coinone, collabora, colorfulclouds, comfy, comfy-ui-launcher,
-comodo, comssone, connectivity-check, contentful, coolapk, coomer, copymanga, corel, costco,
-coupang, coursera, cowlevel, cowtransfer, craigslist, creativecommons, csdn, csis, ctexcel, ctrip,
-ctyun, cuhk, cuinc, curseforge, cursor, cuttly, cybertrust, cygames, cylink, dailymail, dailymotion,
-dandanplay, dandanzan, dangdang, dart, dazn, dcard, ddmaicai, debian, decryptipastore, dedao,
-deepin, deepseek, deezer, dell, demonoid, deppon, deribit, dettol, deviantart, dewu, didi, digicert,
-digitalocean, digitalplayground, dingdatech, dingtalk, discord, discourse, discoveryplus, discuz,
-disney, disqus, divar, dji, dlercloud, dlsite, dmit, dmm, dmm-porn, dnspod, docker, doi, dola,
-dongchedi, dongjiao, douban, doubao, douyin, douyu, dowjones, dribbble, dropbox, drweb, dslreports,
-duckduckgo, duitang, duolingo, duowan, durex, duyaoss, dw, dwion, dyna, dynu, dzen, ea, eastmoney,
-easylist, ebay, ebuyer, economist, eduhk, edx, egghead, ehentai, electron, eleme, elevenlabs,
-elsevier, embark, embedly, embl, emojipedia, eneba, enfa, entermediadb, entrust, envato, envybox,
-epicbrowser, epicgames, epochmediagroup, erolabs, escapefromtarkov, eset, espn, espressif, esri,
-ethereum, everbright, evernote, f-droid, facebook, facebook-dev, faceit, falungong, familymart,
-fandom, fans66, fansta, farfetch, faronics, fastlane, fastly, faststone, fcbox, fedora, feedly,
-feishu, fengxing, fflogs, fibank, ficbook, figma, filimo, finish, firebase, firefox, flatpak,
-flibusta, flickr, flowus, flowwow, flutter, flyio, focuschina, fonbet, fontawesome, fontexplorer,
-fonts, fontshop, fontsinuse, forbes, formula1, forza, fox, fqnovel, framer, freebuff, freecodecamp,
-freenode, ft, ftv, funpay, futu, fzdm, gaijin, gamersky, gamesplanet, gandi, ganji, gannett, garena,
-gateio, geetest, gemfury, genotek-ru, geolocation-!cn, geolocation-cn, gettyimages, getui, gfw,
-gfycat, ggsel, giffgaff, gigabyte, gimy, gismeteo, gitbook, gitee, github, github-copilot, github1s,
-gitlab, gitv, globalsign, globalvoices, globo, glyphs, gmo-internet, godaddy, gofundme, gog, golang,
-goodreads, google, google-cn, google-deepmind, google-gemini, google-play, google-registry,
-google-registry-tld, google-scholar, google-trust-services, googlefcm, goproxy, gracg, grapheneos,
-gravatar, greatfire, gree, groq, group-ib, growingio, gucci, guo, guokr, habr, haier,
-hainanairlines, haitang, hamivideo, hanyi, harpercollins, hashicorp, haskell, haveibeenpwned, hbo,
-hcaptcha, hdrezka, headhunter, hentaichen, hentaivn, herogame, heroku, hetzner, heyzo, hikvision,
-hinet, hinet-eca, hisense, hitun, hkbn, hkbu, hkedcity, hketgroup, hkgolden, hkt, hku, hkust, hm,
-homebrew, homedepot, hongkongpost, honor, hooligapps, hotstar, hoyoverse, hp, hpe, hsbc, hsbc-cn,
-huanghuagang, huawei, huawei-dev, huaweicloud, hubblephone, huffpost, hugecore, huggingface,
-hujiang, hulu, humblebundle, hunantv, huobi, hupu, hupun, hurricaneelectric, huya, ibkr, ibm,
-icable, icbc, icloud, icloudprivaterelay, ideco-ru, identrust, idg, ieee, ifanr, ifast, iflytek,
-ihuman, iina, ikea, illgames, illusion, illusion-nonofficial, imagebam, imagecurl, imageshack,
-imagetwist, imdb, imgbb, imgix, imgur, imperialcollege, infowars, infrapedia, inoreader, inshot,
-insider, instagram, intel, intel-dev, intercom, internet-archive, intsig, intuit, ipip, iqiyi, isgd,
-ishumei, itchio, itiger, itunes, ixbt, ixsystems, iyf, jable, japonx, java, javbus, javcc, javdb,
-javwide, jd, jetbrains, jetbrains-ai, jfrog, jianshu, jibencaozuo, jiemian, jiguang, jinshuju,
-jiyukobo, jkf, jlc, johren, jquery, jsdelivr, jtexpress, juejin, jushuitan, justav, justmysocks,
-jutongbao, jwplayer, kaggle, kakao, kanzhongguo, kaspersky, kechuang, keep, kemono, kernel, keybase,
-khanacademy, kick, kindle, kindle4rss, kingkonglive, kingsoft, kinopoisk, kinopub, kkbox, kktv,
-kodi, kodik, konachan, konami, kontur, koolearn, kraken, ku6, kuaidi100, kuaikan, kuaishou,
-kuaiyikeji, kubakuba, kubernetes, kucoin, kugou, kurogames, kuwo, kyodonews, lagou, landian,
-lantern, lanzou, laracasts, lark, lark-global, lastfm, lastpass, launchpad, lavteam, le, lenovo,
-lethalhardcore, letsencrypt, lg, lianjia, liberapay, libgen, liepin, lifewire, ligastavok, lighter,
-lihkg, likee, limelight, linakesi, line, linguee, linkedin, linotype, linux, linuxdo, lisiku, litv,
-livejournal, liveperson, lizhi, lkcoffee, localbitcoins, localizejs, logitech, londonreal,
-longbridge, louisvuitton, lowiro, ltn, lumion, lysol, madshi, mafengwo, magnit, mailcom, mailru,
-mailru-group, mainichi, manhuagui, manhuaren, manorama, manoto, manus, maocloud, mapbox, marvel,
-mastercard, masterclass, matrix, matters, mcdonalds, mdn, meadjohnson, mediachinesegroup, medium,
-meduza, mega, megafon, meipian, meitu, meituan, meizu, messenger, meta, metabrainz, metacritic,
-metart, miaomiaozhe, microsoft, microsoft-dev, microsoft-pki, midea, mihoyo, mihoyo-cn, mikrotik,
-mindbox, mindgeek, mindgeek-porn, mini, miniso, miraheze, missav, misskey, misskey-universe, mit,
-mixi, mobile01, mocha, modrinth, mogujie, mojang, moji, momo, mongodb, monotype, moonvy, morisawa,
-mortein, mosmetro, motorola, movefree, moxing, mozilla, msi, msn, mts-ru, mubi, mucinex, mudvod,
-muji, musixmatch, mvideo, mxroute, mydirtyhobby, myfonts, myoffice-ru, myradio, mytvsuper, mzed,
-n26, n3ro, narwal, nationalgeographic, naver, nbcuniversal, neowin, netcraze, netcup, netease,
-netflav, netflix, netlify, neuralink, newegg, newgrounds, newscorp, newsmax, nexitally, nexo, nexon,
-nexusmods, nga, nginx, ngrok, nhk, nic-ru, nicegram, niconico, nike, nikkan-gendai, nikke, nikkei,
-nintendo, nist, nixos, nodejs, nodeseek, noip, nordstrom, nordvpn, notion, now, nowcoder, npmjs,
-nudevista, nurofen, nutaku, nvidia, nyaa, nypost, nytimes, oan, oculus, ogury, ok, okaapps, okjike,
-okko, okx, olevod, onedrive, onekey, oneplus, ookla-speedtest, op, openai, opencollective,
-openjsfoundation, openrec, opensourceinsights, openspeedtest, openstreetmap, openweather, openwrt,
-openx, oppo, oracle, oreilly, organicmaps, origin, oschina, oskelly, osu, otpbank, oup,
-overclockers-ru, ozon, pagecdn, panasonic, pandanet, paofuyun, paskoocheh, pastebin, patreon,
-pawchive, paypal, pbs, pccw, pchome, pearson, peppy, perl, perplexity, petrochina, pgyer, phoenix,
-picacg, picsee, pikpak, pinduoduo, pingan, pingcap, pinggy, pingpe, pingsx, pinkcore, pinterest,
-piratebay, pixhost, pixiv, pixnet, playboy, playcover, playstation, plex, plutotv, pocketcasts, poe,
-polocloud, polymer, polyu, polyv, pornhub, pornpros, positive-technologies, postimages, pptv,
-primevideo, private, progress, projectpoi, projectsekai, proquest, protonmail, pstorage, ptt, pubg,
-pubmatic, pugpig, purikonejp, python, qcc, qcloud, qianxin, qihoo360, qimao, qingcloud, qingtingfm,
-qiniu, qixin, qnap, qt, qualcomm, quantil, quip, quora, qwant, qweather, radiko, raiffeisenbank,
-rakuten, rarbg, razer, rb, reabble, readthedocs, reagroup, realclear, realitykings, realtype,
-rebrandly, reddit, redhat, redis, redotpay, redtube, regru, remnawave, renren, reurl, reuters,
-rferl, riot, roblox, rockstar, roku, rossiyasegodnya, rostelecom, rsshub, rsshub-3rd, rt, rthk,
-ruanmei, ruby, rubychina, ruleoflaw, rumble, rust, ruten, rutracker, rutube, safepal, sakurafrp,
-salesforce, samsung, sankei, sb, sber, scala, scaleflex, scenesource, schoopia, schwab, sci,
-sci-hub, sciencedirect, scmp, scp, seasun, secom, sectigo, segment, segmentfault, sehuatang,
+category-scholar-!cn, category-scholar-cn, category-scholar-hk, category-scholar-ir, category-
+scholar-uk, category-securities-cn, category-shopping-ir, category-social-media-!cn, category-
+social-media-cn, category-social-media-ir, category-speedtest, category-stun, category-tech-ir,
+category-tech-media, category-tech-media-ru, category-telemetry, category-tm, category-travel-
+ir, category-travel-ru, category-urlshortner, category-voip, category-vpnservices, category-web-
+archive, category-wiki-cn, cavporn, cbs, ccb, cctv, cdek, cdn77, cdprojekt, ceno, cerebras,
+cern, certinomis, certum, changyou, chaoxing, chatango, chatwhores, cheetahmobile, chegg,
+chesscom, china-list, chinabroadnet, chinamobile, chinanews, chinapost, chinapower, chinaso,
+chinatelecom, chinatower, chinaunicom, chinaz, cian, cisco, citic, citizenlab, cityu-hk,
+ciweimao, ck101, clarivate, clearasil, clearbit, clips4sale, cloudcone, cloudconvert,
+cloudflare, cloudflare-cn, cloudflare-ipfs, cloudinary, cloudns, clubhouse, cmb, cn, cnb, cnbc,
+cnbeta, cnblogs, cnet, cnki, cnn, code, codeberg, codecademy, codeforces, coding, coinone,
+collabora, colorfulclouds, comfy, comfy-ui-launcher, comodo, comssone, connectivity-check,
+contentful, coolapk, coomer, copymanga, corel, costco, coupang, coursera, cowlevel, cowtransfer,
+craigslist, creativecommons, csdn, csis, ctexcel, ctrip, ctyun, cuhk, cuinc, curseforge, cursor,
+cuttly, cybertrust, cygames, cylink, dailymail, dailymotion, dandanplay, dandanzan, dangdang,
+dart, dazn, dcard, ddmaicai, debian, decryptipastore, dedao, deepin, deepseek, deezer, dell,
+demonoid, deppon, deribit, dettol, deviantart, dewu, didi, digicert, digitalocean,
+digitalplayground, dingdatech, dingtalk, discord, discourse, discoveryplus, discuz, disney,
+disqus, divar, dji, dlercloud, dlsite, dmit, dmm, dmm-porn, dnspod, docker, doi, dola,
+dongchedi, dongjiao, douban, doubao, douyin, douyu, dowjones, dribbble, dropbox, drweb,
+dslreports, dsn-host, duckduckgo, duitang, duolingo, duowan, durex, duyaoss, dw, dwion, dyna,
+dynu, dzen, ea, eastmoney, easylist, ebay, ebuyer, economist, eduhk, edx, egghead, ehentai,
+electron, eleme, elevenlabs, elsevier, embark, embedly, embl, emojipedia, eneba, enfa,
+entermediadb, entrust, envato, envybox, epicbrowser, epicgames, epochmediagroup, erolabs,
+escapefromtarkov, eset, espn, espressif, esri, ethereum, everbright, evernote, f-droid,
+facebook, facebook-dev, faceit, falungong, familymart, fandom, fanfiction, fans66, fansta,
+farfetch, faronics, fastlane, fastly, faststone, fcbox, fedora, feedly, feishu, fengxing,
+fflogs, fibank, ficbook, figma, filimo, finish, firebase, firefox, flatpak, flibusta, flickr,
+flowus, flowwow, flutter, fluxer, flyio, focuschina, fonbet, fontawesome, fontexplorer, fonts,
+fontshop, fontsinuse, forbes, formula1, forza, fox, fqnovel, framer, freebuff, freecodecamp,
+freenode, ft, ftv, funpay, futu, fzdm, gaijin, gamersky, gamesplanet, gandi, ganji, gannett,
+garena, gateio, geetest, gemfury, genotek-ru, geolocation-!cn, geolocation-cn, gettyimages,
+getui, gfw, gfycat, ggsel, giffgaff, gigabyte, gimy, gismeteo, gitbook, gitee, github, github-
+copilot, github1s, gitlab, gitv, globalsign, globalvoices, globo, glyphs, gmo-internet, godaddy,
+gofundme, gog, golang, goodreads, google, google-cn, google-deepmind, google-gemini, google-
+play, google-registry, google-registry-tld, google-scholar, google-trust-services, googlefcm,
+goproxy, gracg, grafanalabs, grapheneos, gravatar, greatfire, gree, groq, group-ib, growingio,
+gucci, guo, guokr, habr, haier, hainanairlines, haitang, hamivideo, hanyi, harpercollins,
+hashicorp, haskell, haveibeenpwned, hbo, hcaptcha, hdrezka, headhunter, hentaichen, hentaivn,
+herogame, heroku, hetzner, heyzo, hikvision, hinet, hinet-eca, hisense, hitun, hkbn, hkbu,
+hkedcity, hketgroup, hkgolden, hkt, hku, hkust, hm, homebrew, homedepot, hongkongpost, honor,
+hooligapps, hotstar, hoyoverse, hp, hpe, hsbc, hsbc-cn, huanghuagang, huawei, huawei-dev,
+huaweicloud, hubblephone, huffpost, hugecore, huggingface, hujiang, hulu, humblebundle, hunantv,
+huobi, hupu, hupun, hurricaneelectric, huya, hypergryph, ibkr, ibm, icable, icbc, icloud,
+icloudprivaterelay, ideco-ru, identrust, idg, ieee, ifanr, ifast, iflytek, ihuman, iina, ikea,
+illgames, illusion, illusion-nonofficial, imagebam, imagecurl, imageshack, imagetwist, imdb,
+imgbb, imgix, imgur, imperialcollege, infowars, infrapedia, inoreader, inshot, insider,
+instagram, intel, intel-dev, intercom, internet-archive, intsig, intuit, ipip, iqiyi, isgd,
+ishumei, itchio, itiger, itunes, ixbt, ixsystems, iyf, jable, japonx, java, javbus, javcc,
+javdb, javwide, jd, jetbrains, jetbrains-ai, jfrog, jianshu, jibencaozuo, jiemian, jiguang,
+jinshuju, jiyukobo, jkf, jlc, johren, jquery, jsdelivr, jtexpress, juejin, jushuitan, justav,
+justmysocks, jutongbao, jwplayer, kaggle, kakao, kanzhongguo, kaspersky, kechuang, keep, kemono,
+kernel, keybase, khanacademy, kick, kindle, kindle4rss, kingkonglive, kingsoft, kinopoisk,
+kinopub, kkbox, kktv, kodi, kodik, konachan, konami, kontur, koolearn, kraken, ku6, kuaidi100,
+kuaikan, kuaishou, kuaiyikeji, kubakuba, kubernetes, kucoin, kugou, kurogames, kuwo, kyodonews,
+lagou, landian, lantern, lanzou, laracasts, lark, lark-global, lastfm, lastpass, launchpad,
+lavteam, le, lenovo, lethalhardcore, letsencrypt, lg, lianjia, liberapay, libgen, librewolf,
+liepin, lifewire, ligastavok, lighter, lihkg, likee, limelight, linakesi, line, linguee,
+linkedin, linotype, linux, linuxdo, lisiku, litv, livejournal, liveperson, lizhi, lkcoffee,
+localbitcoins, localizejs, logitech, londonreal, longbridge, louisvuitton, lowiro, ltn, lumion,
+lysol, madshi, mafengwo, magnit, mailcom, mailru, mailru-group, mainichi, manhuagui, manhuaren,
+manorama, manoto, manus, maocloud, mapbox, marvel, mastercard, masterclass, matrix, matters,
+mcdonalds, mdn, meadjohnson, mediachinesegroup, medium, meduza, mega, megafon, meipian, meitu,
+meituan, meizu, messenger, meta, metabrainz, metacritic, metart, miaomiaozhe, microsoft,
+microsoft-dev, microsoft-pki, midea, mihoyo, mihoyo-cn, mikrotik, mindbox, mindgeek, mindgeek-
+porn, mini, miniso, miraheze, missav, misskey, misskey-universe, mit, mixi, mobile01, mocha,
+modrinth, mogujie, mojang, moji, momo, mongodb, monotype, moonvy, morisawa, mortein, mosmetro,
+motorola, movefree, moxing, mozilla, msi, msn, mts-ru, mubi, mucinex, mudvod, muji, musixmatch,
+mvideo, mxroute, mydirtyhobby, myfonts, myoffice-ru, myradio, mytvsuper, mzed, n26, n3ro,
+narwal, nationalgeographic, naver, nbcuniversal, neowin, netcraze, netcup, netease, netflav,
+netflix, netlify, neuralink, newegg, newgrounds, newscorp, newsmax, nexitally, nexo, nexon,
+nexusmods, nga, nginx, ngrok, nhk, nic-ru, nicegram, niconico, nike, nikkan-gendai, nikke,
+nikkei, nintendo, nist, nixos, nodejs, nodeseek, noip, nordstrom, nordvpn, notion, now,
+nowcoder, npmjs, nudevista, nurofen, nutaku, nvidia, nyaa, nypost, nytimes, oan, oculus, ogury,
+ok, okaapps, okjike, okko, okx, olevod, onedrive, onekey, oneplus, ookla-speedtest, op, openai,
+opencollective, openjsfoundation, openrec, opensourceinsights, openspeedtest, openstreetmap,
+openweather, openwrt, openx, oppo, oracle, oreilly, organicmaps, origin, oschina, oskelly, osu,
+otpbank, oup, overclockers-ru, ozon, pagecdn, panasonic, pandanet, paofuyun, paskoocheh,
+pastebin, patreon, pawchive, paypal, pbs, pccw, pchome, pearson, peppy, perl, perplexity,
+petrochina, pgyer, phoenix, picacg, picsee, pikpak, pinduoduo, pingan, pingcap, pinggy, pingpe,
+pingsx, pinkcore, pinterest, piratebay, pixhost, pixiv, pixnet, playboy, playcover, playstation,
+plex, plutotv, pocketcasts, poe, polocloud, polymer, polyu, polyv, pornhub, pornpros, positive-
+technologies, postimages, pptv, primevideo, private, progress, projectmoon, projectpoi,
+projectsekai, proquest, protonmail, pstorage, ptt, pubg, pubmatic, pugpig, purikonejp, python,
+qcc, qcloud, qianxin, qihoo360, qimao, qingcloud, qingtingfm, qiniu, qixin, qnap, qt, qualcomm,
+quantil, quip, quora, qwant, qweather, radiko, raiffeisenbank, rakuten, rarbg, razer, rb,
+reabble, readthedocs, reagroup, realclear, realitykings, realtype, rebrandly, reddit, redhat,
+redis, redotpay, redtube, regru, remnawave, renren, reurl, reuters, rferl, riot, roblox,
+rockstar, roku, rossiyasegodnya, rostelecom, rsshub, rsshub-3rd, rt, rthk, ruanmei, ruby,
+rubychina, ruleoflaw, rumble, rust, ruten, rutracker, rutube, safepal, sakurafrp, salesforce,
+samsung, sankei, sb, sber, sberbank, scala, scaleflex, scenesource, schoopia, schwab, sci, sci-
+hub, sciencedirect, scmp, scp, seasun, secom, sectigo, segment, segmentfault, sehuatang,
 selectel, sentry, servicepipe, setapp, setn, sf-express, shadowsockscom, shanbay, sharethis,
-shireyishunjian, shopee, shopify, shorturl, showtimeanytime, shuqi, signal, sina, singtaonewscorp,
-sinopec, sitepoint, skillshare, sky, skyeng, skyperfect, slack, slideshare, sling, smartone, smena,
-smtiaojiaoshi, smzdm, snap, snapcraft, snapp, snk, snodehome, softbank, softether, sogou, sohu,
-sokolov, sonemic, sony, sonypictures, soundcloud, soundofhope, sourceforge, sourcehut, soyjakparty,
-spacemail, spaceship, spacex, spankbang, speedtest, spiceworks, spotify, springer, squareup,
-squirrelvpn, sslcom, ssrcloud, st, stackexchange, stackpath, stage1st, standardchartered, starbucks,
-starfieldtech, starplus, startpage, starworld, staticfile, steam, steaminventoryhelper,
-steamunlocked, steemit, sto-express, straitsx, streamable, strepsils, strikingly, stripe, subscene,
-suishouji, sumkoo, suning, supercell, supersonic, surflite, suruga-ya, svp, swag, swift, swisssign,
-sxl, symantec, symantec-pki, synology, t2-ru, taboola, taihe, taikang, tailscale, take-two,
-talkatone, taomee, taptap, target, taylorfrancis, tbank-ru, tcl, teambition, teamspeak, teamviewer,
-technogym, techpowerup, techtimes, ted, telegram, telekom, temp-mail, tencent, tencent-dev,
-tencent-games, tencent-tme, tendcloud, terabox, termux, tesla, test, test-ipv6, tex, tgbus,
-theboringcompany, theguardian, theinitium, thelinuxfoundation, theporndude, thescoregroup, thesun,
-thetimes, thetype, thomsonreuters, threads, tiancity, tianyancha, tidal, tidelift, tiktok, tilda,
-timeweb, tinyurl, tld-!cn, tld-cn, tld-opennic, tld-ru, tmdb, tmtpost, tokyo-sports, tokyo-toshokan,
-tonec, tongcheng, tongfang, tor, torproject, trackernetwork, trae, translatewiki, trello, trustasia,
-trustwallet, trustwave, truyen-hentai, tsquare, tube8, tubi, tumblr, tutanota, tvb, tvdb, tver,
-twca, twilio, twitch, twitter, typekit, typenetwork, typography, uber, ubiquiti, ubisoft, ubuntu,
-ubuntukylin, uc, ucloud, ucoz, udacity, udemy, udn, umeng, unext, unionpay, unity, unitychina,
-uoliv, upai, usersdrive, uu-chat, v2ray, v8, vancl, vanish, vaptcha, veet, vercel, verisign,
-verisign-pki, verizon, vgtime, viber, vilavpn, vimeo, visa, visualarts, viu, vivo, vixengroup, vk,
-vmware, voanews, vodafone, vokino, volcengine, volmoe, volvo, voxmedia, vpngate, vrcdn, vrchat,
-vrzwk, vultr, w3schools, wallhaven, walmart, wanfang, wangsu, wanmei, wantmedia, wargaming, wasu,
-watchout, wbgames, weathercn, webex, webnovel, webtype, weiphone, wenshushu, westerndigital,
-whatsapp, wholefoodsmarket, whoosh, wikidot, wikihow, wikimedia, wildberries, win-extra, win-spy,
-win-update, windsurf, windy, wink, winline, wise, wisekey, wish, wistia, wiwide, wix, wjx, wolai,
-woolite, wordpress, wps, wsj, wwe, wynd, x, x5, xai, xbox, xd, xda, xdty, xedge, xhamster,
-xiaoheihe, xiaohongshu, xiaomi, xiaomi-ai, xiaomi-iot, xiaoyuzhou, ximalaya, xingkongwuxianmedia,
-xingrz, xnxx, xtom, xueersi, xueqiu, xunlei, xvideos, yahoo, yandex, ycombinator, ymtc, ynet,
-ynoproject, yokaverse, yomiuri, yostar, youjizz, youku, youmind, youporn, youquan, youtube, youzan,
-yto-express, yuanbei, yuanfudao, yuewen, yuketang, yundaex, yunfanjiasu, yunlaopo, yy, z-library,
-z3x-team, zaobao, zb, zdns, zee, zeetv, zendesk, zeplin, zhangtao, zhihu, zhimeishe, zhubajie,
-ziroom, zoho, zoom, zotero, zscaler, zte, zto-express, zuoyebang, zynga
+shireyishunjian, shopee, shopify, shorturl, showtimeanytime, shuqi, signal, sina,
+singtaonewscorp, sinopec, sitepoint, skillshare, sky, skyeng, skyperfect, slack, slideshare,
+sling, smartone, smena, smtiaojiaoshi, smzdm, snap, snapcraft, snapp, snk, snodehome, softbank,
+softether, sogou, sohu, sokolov, sonemic, sony, sonypictures, soundcloud, soundofhope,
+sourceforge, sourcehut, soyjakparty, spacemail, spaceship, spacex, spankbang, speedtest,
+spiceworks, spotify, springer, squareup, squirrelvpn, sslcom, ssrcloud, st, stackexchange,
+stackpath, stage1st, standardchartered, starbucks, starfieldtech, starplus, startpage,
+starworld, staticfile, steam, steaminventoryhelper, steamunlocked, steemit, sto-express,
+straitsx, streamable, strepsils, strikingly, stripe, subscene, suishouji, sumkoo, suning,
+supercell, supersonic, surflite, suruga-ya, svp, swag, swift, swisssign, sxl, symantec,
+symantec-pki, synology, t2-ru, taboola, taihe, taikang, tailscale, take-two, talkatone, taomee,
+taptap, target, taylorfrancis, tbank-ru, tcl, teambition, teamspeak, teamviewer, technogym,
+techpowerup, techtimes, ted, telegram, telekom, temp-mail, tencent, tencent-dev, tencent-games,
+tencent-tme, tendcloud, terabox, termux, tesla, test, test-ipv6, tex, tgbus, theboringcompany,
+theguardian, theinitium, thelinuxfoundation, theporndude, thescoregroup, thesun, thetimes,
+thetype, thomsonreuters, threads, tiancity, tianyancha, tidal, tidelift, tiktok, tilda, timeweb,
+tinyurl, tld-!cn, tld-cn, tld-opennic, tld-ru, tmdb, tmtpost, tokyo-sports, tokyo-toshokan,
+tonec, tongcheng, tongfang, tor, torproject, trackernetwork, trae, translatewiki, transtelecom,
+trello, trustasia, trustwallet, trustwave, truyen-hentai, tsquare, tube8, tubi, tumblr,
+tutanota, tvb, tvdb, tver, twca, twilio, twitch, twitter, typekit, typenetwork, typography,
+uber, ubiquiti, ubisoft, ubuntu, ubuntukylin, uc, ucloud, ucoz, udacity, udemy, udn, umeng,
+unext, unionpay, unity, unitychina, uoliv, upai, usersdrive, uu-chat, v2ray, v8, vancl, vanish,
+vaptcha, vatsim, veet, vercel, verisign, verisign-pki, verizon, vgtime, viber, vilavpn, vimeo,
+visa, visualarts, viu, vivo, vixengroup, vk, vmware, voanews, vodafone, vokino, volcengine,
+volmoe, volvo, voxmedia, vpngate, vrcdn, vrchat, vrzwk, vultr, w3schools, wallhaven, walmart,
+wanfang, wangsu, wanmei, wantmedia, wargaming, wasu, watchout, wbgames, weathercn, webex,
+webflow, webnovel, webtype, weiphone, wenshushu, westerndigital, whatsapp, wholefoodsmarket,
+whoosh, wikidot, wikihow, wikimedia, wildberries, win-extra, win-spy, win-update, windsurf,
+windy, wink, winline, wise, wisekey, wish, wistia, wiwide, wix, wjx, wolai, woolite, wordpress,
+wps, wsj, wwe, wynd, x, x5, xai, xbox, xd, xda, xdty, xedge, xhamster, xiaoheihe, xiaohongshu,
+xiaomi, xiaomi-ai, xiaomi-iot, xiaoyuzhou, ximalaya, xingkongwuxianmedia, xingrz, xnxx, xtom,
+xueersi, xueqiu, xunlei, xvideos, yahoo, yandex, ycombinator, ymtc, ynet, ynoproject, yokaverse,
+yomiuri, yostar, youjizz, youku, youmind, youporn, youquan, youtube, youzan, yto-express,
+yuanbei, yuanfudao, yuewen, yuketang, yundaex, yunfanjiasu, yunlaopo, yy, z-library, z3x-team,
+zaobao, zb, zdns, zee, zeetv, zendesk, zeplin, zhangtao, zhihu, zhimeishe, zhubajie, ziroom,
+zoho, zoom, zotero, zscaler, zte, zto-express, zuoyebang, zynga
 ```
 
 #### File checksums
 
 | Dataset | File | SHA256 |
 |---|---|---|
-| Apple / Android | `geoip.dat` | `9a93cdd25bd3434f073e5d3c2d51c38987a5045af06016cf859350cb40ba7be0` |
-| Apple / Android | `geosite.dat` | `fcb76cadea848965ccfc15a1648370029f8e2272a63bc2c4e6f6258673c2d048` |
-| Windows / Linux | `geoip.dat` | `391b522361c52804e486a98b53d97f3d9c1d3e4e4217bb34954774a0b456b9fd` |
-| Windows / Linux | `geosite.dat` | `282b6613f2a09e2c5b2ba357808abb7bb697f7f5c6cc957d8e5dc92bdc27fbbf` |
+| Apple / Android | `geoip.dat` | `38f24252fc6d355e45bf9f96ee5a4b86bbc0afe48e36527a3924d0025aa9c5ce` |
+| Apple / Android | `geosite.dat` | `bcf9684e9854b59c7ef901c368e1fbee609d4fa3d6075776d59778fca5fdfd9f` |
+| Windows / Linux | `geoip.dat` | `9dc8e7de8db8300ce27b606f4a30632265713d2f33bcc568c0d2c44c825c8687` |
+| Windows / Linux | `geosite.dat` | `65ce12cab5027d4cdc96df194315d3ab819af47ebf071430ae9f283b88561d93` |
 
 ---
 
@@ -1310,7 +1402,7 @@ Leave them out and you get plain WireGuard — the app and the core behave exact
 
 - **IPv6 endpoints** are supported, written the standard way: `[2606:4700:d0::a29f:c001]:2408`.
 
-- **`keepAlive`** (seconds) — persistent keepalive. Set it if your clients are behind NAT: without it the translation expires and the tunnel goes quiet in one direction.
+- **`keepAlive`** (seconds) — persistent keepalive. Starting with Android654, Windows/Linux425, Apple505 and SMProxy Lite7, the client uses 25 seconds when the field is absent. Explicit values, including `0` to disable it and supported AmneziaWG ranges, are preserved. The default is added only to the runtime configuration at tunnel startup.
 
 - **MTU in the config controls what the client sends.** What the server sends is set by the MTU of the `wg0` interface on the node — configure both, otherwise a path that can't carry full-size packets will pass the handshake and then stall.
 
@@ -1326,6 +1418,7 @@ Leave them out and you get plain WireGuard — the app and the core behave exact
 | `smproxy://add/<https URL> · add/<base64 URL>` | Same, as a path |
 | `smproxy://crypt1/<base64 AES-GCM of the encrypted URL>` | Add an encrypted subscription link (URL hidden) |
 | `smproxy://addhw/<base64 AES-GCM {"u":url,"h":hwid}>` | Device-bound subscription — works only on the device with a matching HWID; on others: “link belongs to another device”. |
+| `smproxy://addhw/crypt2/<payload>` | Device-bound crypt2 link; requires updated clients, see [compatibility](#addhw-crypt2). |
 | `smproxy://import/<data>` | Auto-detect and import: a subscription URL, a server link (vless://, wireguard://, …), base64 of either, or a raw WireGuard/AmneziaWG .conf (INCY form) |
 | `smproxy://onadd/<url>` | Short form of routing/onadd/<url> — download a routing profile from the URL and activate it (INCY form) |
 | `smproxy://connect · open` | Connect to the selected server (INCY form) |
@@ -1333,7 +1426,7 @@ Leave them out and you get plain WireGuard — the app and the core behave exact
 | `smproxy://toggle` | Toggle the tunnel |
 | `smproxy://status` | Just open the app |
 
-Encryption uses a shared AES-256-GCM key; `addhw` binds a link to a single device (anti-sharing). Tapping a link goes through the deep-link handler; pasting into the add form accepts the same forms.
+crypt1 uses a shared AES-256-GCM key; crypt2 uses the published public key. `addhw` binds a link to a matching device HWID. Tapping a link goes through the deep-link handler; pasting into the add form accepts the same forms.
 
 **Other clients' links, pasted or scanned.** The forms above are accepted with **any scheme** when the link is pasted into the add form or scanned with the in-app camera: `happ://add/<url>`, `incy://import/<data>`, `v2raytun://import/<url>`, `streisand://import/<url>`, `<anything>://install-sub?url=…`, `sub://<base64 url>` (Shadowrocket). Encrypted links of other clients (`happ://crypt4/`, `incy://crypt1/`) cannot be decoded — the app says so. The app does **not** claim `happ://` / `incy://` system-wide on Android, iOS or macOS; on Windows and Linux it registers them only when no other handler is installed, so an installed Happ or INCY keeps its links.
 
@@ -1378,16 +1471,18 @@ Paste a HWID to send the message to exactly one device — useful when you are w
 
 ## Link generators
 
-Ready-made tools on the website: no registration, everything is computed in the browser.
+Ready-made tools on the website: no registration required. Local formats run in the browser; crypt1 and device binding use the API.
 
 | Tool | What it does |
 |---|---|
 | [WireGuard / AmneziaWG link](https://smproxy.io/wireguard-link.html) | A `.conf` file → a `wireguard://` link ready to serve in a subscription |
 | [Routing builder](https://smproxy.io/routing-link.html) | Builds a routing profile from plain fields: JSON, an `smproxy://routing/onadd/…` link and a QR code — no hand-written JSON |
-| [Encrypted link](https://smproxy.io/link-crypto.html) | Hides the real subscription address inside an `smproxy://crypt1/…` link |
+| [Encrypted link](https://smproxy.io/link-crypto.html) | Creates `smproxy://crypt1/…` or locally encrypted `smproxy://crypt2/…` links |
 | [Device-bound link](https://smproxy.io/link-hwid.html) | Binds a subscription to one device — it opens only there |
 
-The same operations are available as an API, see [Provider portal](provider-portal.md).
+The website generators let you choose **crypt1** or **crypt2** when encrypting. **crypt1 remains selected by default** and calls the existing SMProxy API. **crypt2 encrypts locally in your browser** with the published public key; the input is not uploaded. This choice is available in the encrypted-link, Base64 and WireGuard/AmneziaWG generators. Device-bound `addhw` generation still uses its existing API. crypt2 requires Android/Android TV build 596+, Windows/Linux 2.0.21 (373)+ or Apple 3.0.45 (460)+. See [crypt2 format and examples](deep-links-smproxy.md#crypt2-local-public-key-encryption).
+
+The existing crypt1 and device-binding APIs are documented in [Provider portal](provider-portal.md).
 More about profiles in [Routing profiles](routing-profiles.md).
 
 ---
@@ -1400,12 +1495,12 @@ registration, the server is public.
 
 ### Connect in one command
 
-The server address is `https://provider.smproxy.io/mcp`.
+The server address is `https://provider.smproxy.io/provider/mcp?lang=en`.
 
 === "Claude Code"
 
     ```bash
-    claude mcp add --transport http smproxy-docs https://provider.smproxy.io/mcp
+    claude mcp add --transport http smproxy-docs "https://provider.smproxy.io/provider/mcp?lang=en"
     ```
 
 === "Claude Desktop"
@@ -1417,7 +1512,7 @@ The server address is `https://provider.smproxy.io/mcp`.
       "mcpServers": {
         "smproxy-docs": {
           "command": "npx",
-          "args": ["-y", "mcp-remote", "https://provider.smproxy.io/mcp"]
+          "args": ["-y", "mcp-remote", "https://provider.smproxy.io/provider/mcp?lang=en"]
         }
       }
     }
@@ -1430,7 +1525,7 @@ The server address is `https://provider.smproxy.io/mcp`.
     ```json
     {
       "mcpServers": {
-        "smproxy-docs": { "url": "https://provider.smproxy.io/mcp" }
+        "smproxy-docs": { "url": "https://provider.smproxy.io/provider/mcp?lang=en" }
       }
     }
     ```
@@ -1442,7 +1537,7 @@ The server address is `https://provider.smproxy.io/mcp`.
     ```json
     {
       "servers": {
-        "smproxy-docs": { "type": "http", "url": "https://provider.smproxy.io/mcp" }
+        "smproxy-docs": { "type": "http", "url": "https://provider.smproxy.io/provider/mcp?lang=en" }
       }
     }
     ```
@@ -1454,7 +1549,7 @@ The server address is `https://provider.smproxy.io/mcp`.
     ```toml
     [mcp_servers.smproxy-docs]
     command = "npx"
-    args = ["-y", "mcp-remote", "https://provider.smproxy.io/mcp"]
+    args = ["-y", "mcp-remote", "https://provider.smproxy.io/provider/mcp?lang=en"]
     ```
 
 === "Windsurf"
@@ -1464,7 +1559,7 @@ The server address is `https://provider.smproxy.io/mcp`.
     ```json
     {
       "mcpServers": {
-        "smproxy-docs": { "serverUrl": "https://provider.smproxy.io/mcp" }
+        "smproxy-docs": { "serverUrl": "https://provider.smproxy.io/provider/mcp?lang=en" }
       }
     }
     ```
@@ -1479,7 +1574,60 @@ Restart your editor after connecting.
 | `get_page` | One page in full, as Markdown |
 | `list_pages` | Table of contents: every page with its section and description |
 
-The default language is Russian; pass `lang=en` for English.
+### Choose the documentation language
+
+Select the default documentation language in the MCP server URL:
+
+- English: `https://provider.smproxy.io/provider/mcp?lang=en`
+- Russian: `https://provider.smproxy.io/provider/mcp?lang=ru`
+
+Example connection using English documentation:
+
+```sh
+claude mcp add --transport http smproxy-docs "https://provider.smproxy.io/provider/mcp?lang=en"
+```
+
+For Russian documentation, replace `lang=en` with `lang=ru`.
+In other MCP clients, use the selected URL in the existing HTTP server URL field.
+For an existing connection, update its URL in the client settings and reconnect.
+
+The URL language is used when `search_docs`, `get_page`, or `list_pages` is called
+without a `lang` argument, or with an empty/null argument. Override it for one call
+by providing a tool argument: for example, `"lang":"ru"` overrides `?lang=en`.
+With no URL language and no tool language argument, the default is Russian.
+
+Priority: tool argument `lang` → URL parameter `lang` → URL alias `l` → Russian.
+An empty URL `lang` falls back to `l`. Supported values are `ru` and `en`;
+an unknown non-empty URL value falls back to Russian.
+The short form `?l=en` is supported, but use `?lang=en` in documentation examples.
+
+Language is resolved independently for every HTTP request. Clients must preserve
+the URL query string for subsequent MCP requests. Search queries can be written
+in Russian or English regardless of the response language.
+If a page has no translation in the selected language, the available version is
+returned; `get_page` marks this fallback in a response comment.
+This setting selects the documentation language, not the AI assistant's reply language.
+
+Opening the endpoint in a browser returns HTTP405 with connection instructions:
+it is an HTTP MCP endpoint, not an HTML page. Use an MCP client that sends JSON-RPC
+requests over POST.
+
+Example tool call overriding the URL default for a single request:
+
+```json
+{
+  "jsonrpc": "2.0",
+  "id": 1,
+  "method": "tools/call",
+  "params": {
+    "name": "get_page",
+    "arguments": {
+      "path": "settings/provider-support",
+      "lang": "en"
+    }
+  }
+}
+```
 
 ### What to ask
 
@@ -1739,6 +1887,7 @@ If several are provided, the **HTTP header** takes priority. You get your Provid
 
 | Capability | Keys and purpose |
 |---|---|
+| App settings | `s-settings` — all keys, including autostart/autoconnect. [Contract and complete registry](provider-settings.md). |
 | Provider bypass and DNS | `s-fragment`, `s-noise`, `s-noises`, `s-resolve`, `s-dns`; compatible `fragmentation-*`, `noises-*`, `server-address-resolve-*`. User-selected local settings do not require a Provider ID. |
 | Migration and fallbacks | `new-url`, `new-domain`, `fallback-url`, `fallback-domains`. Migration requires the active provider identifier in the response. |
 | Provider buttons | `s-siteurl`, `s-sitename`, `s-tgbot`, `x-tgbot` — website and Telegram. |
@@ -1768,7 +1917,7 @@ If several are provided, the **HTTP header** takes priority. You get your Provid
 | `s-reconnect-on-update` | Reconnect after updating the connected server; overrides the local setting. |
 | `s-reality-disable-pq` | REALITY ML-KEM compatibility setting. |
 | `geoipurl`, `geositeurl` | Geo database sources from subscription responses. |
-| Local appearance | User-selected theme, text sizes, density and spacing. Only provider-supplied `s-fonts` / `s-layout` overrides need an active Provider ID. |
+| Local appearance | User-selected theme, text sizes, density and spacing. Only provider-supplied `s-fonts` / `s-layout` / `s-actions` overrides need an active Provider ID. |
 
 Active Provider ID status is checked for the particular subscription. Unknown or inactive IDs do not authorize provider overrides; importing and connecting still work. Fields with inactive-provider clearing lose their old values; other fields follow their individual documented behavior.
 
@@ -1951,7 +2100,7 @@ From Apple 3.0.7 (392), Android 524 and Windows/Linux 273, server-link import pr
 
 For links that were already imported, update the subscription after installing the new app. Reimport a standalone server link to rebuild its stored configuration. Export still uses the original server link when available.
 
-Only parameters supported by the bundled core can be used. Removed `allowInsecure`, external Shadowsocks plugins and obsolete mKCP seed/header layouts are not enabled by importing their names. From Apple 3.0.8 (393), Android 525 and Windows/Linux 274, `support-x25519mlkem768=true` in a VLESS link is mapped to `realitySettings.disablePq=false` and takes precedence over subscription/client PQ defaults. The URI parameter itself is not an Xray JSON field. TLS key shares, VLESS Encryption and REALITY ML-DSA verification are separate mechanisms.
+Only parameters supported by the bundled core can be used. Generic TLS `allowInsecure`, external Shadowsocks plugins and obsolete mKCP seed/header layouts are not enabled by importing their names. Explicit certificate-verification opt-out is supported only for AnyTLS and Hysteria 2. From Apple 3.0.8 (393), Android 525 and Windows/Linux 274, `support-x25519mlkem768=true` in a VLESS link is mapped to `realitySettings.disablePq=false` and takes precedence over subscription/client PQ defaults. The URI parameter itself is not an Xray JSON field. TLS key shares, VLESS Encryption and REALITY ML-DSA verification are separate mechanisms.
 
 ### REALITY per-server PQ requirement (Apple 3.0.8 / Android 525 / desktop 274)
 
@@ -2084,7 +2233,7 @@ Density: `compact`, `normal` (default), or `comfortable`. Selecting a preset res
 | `card-padding-x` | 6–24 | 6 / 10 / 16 | Left and right padding inside the subscription header |
 | `card-padding-y` | 0–16 | 0 / 2 / 8 | Top and bottom padding inside the subscription header |
 | `info-gap` | 0–12 | 0 / 1 / 6 | Space between contact, traffic, expiry and update-time rows |
-| `server-padding-y` | 2–16 | 4 / 9 / 12 | Padding inside each server row above and below its name/protocol |
+| `server-padding-y` | 2–16 | Android: 4 / 9 / 12; Apple 449+ / Windows/Linux 343+: 2 / 4 / 12 | Padding inside each server row above and below its name/protocol |
 | `server-gap` | 0–12 | 0 / 6 / 8 | Additional spacing between server rows |
 | `card-gap` | 0–24 | 6 / 10 / 16 | Additional spacing between subscription cards |
 
@@ -2233,3 +2382,1113 @@ These are suffixes within the private user URL, not paths to append at the domai
 - [Marzban (7f396db)](https://github.com/Gozargah/Marzban/blob/7f396db3e703d71a28060bc9ce4a532ec64cb1f4/app/routers/subscription.py)
 - [PasarGuard (2b75db1)](https://github.com/PasarGuard/panel/blob/2b75db15cb0019a00252c59f9d1c34e6082a121f/app/operation/subscription.py)
 - [Hiddify (704e640)](https://github.com/hiddify/Hiddify-Panel/blob/704e64035b84253613ad44c8314afc3fd69cf395/hiddifypanel/panel/user/user.py)
+
+## WireGuard / AmneziaWG URI-shaped links
+
+Android 573, Apple 439 and Windows/Linux 332 also accept `amneziawg://PRIVATE_KEY@host:port?publickey=PUBLIC_KEY&address=10.0.0.2%2F32#Name` and the equivalent `wireguard://`, `awg://` and `wg://` forms. Percent-encode keys, query values and the name; the default port is 51820. This is an additional format: existing Base64 `.conf` links remain supported.
+
+The URI is normalized through the same `.conf` parser. Supported fields include `publickey`, `presharedkey`, `address`, `dns`, `mtu`, `allowedips`, `keepalive`/`persistentkeepalive`; AWG options `jc`, `jmin`, `jmax`, `s1`–`s4`, `h1`–`h4` (including ranges), `headerprotectionkey`, `contentpaddingaddition`, the rekey/reject/keepalive timers, `maxhandshakeattempts`, `i1`–`i5`, `disablecookies` and `randomtrailers`. Query field names are case-insensitive; hyphen/underscore spelling variants normalize to the same field. IPv6 endpoints are supported. The existing `.conf` option rules apply. Native Amnezia WG/AWG containers are described below.
+
+
+## Native Amnezia containers
+
+Starting with Android 574, Apple 440 and Windows/Linux 334, WG/AmneziaWG imports also accept native Amnezia JSON containers packed as **Base64URL(uint32 big-endian uncompressed size + zlib(JSON))** (Qt `qCompress`). The same container is recognized for `vpn://`, `wireguard://`, `amneziawg://`, `awg://` and `wg://`; this is content-based decoding, not a special case limited to `vpn://`. A Base64-encoded uncompressed JSON container is accepted too. Existing plain Base64 `.conf` links and URI-shaped links continue to work.
+
+The importer selects the container named by `defaultContainer`, reads `awg.last_config` or `wireguard.last_config` (JSON string or object), and extracts its `config` INI text. A direct INI string in `last_config` is accepted. The original configuration goes through the existing WG/AWG parser, preserving its keys, ranges and obfuscation fields; `description` supplies the name unless the link has a `#Name` fragment. An unsupported selected container is rejected rather than silently selecting another VPN. This support covers WG/AWG payloads; it does not add OpenVPN or other unsupported native protocols.
+
+The compressed input is limited to 1 MiB of Base64 text and 4 MiB after decompression. Invalid size, corrupted zlib data and containers without a complete `[Interface]`/`[Peer]` configuration are rejected. Outer SMProxy encrypted links, Base64 wrappers and QR import continue through the same import pipeline.
+
+
+<a id="crypt2"></a>
+
+<a id="addhw-crypt2"></a>
+
+## Device-bound crypt2 links (addhw)
+
+**Supported by Android / Android TV 597+, Apple 461+, Windows / Linux 374+. Android and desktop builds are published; Apple 461 is uploaded to App Store Connect; TestFlight availability and store release depend on Apple review.** Earlier clients must use the legacy crypt1 form. Ordinary crypt2 links have their separate, earlier minimum versions below.
+
+- Legacy/default: `smproxy://addhw/<crypt1-payload>` — unchanged.
+- New: `smproxy://addhw/crypt2/<crypt2-payload>`.
+- Updated clients also accept explicit `smproxy://addhw/crypt1/<crypt1-payload>`; use the legacy form when supporting older clients.
+- The legacy `smartvpn://` scheme accepts the same forms. Foreign schemes do not unlock HWID links.
+
+Encrypt the UTF-8 JSON **object** `{"u":"https://example.com/sub/abc","h":"DEVICE_HWID"}`. `u` must be an HTTP(S) subscription URL; `h` is the HWID shown by SMProxy on the target device. The crypt2 payload uses exactly the public key/envelope documented below, without a nested `smproxy://crypt2/` prefix inside the payload.
+
+The client decrypts first, checks the HWID case-insensitively, then imports the URL through the existing device-bound path. A wrong HWID, invalid JSON/URL or failed authentication tag is rejected; there is no unbound fallback. Import via clicking, QR and pasting follows the same check. This is a client-side binding, not server-side authentication.
+
+For local generation, pass `JSON.stringify({u: url, h: hwid})` to the published crypt2 encoder, then replace only its leading `smproxy://crypt2/` with `smproxy://addhw/crypt2/`. Do not encrypt the subscription URL alone: the binding requires both fields.
+
+### HWID generator API
+
+`POST https://provider.smproxy.io/public/hwid-link` — no authentication; JSON and form-urlencoded are supported.
+
+| Request field | Required | Meaning |
+|---|---|---|
+| `url` | Yes | HTTP(S) subscription URL. |
+| `hwid` | Yes | Target SMProxy device HWID. |
+| `type` | No | `crypt1` or `crypt2`; defaults to **crypt1**. |
+
+Default request: `{"url":"https://example.com/sub/abc","hwid":"DEVICE_HWID"}`.
+
+Default response:
+
+```json
+{"type":"crypt1","link":"smproxy://addhw/<payload>","cryptedPart":"<payload>"}
+```
+
+For crypt2:
+
+```sh
+curl -X POST https://provider.smproxy.io/public/hwid-link \
+  -H 'Content-Type: application/json' \
+  -d '{"url":"https://example.com/sub/abc","hwid":"DEVICE_HWID","type":"crypt2"}'
+```
+
+```json
+{"type":"crypt2","link":"smproxy://addhw/crypt2/<payload>","cryptedPart":"<payload>"}
+```
+
+```sh
+curl -X POST https://provider.smproxy.io/public/hwid-link \
+  --data-urlencode 'url=https://example.com/sub/abc' \
+  --data-urlencode 'hwid=DEVICE_HWID' \
+  --data-urlencode 'type=crypt2'
+```
+
+`type` in the response identifies the encryption actually used. `cryptedPart` is only the encrypted JSON, without `addhw/` or `crypt2/`. Use `link` unchanged for import/QR. Invalid type returns HTTP 400. The website [HWID generator](https://smproxy.io/link-hwid.html) also has a type selector, defaulting to crypt1.
+
+## crypt2: local public-key encryption
+
+Available from Apple (iOS, macOS, tvOS) **3.0.45 (460)**, Android / Android TV **3.0.1 (596)** and Windows / Linux **2.0.21 (373)**. Older clients do not support `crypt2`; use `crypt1` for those versions. Existing `crypt1` links and the current API remain compatible.
+
+A panel or provider can generate `crypt2` entirely locally with the public key below. There is no API call, registration or Provider ID requirement for encryption/import. Provider-gated metadata retains its normal active-Provider-ID requirements after decryption.
+
+- Import / QR: `smproxy://crypt2/<payload>` (legacy `smartvpn://crypt2/` also accepted).
+- Encrypted response-header or body-metadata value: `crypt2/<payload>`; `crypt2:<payload>` is also accepted for metadata.
+- Routing: `smproxy://routing/onadd/crypt2/<payload>`; encrypt the routing JSON or source URL as the plaintext.
+- The plaintext is the original UTF-8 value, not its Base64 representation. Subscription URLs, supported individual server links, lists and routing payloads follow the same import checks as `crypt1`.
+- Encrypted subscriptions retain the same hidden-URL/config behavior as `crypt1`, including backup and TV transfer. This is independent of the existing provider-authorized `hide-settings: 0` override.
+
+### Public key
+
+Save this complete SPKI PEM as `crypt2-public.pem`. It is safe to distribute; **do not generate your own replacement key pair**: clients need the matching private key. Key ID: `b9e3c20a4eaedb4d` (first eight raw bytes of SHA-256 of the DER SPKI).
+
+```pem
+-----BEGIN PUBLIC KEY-----
+MIIBojANBgkqhkiG9w0BAQEFAAOCAY8AMIIBigKCAYEA0er4HtHHZXM0LV3XUyoi
+26NdshuR/ypxRQpFGpwBXI6l4VWr6Leln+VG16OH1FaHLNhrSX3bPTlEi0ZsLiH1
+D3WQsi7pFJsYl3/zBXHo/ExEfbJDcHWL+iW/xw2W5vCfAikKH0Rcikc4UpwE0Isp
+v7PiAMHsBEBz6ymFIW8XGeWEJk/m9y3ve+TalimHXukQSiR9TrdRCHaoihi+PvxS
+QZt0CVmiaLye3kEeZ0cP6SP8DQVA3FOLmrhv9Q9zoEn9w2bMFsZlpSQ4+sO9ekFJ
+yv9lTc5vXATlNqrWw+yPlJFK9x6mRslVwfG8w6KfsEts2ywRgGifX/aWjGYBZ02K
+6anJIAnr9EfXe/lzN5+mRfWGeR8cPO8tXB3RGrvpFfsL8v//xGoYAr38m93CIDIT
+UQd3LvFgTo9xh1PAaSpQAziZZznPADqhH0SvYNbnWumbpGdk/yZjvxSsZfriavf3
+4qIgAxdLrdXVp98f7cXiRR95bhoCPRyS+QaRZAP/pGlbAgMBAAE=
+-----END PUBLIC KEY-----
+```
+
+Only the public key is published here. The matching private key is embedded in the clients and must not be included in panel examples. This enables local encryption without distributing the decryption key to panel code; it does not make a client-held private key impossible to extract, and encryption does not authenticate the provider.
+
+### Exact interoperable format
+
+1. Generate a fresh random 32-byte AES key and a fresh random 12-byte nonce for every encryption.
+2. Encrypt the AES key with RSA-3072 OAEP: digest **SHA-256**, MGF1 digest **SHA-256**, empty label. The wrapped key is exactly 384 bytes. Do not use OAEP's SHA-1 defaults.
+3. Encrypt the original UTF-8 text with AES-256-GCM, that key and nonce, a 16-byte tag and the exact 14-byte ASCII additional authenticated data `SMProxy crypt2` (no newline/NUL).
+4. Concatenate **raw bytes**: `keyId[8] || wrappedKey[384] || nonce[12] || ciphertext[N] || tag[16]`. Total: `N + 420` bytes. Key ID is bytes `b9 e3 c2 0a 4e ae db 4d`, not its hexadecimal ASCII spelling.
+5. Encode with URL-safe Base64 without padding and prefix with `smproxy://crypt2/` for an import link or `crypt2/` for a metadata value. Clients also accept standard Base64 and padding. Do not percent-encode or Base64-wrap the plaintext before encryption.
+
+Never reuse the AES key/nonce. Unknown key IDs, malformed or modified envelopes, failed OAEP/GCM validation and invalid UTF-8 are rejected. Generated links are intentionally different on each invocation; compare their decrypted plaintext, not byte-for-byte ciphertext. `crypt2` is not a signature.
+
+### Local encryption examples
+
+All examples below read only `crypt2-public.pem`, print a complete import link and require no private key or network request. For a metadata value replace the leading `smproxy://crypt2/` with `crypt2/`; for routing append that value after `smproxy://routing/onadd/`.
+
+### Node.js (standard library)
+
+```javascript
+// Node.js standard library; reads only the public key.
+const crypto = require('node:crypto');
+const fs = require('node:fs');
+function encryptCrypt2(text, publicPem) {
+  const publicKey = crypto.createPublicKey(publicPem);
+  const spki = publicKey.export({ type: 'spki', format: 'der' });
+  const keyId = crypto.createHash('sha256').update(spki).digest().subarray(0, 8);
+  const key = crypto.randomBytes(32), nonce = crypto.randomBytes(12);
+  const wrapped = crypto.publicEncrypt({ key: publicKey, padding: crypto.constants.RSA_PKCS1_OAEP_PADDING, oaepHash: 'sha256' }, key);
+  if (wrapped.length !== 384) throw new Error('SMProxy crypt2 requires its RSA-3072 public key');
+  const cipher = crypto.createCipheriv('aes-256-gcm', key, nonce);
+  cipher.setAAD(Buffer.from('SMProxy crypt2', 'utf8'));
+  const body = Buffer.concat([cipher.update(text, 'utf8'), cipher.final()]);
+  return 'smproxy://crypt2/' + Buffer.concat([keyId, wrapped, nonce, body, cipher.getAuthTag()]).toString('base64url');
+}
+module.exports = { encryptCrypt2 };
+if (require.main === module) {
+  if (process.argv.length !== 4) throw new Error('Usage: node encrypt-crypt2.js crypt2-public.pem "https://example.com/sub/abc"');
+  console.log(encryptCrypt2(process.argv[3], fs.readFileSync(process.argv[2], 'utf8')));
+}
+```
+
+```sh
+node encrypt-crypt2.js crypt2-public.pem "https://example.com/sub/abc"
+```
+
+### Python 3 + cryptography
+
+```python
+# pip install cryptography
+import base64, hashlib, os, sys
+from cryptography.hazmat.primitives import hashes, serialization
+from cryptography.hazmat.primitives.asymmetric import padding
+from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+
+def encrypt_crypt2(text, public_pem):
+    public = serialization.load_pem_public_key(public_pem)
+    spki = public.public_bytes(serialization.Encoding.DER, serialization.PublicFormat.SubjectPublicKeyInfo)
+    kid = hashlib.sha256(spki).digest()[:8]
+    key, nonce = os.urandom(32), os.urandom(12)
+    wrapped = public.encrypt(key, padding.OAEP(mgf=padding.MGF1(hashes.SHA256()), algorithm=hashes.SHA256(), label=None))
+    if len(wrapped) != 384:
+        raise ValueError('SMProxy crypt2 requires its RSA-3072 public key')
+    sealed = AESGCM(key).encrypt(nonce, text.encode('utf-8'), b'SMProxy crypt2')
+    payload = base64.urlsafe_b64encode(kid + wrapped + nonce + sealed).decode().rstrip('=')
+    return 'smproxy://crypt2/' + payload
+
+if __name__ == '__main__':
+    if len(sys.argv) != 3:
+        sys.exit('Usage: python encrypt-crypt2.py crypt2-public.pem "https://example.com/sub/abc"')
+    with open(sys.argv[1], 'rb') as f:
+        print(encrypt_crypt2(sys.argv[2], f.read()))
+```
+
+```sh
+python -m pip install cryptography
+python encrypt-crypt2.py crypt2-public.pem "https://example.com/sub/abc"
+```
+
+### Go (standard library)
+
+```go
+package main
+
+import (
+    "crypto/aes"
+    "crypto/cipher"
+    "crypto/rand"
+    "crypto/rsa"
+    "crypto/sha256"
+    "crypto/x509"
+    "encoding/base64"
+    "encoding/pem"
+    "fmt"
+    "io"
+    "os"
+)
+
+func encryptCrypt2(text string, publicPEM []byte) (string, error) {
+    block, _ := pem.Decode(publicPEM)
+    if block == nil { return "", fmt.Errorf("invalid public key") }
+    parsed, err := x509.ParsePKIXPublicKey(block.Bytes)
+    if err != nil { return "", err }
+    public, ok := parsed.(*rsa.PublicKey)
+    if !ok || public.Size() != 384 { return "", fmt.Errorf("RSA-3072 public key required") }
+    kid := sha256.Sum256(block.Bytes)
+    key, nonce := make([]byte, 32), make([]byte, 12)
+    if _, err = io.ReadFull(rand.Reader, key); err != nil { return "", err }
+    if _, err = io.ReadFull(rand.Reader, nonce); err != nil { return "", err }
+    wrapped, err := rsa.EncryptOAEP(sha256.New(), rand.Reader, public, key, nil)
+    if err != nil { return "", err }
+    blockCipher, err := aes.NewCipher(key)
+    if err != nil { return "", err }
+    gcm, err := cipher.NewGCM(blockCipher)
+    if err != nil { return "", err }
+    out := append([]byte{}, kid[:8]...)
+    out = append(out, wrapped...)
+    out = append(out, nonce...)
+    out = gcm.Seal(out, nonce, []byte(text), []byte("SMProxy crypt2"))
+    return "smproxy://crypt2/" + base64.RawURLEncoding.EncodeToString(out), nil
+}
+
+func main() {
+    if len(os.Args) != 3 { panic("Usage: go run encrypt-crypt2.go crypt2-public.pem URL") }
+    public, err := os.ReadFile(os.Args[1]); if err != nil { panic(err) }
+    link, err := encryptCrypt2(os.Args[2], public); if err != nil { panic(err) }
+    fmt.Println(link)
+}
+```
+
+```sh
+go run encrypt-crypt2.go crypt2-public.pem "https://example.com/sub/abc"
+```
+
+### PHP 8.5+ + OpenSSL
+
+```php
+<?php
+// PHP 8.5+ with OpenSSL: the final parameter explicitly selects OAEP SHA-256.
+function encryptCrypt2(string $text, string $publicPem): string {
+    $public = openssl_pkey_get_public($publicPem);
+    if ($public === false) throw new RuntimeException('Invalid public key');
+    $details = openssl_pkey_get_details($public);
+    if ($details === false || $details['type'] !== OPENSSL_KEYTYPE_RSA || $details['bits'] !== 3072) {
+        throw new RuntimeException('RSA-3072 public key required');
+    }
+    $spki = base64_decode(preg_replace('/-----[^-]+-----|\s/', '', $details['key']), true);
+    $kid = substr(hash('sha256', $spki, true), 0, 8);
+    $key = random_bytes(32); $nonce = random_bytes(12);
+    if (!openssl_public_encrypt($key, $wrapped, $public, OPENSSL_PKCS1_OAEP_PADDING, 'sha256')) {
+        throw new RuntimeException('RSA encryption failed');
+    }
+    $body = openssl_encrypt($text, 'aes-256-gcm', $key, OPENSSL_RAW_DATA, $nonce, $tag, 'SMProxy crypt2', 16);
+    if ($body === false) throw new RuntimeException('AES encryption failed');
+    return 'smproxy://crypt2/' . rtrim(strtr(base64_encode($kid . $wrapped . $nonce . $body . $tag), '+/', '-_'), '=');
+}
+if ($argc !== 3) throw new RuntimeException('Usage: php encrypt-crypt2.php crypt2-public.pem URL');
+echo encryptCrypt2($argv[2], file_get_contents($argv[1])) . PHP_EOL;
+```
+
+```sh
+php encrypt-crypt2.php crypt2-public.pem "https://example.com/sub/abc"
+```
+
+PHP before 8.5 cannot select the required OAEP digest with this built-in function: use a library with explicit OAEP SHA-256/MGF1 SHA-256 support instead of changing the padding. [PHP API reference](https://www.php.net/manual/en/function.openssl-public-encrypt.php).
+
+<a id="plain-vless"></a>
+
+## VLESS without TLS
+
+From Apple **3.0.46 (462)**, Android / Android TV **598**, and Windows / Linux **2.0.23 (375)**, SMProxy accepts VLESS configurations with `security=none` and `encryption=none` for public IP addresses and domains as well as private endpoints. This restores compatibility with existing providers' plain VLESS configurations; there is no extra switch or subscription header.
+
+The supplied connection settings are preserved: SMProxy does not automatically add TLS, REALITY or VLESS Encryption. TLS certificate verification and the requirements of transports such as XDrive remain unchanged. Existing saved plain VLESS configurations can be used after updating the application; the subscription does not need to be recreated for this core compatibility change.
+
+## Visual metadata examples
+
+Browser-rendered desktop component screenshots in dark/light themes and complete response-header snippets: [subscription metadata visual examples](https://docs.smproxy.io/en/dev-docs/subscription-metadata/#visual-examples). Covers title/contact links/usage, announce, banners and colors, Telegram-only/site-only/combined renewal, actual expiry, fonts and density. Renewal accepts `sub-expire-button-link-site`, `sub-expire-button-link-tg`, or both; do not omit Telegram from examples. `sub-expire:1` is not proof that the expiry timestamp has passed.
+
+
+# Provider-controlled app settings
+
+Corrected scope separation: Android615, Apple3.0.50(475), Windows/Linux2.0.35(387). Older clients may ignore keys they do not recognize. Store availability is independent of this contract.
+`s-settings` is an optional subscription response header containing a JSON object. **Every setting requires an active Provider ID** supplied in the same response (`s-providerid`, compatible `providerid`). An unknown or inactive ID cannot change settings.
+
+```http
+s-providerid: YOUR_PROVIDER_ID
+s-settings: {"version":1,"settings":{"autoConnect":true,"launchAtLogin":true,"launchAtBoot":true,"autoConnectOnWifi":true,"autoConnectOnMobile":false,"theme":"dark"}}
+```
+
+## Application and precedence
+
+- The command applies when the **selected subscription** is loaded/refreshed; on a fresh installation without a selected server, the first subscription is eligible. Refreshing another subscription does not change global settings.
+- This saves user preferences; it does not lock the settings interface. The user can edit them. The next response from the selected active provider can set explicitly listed values again. Deactivating the Provider ID blocks new writes but does not reset preferences already saved.
+- An omitted header, omitted key or JSON `null` **changes nothing**. `false`, `0` and a permitted empty string are explicit values. JSON booleans are `true`/`false`, not strings or numeric flags.
+- HTTP takes precedence over a same-name `#s-settings: {...}` body line, including a whole-list Base64 subscription. Existing encrypted metadata values `crypt1/…` and `crypt2/…` are supported. Do not Base64-wrap the JSON itself.
+- Limit: 32768 UTF-8 bytes after decryption, single-line JSON without CR/LF; strings are limited to 4096 bytes. Unknown keys are ignored. An invalid type or value of a known key rejects the entire command before preference writes. Settings unsupported by the platform are not applied.
+- Core parameters take effect on the next connection. This does not bypass manual VPN disconnection or force an immediate reconnect. On Android the UI process writes settings; a background VPN-process subscription refresh alone does not apply `s-settings`.
+- Autostart: `launchAtBoot` is Android-only; `launchAtLogin` is Windows/Linux/macOS. Starting an app at OS boot is unavailable on iOS/iPadOS/tvOS. VPN consent, login-item approval, notification permission and battery restrictions remain controlled by the OS. A failed system operation is not reported as successful autostart.
+- `s-settings` changes global preferences. Existing `s-fonts`, `s-layout`, `s-dns`, `s-fragment` and other subscription overrides retain their separate contracts and connection precedence. Routing and Android application lists use existing routing-/per-app-proxy headers. Servers, personal URLs, HWID, accounts, cryptographic keys, deletion and export commands are not settings in this command.
+
+## Complete registry
+
+Only 19 app-wide behavior preferences belong in this list. Apple launchAtLogin and showInMenuBar apply to macOS only.
+
+[Machine-readable JSON Schema](https://docs.smproxy.io/assets/provider-settings-v1.schema.json).
+
+| Key | Type / accepted values | Platforms |
+|---|---|---|
+| `autoConnect` | boolean | Apple, Android, Windows/Linux |
+| `autoConnectOnWifi` | boolean | Apple, Android |
+| `autoConnectOnMobile` | boolean | Apple, Android |
+| `launchAtLogin` | boolean | Apple, Windows/Linux |
+| `liveActivityEnabled` | boolean | Apple |
+| `silentReconnect` | boolean | Apple, Android |
+| `disconnectOnTaskRemoved` | boolean | Android625+; default `true` from631 (`false` in625–630); explicit saved values are preserved |
+| `enableTrafficStats` | boolean | Apple, Android, Windows/Linux |
+| `appTextSize` | integer; -3…3 | Apple |
+| `theme` | string: `system`, `light`, `dark` | Apple, Android, Windows/Linux |
+| `subAutoRefresh` | boolean | Apple, Android, Windows/Linux |
+| `subRefreshOnOpen` | boolean | Apple, Android, Windows/Linux |
+| `collapsibleSubs` | boolean | Apple, Android, Windows/Linux |
+| `showSpeed` | boolean | Apple, Android, Windows/Linux |
+| `showSessionTraffic` | boolean | Apple, Android, Windows/Linux |
+| `launchAtBoot` | boolean | Android |
+| `autoConnectDelaySeconds` | integer; 0…300 | Windows/Linux |
+| `appLanguage` | string: `system`, `ru`, `en` | Apple, Android, Windows/Linux |
+| `showInMenuBar` | boolean | Apple |
+
+Android advanced timing controls are available from build 614. An empty string restores the built-in timing; `*Sec` uses seconds, `*Ms` milliseconds and `advLogSizeKb` KB. Use a positive integer represented as a string.
+
+## Subscription appearance and connection metadata
+
+[Subscription appearance — s-fonts, s-layout, s-actions](subscription-appearance.md). These fields are removed from `s-settings`: they must not modify other subscriptions. DNS/bypass/reconnect/update interval use their dedicated headers.
+
+## Complete local-settings scope audit
+
+All99 local preferences were classified:19 app-wide,41 subscription,39 local-only. A local or backup preference is not automatically a remote API. Device security, local proxies, diagnostics and connection-engine preferences without a dedicated subscription contract are not accepted by `s-settings`; they remain editable locally. Removed keys are ignored and never rewrite global preferences. Previously saved values are not reset automatically.
+
+| Preference | Scope | Delivery |
+|---|---|---|
+| `autoConnect` | application | s-settings |
+| `autoConnectOnWifi` | application | s-settings |
+| `autoConnectOnMobile` | application | s-settings |
+| `launchAtLogin` | application | s-settings |
+| `liveActivityEnabled` | application | s-settings |
+| `requireSignCheck` | local-only | Local Settings; connection-specific options may be supplied in server configuration where supported. |
+| `killSwitch` | local-only | Local Settings; connection-specific options may be supplied in server configuration where supported. |
+| `pingMode` | local-only | Local Settings; connection-specific options may be supplied in server configuration where supported. |
+| `pingUrl` | local-only | Local Settings; connection-specific options may be supplied in server configuration where supported. |
+| `pingMethod` | local-only | Local Settings; connection-specific options may be supplied in server configuration where supported. |
+| `silentReconnect` | application | s-settings |
+| `enableTrafficStats` | application | s-settings |
+| `textScale` | subscription | s-fonts: text |
+| `subscriptionNameScale` | subscription | s-fonts: subscription-name |
+| `serverNameScale` | subscription | s-fonts: server-name |
+| `appTextSize` | application | s-settings |
+| `theme` | application | s-settings |
+| `mtu` | local-only | Local Settings; connection-specific options may be supplied in server configuration where supported. |
+| `advCheckTimeoutMs` | local-only | Local Settings; connection-specific options may be supplied in server configuration where supported. |
+| `allowUntrustedSubscriptionTLS` | local-only | Local Settings; connection-specific options may be supplied in server configuration where supported. |
+| `advLogSizeKb` | local-only | Local Settings; connection-specific options may be supplied in server configuration where supported. |
+| `neBufferKB` | local-only | Local Settings; connection-specific options may be supplied in server configuration where supported. |
+| `preferredIpType` | local-only | Local Settings; connection-specific options may be supplied in server configuration where supported. |
+| `socksEnabled` | local-only | Local Settings; connection-specific options may be supplied in server configuration where supported. |
+| `socksPort` | local-only | Local Settings; connection-specific options may be supplied in server configuration where supported. |
+| `socksUser` | local-only | Local Settings; connection-specific options may be supplied in server configuration where supported. |
+| `socksPassword` | local-only | Local Settings; connection-specific options may be supplied in server configuration where supported. |
+| `httpInboundEnabled` | local-only | Local Settings; connection-specific options may be supplied in server configuration where supported. |
+| `httpPort` | local-only | Local Settings; connection-specific options may be supplied in server configuration where supported. |
+| `proxyExternalBind` | local-only | Local Settings; connection-specific options may be supplied in server configuration where supported. |
+| `proxyBindAddress` | local-only | Local Settings; connection-specific options may be supplied in server configuration where supported. |
+| `localDnsEnabled` | local-only | Local Settings; connection-specific options may be supplied in server configuration where supported. |
+| `localDnsPort` | local-only | Local Settings; connection-specific options may be supplied in server configuration where supported. |
+| `dnsCapture` | local-only | Local Settings; connection-specific options may be supplied in server configuration where supported. |
+| `dohEnabled` | subscription | s-dns |
+| `dohCascadeEnabled` | local-only | Local Settings; connection-specific options may be supplied in server configuration where supported. |
+| `dohUrl` | subscription | s-dns |
+| `reconnectOnSubscriptionUpdate` | subscription | s-reconnect-on-update |
+| `realityDisablePq` | subscription | s-reality-disable-pq |
+| `fragmentEnabled` | subscription | s-fragment |
+| `noiseEnabled` | subscription | s-noise |
+| `noiseType` | subscription | s-noise |
+| `noisePacket` | subscription | s-noise |
+| `noiseDelay` | subscription | s-noise |
+| `resolveAddressEnabled` | subscription | s-resolve |
+| `resolveAddressDoh` | subscription | s-resolve |
+| `resolveAddressBootstrapIP` | subscription | s-resolve |
+| `fragmentPackets` | subscription | s-fragment |
+| `fragmentLength` | subscription | s-fragment |
+| `fragmentInterval` | subscription | s-fragment |
+| `fragmentMaxSplit` | subscription | s-fragment |
+| `muxEnabled` | local-only | Local Settings; connection-specific options may be supplied in server configuration where supported. |
+| `muxConcurrency` | local-only | Local Settings; connection-specific options may be supplied in server configuration where supported. |
+| `muxXudpConcurrency` | local-only | Local Settings; connection-specific options may be supplied in server configuration where supported. |
+| `muxXudpProxyUDP443` | local-only | Local Settings; connection-specific options may be supplied in server configuration where supported. |
+| `xmuxEnabled` | local-only | Local Settings; connection-specific options may be supplied in server configuration where supported. |
+| `xmuxMaxConcurrency` | local-only | Local Settings; connection-specific options may be supplied in server configuration where supported. |
+| `xmuxMaxConnections` | local-only | Local Settings; connection-specific options may be supplied in server configuration where supported. |
+| `subAutoRefresh` | application | s-settings |
+| `subRefreshIntervalHours` | subscription | profile-update-interval |
+| `subRefreshOnOpen` | application | s-settings |
+| `collapsibleSubs` | application | s-settings |
+| `showSpeed` | application | s-settings |
+| `showSessionTraffic` | application | s-settings |
+| `pingProxyMode` | local-only | Local Settings; connection-specific options may be supplied in server configuration where supported. |
+| `runMode` | local-only | Local Settings; connection-specific options may be supplied in server configuration where supported. |
+| `launchAtBoot` | application | s-settings |
+| `autoConnectDelaySeconds` | application | s-settings |
+| `advDnsTimeoutMs` | local-only | Local Settings; connection-specific options may be supplied in server configuration where supported. |
+| `appLanguage` | application | s-settings |
+| `devMode` | local-only | Local Settings; connection-specific options may be supplied in server configuration where supported. |
+| `showInMenuBar` | application | s-settings |
+| `protocolScale` | subscription | s-fonts: protocol |
+| `layoutDensity` | subscription | s-layout: density |
+| `layout.card-padding-x` | subscription | s-layout: card-padding-x |
+| `layout.card-padding-y` | subscription | s-layout: card-padding-y |
+| `layout.info-gap` | subscription | s-layout: info-gap |
+| `layout.server-padding-y` | subscription | s-layout: server-padding-y |
+| `layout.server-gap` | subscription | s-layout: server-gap |
+| `layout.card-gap` | subscription | s-layout: card-gap |
+| `action.check.button` | subscription | s-actions: check.button |
+| `action.check.scale` | subscription | s-actions: check.scale |
+| `action.check.size` | subscription | s-actions: check.size |
+| `action.check.style` | subscription | s-actions: check.style |
+| `action.account.button` | subscription | s-actions: account.button |
+| `action.account.scale` | subscription | s-actions: account.scale |
+| `action.account.size` | subscription | s-actions: account.size |
+| `action.account.style` | subscription | s-actions: account.style |
+| `action.support.button` | subscription | s-actions: support.button |
+| `action.support.scale` | subscription | s-actions: support.scale |
+| `action.support.size` | subscription | s-actions: support.size |
+| `action.support.style` | subscription | s-actions: support.style |
+| `advWifiReturnSec` | local-only | Local Settings; connection-specific options may be supplied in server configuration where supported. |
+| `advNetStableSec` | local-only | Local Settings; connection-specific options may be supplied in server configuration where supported. |
+| `advLostRecheckSec` | local-only | Local Settings; connection-specific options may be supplied in server configuration where supported. |
+| `advDupWindowSec` | local-only | Local Settings; connection-specific options may be supplied in server configuration where supported. |
+| `advCoreStartSec` | local-only | Local Settings; connection-specific options may be supplied in server configuration where supported. |
+
+
+# Оформление подписки
+
+Провайдер задаёт оформление **своей подписки** отдельными заголовками ответа. Это не глобальная команда `s-settings`. Требуется активный `s-providerid`; импорт обычной подписки и подключение не требуют Provider ID.
+
+```http
+s-providerid: YOUR_PROVIDER_ID
+s-fonts: {"text":90,"subscription-name":95}
+s-layout: {"density":"compact","info-gap":2}
+s-actions: {"check":{"button":true,"scale":110,"size":0,"style":"glass"},"account":{"button":true,"style":"outline"},"support":{"scale":110}}
+```
+
+## Три отдельных заголовка
+
+| Заголовок | Что меняет |
+|---|---|
+| `s-fonts` | Размеры текста, названия подписки, сервера и протокола: `text`, `subscription-name`, `server-name`, `protocol`; числа 60–120 в процентах. |
+| `s-layout` | Плотность `compact`, `normal`, `comfortable` и отступы карточки/строк. |
+| `s-actions` | Оформление действий `check` («Проверить»), `account` («Личный кабинет»), `support` («Поддержка»). |
+
+Полные значения `s-fonts` и `s-layout`: [метаданные подписки](subscription-metadata.md#оформление--размеры-текста-подписки).
+
+## Кнопки — s-actions
+
+Поддерживается с Android 615, Apple 3.0.50 (475), Windows/Linux 2.0.35 (387). Каждое действие содержит независимый объект с необязательными полями:
+
+| Поле | Значение |
+|---|---|
+| `button` | JSON `true` — кнопка; `false` — исходный вид ссылки. Без настройки меняется только шрифт. |
+| `scale` | Число 75–150 процентов: `110` = 110%, не `1.1`. |
+| `size` | Целое `0` компактная, `1` обычная, `2` крупная. Влияет только при `button:true`. |
+| `style` | `glass`, `filled`, `outline`. Влияет только при `button:true`. |
+
+Исходное оформление приложения: ссылка, шрифт 100%, размер кнопки 0, стиль glass. Пользователь может изменить локальные базовые настройки в «Оформление → Кнопки действий».
+
+## Область действия и приоритет
+
+- Кабинет и поддержка используют оформление своей карточки. «Проверить» использует подписку выбранного сервера; без неё действуют локальные настройки. Две подписки одного провайдера тоже независимы.
+- Заголовки не записывают значения в глобальные предпочтения. Явно заданное поле активной подписки перекрывает локальный параметр только при её отображении. Остальные поля берутся локально.
+- Отсутствующий заголовок/поле или JSON `null` не задаёт override. `false` и `0` — явные значения. При исчезновении заголовка или деактивации провайдера возвращается локальное оформление. Для полей из панели провайдера сохраняется существующее правило: каждый источник очищает только свои значения.
+- HTTP имеет приоритет над одноимённой строкой `#s-actions: {...}` в теле; поддерживаются whole-list Base64 и существующие crypt1/crypt2 значения метаданных.
+- JSON до 8192 байт UTF-8, без CR/LF. Невалидное известное поле отменяет весь `s-actions`; неизвестные поля игнорируются. Не кодируйте числовые поля в Base64.
+- Оформление не создаёт отсутствующие ссылки и не включает поддержку. Встроенная поддержка требует активного Provider ID, включения поддержки и поддерживаемого протокола.
+
+## Что остаётся общим
+
+Тема, язык, масштаб всего приложения, автозапуск и автоподключение относятся ко всему приложению. [Настройки приложения от провайдера](provider-settings.md) содержат только отдельный разрешённый список `s-settings`; там больше нет шрифтов карточки, отступов и `action.*`.
+
+**Совместимость:** Android 614 / Apple 474 / Desktop 386 принимали ошибочный расширенный `s-settings`, сохранявший оформление глобально. Обновите клиент и замените `action.*`, `layout.*` и шрифты в этом заголовке отдельными `s-actions`, `s-layout`, `s-fonts`. Новые клиенты эти старые ключи игнорируют. Ранее сохранённые локальные значения не сбрасываются автоматически: их прежнее пользовательское значение неизвестно; при необходимости используйте локальный сброс оформления.
+
+
+# Subscription appearance
+
+Providers style **their own subscription** using separate response headers. These are not the global `s-settings` command. An active `s-providerid` is required. Ordinary subscription import and connections do not require a Provider ID.
+
+```http
+s-providerid: YOUR_PROVIDER_ID
+s-fonts: {"text":90,"subscription-name":95}
+s-layout: {"density":"compact","info-gap":2}
+s-actions: {"check":{"button":true,"scale":110,"size":0,"style":"glass"},"account":{"button":true,"style":"outline"},"support":{"scale":110}}
+```
+
+## Three separate headers
+
+| Header | Purpose |
+|---|---|
+| `s-fonts` | Text, subscription name, server name and protocol sizes: `text`, `subscription-name`, `server-name`, `protocol`; numeric percentages 60–120. |
+| `s-layout` | Density (`compact`, `normal`, `comfortable`) and card/row spacing. |
+| `s-actions` | Styles for `check` (Check), `account` (Account), `support` (Support). |
+
+Full `s-fonts` and `s-layout` values: [subscription metadata](subscription-metadata.md).
+
+## Action controls — s-actions
+
+Supported from Android 615, Apple 3.0.50 (475), Windows/Linux 2.0.35 (387). Each action is an independent object with optional fields:
+
+| Field | Value |
+|---|---|
+| `button` | JSON `true`: button; `false`: original link appearance. Changing text size alone does not enable a button. |
+| `scale` | Numeric percentage 75–150: `110` means 110%, not `1.1`. |
+| `size` | Integer `0` compact, `1` regular, `2` large. Used only when `button:true`. |
+| `style` | `glass`, `filled`, `outline`. Used only when `button:true`. |
+
+App defaults: link appearance, 100% text size, compact button size 0, glass style. Local defaults remain editable under Appearance → Action controls.
+
+## Scope and precedence
+
+- Account and Support use their own card's subscription. Check uses the selected server's subscription; without one it uses local defaults. Two subscriptions from the same provider remain independent.
+- Headers do not write global preferences. Explicit fields from an active subscription override local defaults only while displaying that subscription. Other fields inherit local defaults.
+- Missing header/field or JSON `null` means no override. `false` and `0` are explicit values. Header removal or provider deactivation restores local appearance. Provider-panel values retain the existing ownership rule: each source clears only its own values.
+- HTTP takes priority over a same-name `#s-actions: {...}` body line. Whole-list Base64 and existing crypt1/crypt2 metadata values are supported.
+- JSON limit: 8192 UTF-8 bytes, no CR/LF. An invalid known field invalidates the entire `s-actions`; unknown fields are ignored. Do not Base64-wrap numeric fields.
+- Styling does not create missing links or enable support. In-app support still requires an active Provider ID, support enablement and a supported protocol.
+
+## Global app preferences
+
+Theme, language, overall app text size, autostart and autoconnect belong to the app. [Provider app settings](provider-settings.md) now use a separate `s-settings` allowlist without card fonts, spacing or `action.*`.
+
+**Compatibility:** Android 614 / Apple 474 / Desktop 386 accepted an incorrectly broad `s-settings` that saved appearance globally. Update clients and replace those `action.*`, `layout.*` and font keys with `s-actions`, `s-layout`, `s-fonts`. New clients ignore the old keys. Previously saved local values are not reset automatically: their earlier user values are unknown. Use the local appearance reset if needed.
+
+
+## Стекло и главная кнопка — s-appearance
+
+Заголовок `s-appearance` задаёт оформление только своей подписки. Требуется активный Provider ID. Он не записывает глобальные настройки приложения.
+
+```http
+s-appearance: {"glass":2,"connect-scale":85}
+s-actions: {"check":{"button":true,"size":0,"style":"glass"},"account":{"button":true,"size":1},"support":{"button":true,"size":1}}
+```
+
+| Поле s-appearance | Значение и область действия |
+|---|---|
+| `glass` | Целое `0` — выключено, `1` — умеренное, `2` — выраженное. Карточка этой подписки и круг подключения, когда выбран её сервер. Навигация и остальные карточки используют свои настройки. |
+| `connect-scale` | Число 75–125 процентов. `85` уменьшает круг подключения до 85%; `100` сохраняет исходный размер. Меняются круг и занимаемое им место; списки и кнопки действий не масштабируются. |
+
+Оба поля необязательны. Без `glass` используется локальное «Оформление → Жидкое стекло», без `connect-scale` — 100%. `null` не задаёт override; `0` для стекла — явное отключение. После удаления заголовка или деактивации Provider ID возвращаются локальные значения. JSON — до 8192 байт UTF-8, без CR/LF; неверное известное поле отменяет весь объект, неизвестные поля игнорируются. HTTP имеет приоритет над `#s-appearance: {...}` в теле; поддерживается существующее шифрование метаданных. Две подписки одного провайдера независимы. Системное уменьшение прозрачности/анимации сохраняет приоритет.
+
+Размеры и стиль «Проверить», «Личный кабинет», «Поддержка» остаются в `s-actions`; шрифты — в `s-fonts`, плотность и отступы — в `s-layout`. `s-settings` не следует использовать для оформления подписки.
+
+Поддерживается начиная с Android 619 / Apple 479 / Windows/Linux 2.0.39 (391). Доступность сборки зависит от канала распространения и ревью; предыдущие 618 / 478 / 390 заголовок игнорируют.
+
+
+## Glass and the main connection button — s-appearance
+
+The `s-appearance` header overrides only its own subscription. An active Provider ID is required. It never writes global app preferences.
+
+```http
+s-appearance: {"glass":2,"connect-scale":85}
+s-actions: {"check":{"button":true,"size":0,"style":"glass"},"account":{"button":true,"size":1},"support":{"button":true,"size":1}}
+```
+
+| s-appearance field | Value and scope |
+|---|---|
+| `glass` | Integer `0` Off, `1` Moderate, `2` Strong. Applies to this subscription's card and connection orb while one of its servers is selected. Navigation and other cards retain their own settings. |
+| `connect-scale` | Number 75–125 percent. `85` scales the connection orb and its layout space to 85%; `100` retains its original size. Lists and action controls are not scaled. |
+
+Both fields are optional. Missing `glass` uses local Appearance → Liquid glass; missing `connect-scale` uses 100%. `null` means no override; glass `0` explicitly disables the effect. Removing the header or deactivating the Provider ID restores local defaults. JSON is limited to 8192 UTF-8 bytes without CR/LF. An invalid known field rejects the entire object; unknown fields are ignored. HTTP wins over a `#s-appearance: {...}` body line; existing metadata encryption is supported. Two subscriptions from the same provider remain independent. System transparency and motion accessibility preferences retain priority.
+
+Check, Account and Support sizes/styles remain in `s-actions`; fonts use `s-fonts`, density and spacing use `s-layout`. Do not use `s-settings` for subscription appearance.
+
+Supported starting with Android619 / Apple479 / Windows/Linux2.0.39(391). Availability depends on distribution channel and review; previous618/478/390 builds ignore this header.
+
+# Бэкенд: все настройки и оформление подписки
+
+Проверено по исходникам Apple, Android и Windows/Linux 27.11.2026. Это справочник для реализации выдачи метаданных провайдером.
+
+## Совместимость
+
+- `s-actions`, изоляция `s-fonts`/`s-layout` и ограниченный `s-settings`: Android 615+, Apple 475+, Desktop 387+.
+- `s-appearance`: реализованы начиная с Android 619 / Apple 479 / Desktop 391. Android618 / Apple478 / Desktop390 их не содержат. Доступность конкретной сборки зависит от канала распространения и ревью; выдавайте поля по номеру сборки клиента.
+
+## Куда класть параметры
+
+| Заголовок | Что меняет | Область |
+|---|---|---|
+| `s-appearance` | Стекло карточки/круга, размер главной кнопки | Только эта подписка |
+| `s-actions` | Проверить, Личный кабинет, Поддержка | Только эта подписка |
+| `s-fonts` | Размеры текста | Только эта подписка |
+| `s-layout` | Плотность списка и отступы | Только эта подписка |
+| `s-settings` | 19 общих настроек приложения из таблицы ниже | Сохранённые настройки приложения; только от выбранной подписки |
+
+Все перечисленные заголовки требуют активного Provider ID. Используйте HTTP-заголовки ответа **маршрута подписки**, не всех ответов сайта. Допустимы одноимённые строки `#имя: значение` в теле, включая Base64-кодированную подписку. HTTP побеждает тело. Не заворачивайте JSON в дополнительный Base64. Существующее шифрование метаданных сохраняется.
+
+## Готовый пример ответа
+
+```http
+s-providerid: YOUR_ACTIVE_PROVIDER_ID
+s-appearance: {"glass":2,"connect-scale":85}
+s-fonts: {"text":100,"subscription-name":90,"server-name":90,"protocol":95}
+s-layout: {"density":"compact","card-padding-x":8,"info-gap":2,"server-gap":0}
+s-actions: {"check":{"button":true,"scale":100,"size":0,"style":"glass"},"account":{"button":true,"scale":100,"size":0,"style":"glass"},"support":{"button":true,"scale":100,"size":0,"style":"glass"}}
+s-settings: {"version":1,"settings":{"autoConnect":true,"launchAtLogin":true,"launchAtBoot":true}}
+```
+
+Не отправляйте все значения «на всякий случай»: отсутствующее поле оставляет пользователю его локальный выбор.
+
+## s-appearance
+
+| Поле | Тип / диапазон | Результат |
+|---|---|---|
+| `glass` | integer 0…2 | 0 выключено, 1 умеренное, 2 выраженное |
+| `connect-scale` | number 75…125, проценты | 85 = 85% исходного диаметра и занимаемого места; fallback 100% |
+
+Стекло влияет только на карточку этой подписки и круг подключения при выборе её сервера. Навигация и соседние подписки не меняются. Размеры списка, кнопок действий и текста задаются отдельно. Без `glass` — локальная интенсивность, без `connect-scale` — 100%. Системные accessibility-настройки имеют приоритет. `null` = нет override; `glass:0` = явное отключение. JSON до 8192 UTF-8 байт без CR/LF; неверное известное поле отклоняет весь объект, неизвестные поля игнорируются.
+
+[JSON Schema](../assets/subscription-appearance-v1.schema.json).
+
+## s-actions — три независимых действия
+
+Корневые ключи `check`, `account`, `support` содержат объекты с такими полями:
+
+| Поле | Тип / диапазон | Результат |
+|---|---|---|
+| `button` | boolean | true — кнопка, false — ссылка |
+| `scale` | number 75…150, проценты | Размер надписи; 110 = 110%, не 1.1 |
+| `size` | integer 0…2 | 0 компактная, 1 обычная, 2 крупная; только при button:true |
+| `style` | string: glass, filled, outline | Стекло, заливка, контур; только при button:true |
+
+Без override: ссылка, scale100, size0, styleglass (или сохранённая пользователем настройка). Изменение одного шрифта не превращает ссылку в кнопку. Кабинет и поддержка принадлежат своей карточке; «Проверить» — подписке выбранного сервера. JSON до 8192 байт без CR/LF; неверное известное поле отклоняет весь объект.
+
+## s-fonts
+
+Все четыре поля — числа 60…120 процентов: `text`, `subscription-name`, `server-name`, `protocol`. Например `{"text":100,"server-name":90}`. Это множители размеров соответствующих надписей, не команда изменения глобальных предпочтений. Неизвестные и невалидные отдельные поля игнорируются; не отправляйте проценты строкой.
+
+## s-layout
+
+| Поле | Тип / диапазон |
+|---|---|
+| `density` | compact / normal / comfortable |
+| `card-padding-x` | number 6…24 |
+| `card-padding-y` | number 0…16 |
+| `info-gap` | number 0…12 |
+| `server-padding-y` | number 2…16 |
+| `server-gap` | number 0…12 |
+| `card-gap` | number 0…24 |
+
+Размеры — логические единицы платформы (pt/dp/CSS px). Явные числовые поля перекрывают preset density. Если density не задана, базой остаются локальные отступы; неверные отдельные значения игнорируются. Мобильные и desktop preset сохраняют плотность своей платформы.
+
+## s-settings — полный разрешённый список
+
+Формат: `{"version":1,"settings":{...}}`. Не добавляйте сюда action.*, layout.*, glassLevel, шрифты, DNS, обход или адреса серверов: они не являются глобальными provisioning-ключами. Неизвестные и неподдерживаемые платформой ключи игнорируются; неверный тип известного поля отменяет команду до записи. JSON до 32768 UTF-8 байт, без CR/LF. null/отсутствие не меняют сохранённое значение.
+
+| Ключ | Тип / диапазон | Платформы |
+|---|---|---|
+| `autoConnect` | boolean | Apple, Android, Windows/Linux |
+| `autoConnectOnWifi` | boolean | Apple, Android |
+| `autoConnectOnMobile` | boolean | Apple, Android |
+| `launchAtLogin` | boolean | Apple, Windows/Linux |
+| `liveActivityEnabled` | boolean | Apple |
+| `silentReconnect` | boolean | Apple, Android |
+| `enableTrafficStats` | boolean | Apple, Android, Windows/Linux |
+| `appTextSize` | integer; -3…3 | Apple |
+| `theme` | string: `system`, `light`, `dark` | Apple, Android, Windows/Linux |
+| `subAutoRefresh` | boolean | Apple, Android, Windows/Linux |
+| `subRefreshOnOpen` | boolean | Apple, Android, Windows/Linux |
+| `collapsibleSubs` | boolean | Apple, Android, Windows/Linux |
+| `showSpeed` | boolean | Apple, Android, Windows/Linux |
+| `showSessionTraffic` | boolean | Apple, Android, Windows/Linux |
+| `launchAtBoot` | boolean | Android |
+| `autoConnectDelaySeconds` | integer; 0…300 | Windows/Linux |
+| `appLanguage` | string: `system`, `ru`, `en` | Apple, Android, Windows/Linux |
+| `showInMenuBar` | boolean | Apple |
+
+Apple launchAtLogin — только Mac Catalyst; showInMenuBar — Mac. Разрешения ОС/регистрация автозапуска могут отказать. Команда не обходит ручное отключение, чужой VPN или системное разрешение и не обещает немедленного подключения. Удаление s-settings **не откатывает** уже сохранённые предпочтения. На Android запись настроек выполняет UI-процесс, не фоновый :vpn.
+
+## Приоритет и очистка
+
+Оформление — overlay: активная подписка перекрывает локальный fallback только указанными полями. Две подписки одного провайдера независимы. Удаление заголовка/поля или деактивация провайдера возвращает локальное оформление. s-settings — отдельная модель: явная запись сохранённых общих предпочтений, не overlay.
+
+Для смены одного поля внутри JSON отправляйте полный желаемый объект этого заголовка: объект заменяется целиком, это не JSON Merge Patch. HTTP-заголовок имеет приоритет над одноимённой строкой в теле подписки.
+
+Не присылайте персональные URL/HWID/ключи в публичных примерах.
+
+# Backend: subscription appearance and application settings
+
+Verified against Apple, Android and Windows/Linux source on 2026-11-27. This reference covers metadata returned by the subscription route.
+
+## Compatibility and scope
+
+The scoped s-actions/s-fonts/s-layout contract and restricted s-settings are supported by Android615+, Apple475+, Desktop387+. **s-appearance start with Android619 / Apple479 / Desktop391**. Builds618/478/390 do not include them. Distribution availability depends on the release channel and review; gate by the actual client build.
+
+Return an active s-providerid with these headers on the subscription route only. HTTP overrides same-name #header: value body lines, including a whole-list Base64 subscription. Existing metadata encryption is supported; do not add a separate Base64 wrapper around JSON. Omit fields you do not intend to override.
+
+```http
+s-providerid: YOUR_ACTIVE_PROVIDER_ID
+s-appearance: {"glass":2,"connect-scale":85}
+s-fonts: {"text":100,"subscription-name":90,"server-name":90,"protocol":95}
+s-layout: {"density":"compact","card-padding-x":8,"info-gap":2,"server-gap":0}
+s-actions: {"check":{"button":true,"scale":100,"size":0,"style":"glass"},"account":{"button":true,"size":0,"style":"glass"},"support":{"button":true,"size":0,"style":"glass"}}
+s-settings: {"version":1,"settings":{"autoConnect":true,"launchAtLogin":true,"launchAtBoot":true}}
+```
+
+## s-appearance
+
+| Field | Type / allowed values | Scope |
+|---|---|---|
+| glass | integer 0 Off, 1 Moderate, 2 Strong | Own subscription card and selected server's connection orb; navigation is unaffected |
+| connect-scale | number 75–125 percent, default100 | Orb diameter and its layout space, not lists or action controls |
+
+Missing glass uses the local preference. Missing connect-scale uses100%. null means no override; glass0 explicitly disables it. Both fields are optional. Limit8192 UTF-8 bytes without CR/LF. Invalid known values reject the entire object; unknown fields are ignored. Two subscriptions from the same provider remain independent. Accessibility transparency/motion preferences retain priority. [JSON Schema](../assets/subscription-appearance-v1.schema.json).
+
+## s-actions
+
+Independent objects check, account and support each accept:
+
+| Field | Type / range | Meaning |
+|---|---|---|
+| button | boolean | true button, false original link |
+| scale | number75–150 percent | Text size;110 means110%, not1.1 |
+| size | integer0–2 | Compact / Normal / Large; only with button:true |
+| style | glass / filled / outline | Only with button:true |
+
+Defaults are local preferences (built-in link, scale100, size0, glass). Text scaling alone never enables a button. Account and Support use their own card; Check uses the selected server's subscription. Limit8192 UTF-8 bytes without CR/LF; invalid known fields reject the whole object.
+
+## s-fonts and s-layout
+
+All four s-fonts fields are numeric percentages60–120: text, subscription-name, server-name, protocol. They override only the corresponding subscription text. Unknown or invalid individual fields are ignored.
+
+| s-layout field | Type / range |
+|---|---|
+| density | compact / normal / comfortable |
+| card-padding-x | number6–24 |
+| card-padding-y | number0–16 |
+| info-gap | number0–12 |
+| server-padding-y | number2–16 |
+| server-gap | number0–12 |
+| card-gap | number0–24 |
+
+Logical platform units (pt/dp/CSS px). Explicit values override density presets. Without density, local spacing supplies the base. Invalid individual values are ignored. Platform presets preserve native density.
+
+## s-settings: complete allowlist
+
+Use {"version":1,"settings":{...}}. This provisions saved app preferences only from the selected subscription with an active Provider ID. It is not a reversible appearance overlay. Unsupported keys/platforms are ignored; an invalid known typed value rejects the command before writes. Limit32768 UTF-8 bytes without CR/LF. Missing/null values leave saved preferences untouched. Do not place action.*, layout.*, glassLevel, fonts, DNS, fragmentation or server endpoints here.
+
+| Key | Type / allowed values | Platforms |
+|---|---|---|
+| `autoConnect` | boolean | Apple, Android, Windows/Linux |
+| `autoConnectOnWifi` | boolean | Apple, Android |
+| `autoConnectOnMobile` | boolean | Apple, Android |
+| `launchAtLogin` | boolean | Apple, Windows/Linux |
+| `liveActivityEnabled` | boolean | Apple |
+| `silentReconnect` | boolean | Apple, Android |
+| `enableTrafficStats` | boolean | Apple, Android, Windows/Linux |
+| `appTextSize` | integer; -3…3 | Apple |
+| `theme` | string: `system`, `light`, `dark` | Apple, Android, Windows/Linux |
+| `subAutoRefresh` | boolean | Apple, Android, Windows/Linux |
+| `subRefreshOnOpen` | boolean | Apple, Android, Windows/Linux |
+| `collapsibleSubs` | boolean | Apple, Android, Windows/Linux |
+| `showSpeed` | boolean | Apple, Android, Windows/Linux |
+| `showSessionTraffic` | boolean | Apple, Android, Windows/Linux |
+| `launchAtBoot` | boolean | Android |
+| `autoConnectDelaySeconds` | integer; 0…300 | Windows/Linux |
+| `appLanguage` | string: `system`, `ru`, `en` | Apple, Android, Windows/Linux |
+| `showInMenuBar` | boolean | Apple |
+
+Apple launchAtLogin is Mac Catalyst only; showInMenuBar is Mac only. OS registration/permissions may fail. Provisioning never bypasses manual disconnect, another VPN or OS consent, and does not force an immediate connection. Removing s-settings does not restore previous preferences. Android writes app preferences only from the UI process, not background :vpn.
+
+## Replacement and removal
+
+Appearance headers are subscription-only overlays over local defaults. Missing fields, removed headers and inactive providers restore local appearance. Each JSON object replaces the previous object for that header; it is not JSON Merge Patch. HTTP response headers take priority over same-name subscription body lines. Saved app provisioning is different: s-settings values persist after removal. Keep personal URLs, HWID and keys outside public documentation.
+
+На tvOS главная кнопка прямоугольная: масштабируется её оформление, штатная область фокуса пульта сохраняется.
+On tvOS the main control is rectangular: its visual appearance scales while native remote-focus geometry is preserved.
+
+
+## Telegram operator integration
+
+In-app support tickets can be forwarded to a dedicated provider Telegram bot. Configure it under Customer support → Telegram for operators in the provider dashboard. This is separate from s-tgbot and the ordinary subscription support link. Setup, chat binding, allowed numeric operator IDs and reply rules: https://docs.smproxy.io/en/settings/provider-support/#telegram-for-operators .
+
+# Connect your support system to SMProxy
+
+[Download OpenAPI 3.1 (JSON)](https://docs.smproxy.io/assets/support-operator-api.openapi.json) · [In-app support](https://docs.smproxy.io/en/settings/provider-support/)
+
+Operator API v1. Updated 30 November 2026. This guide is for provider owners and CRM developers.
+
+## What this integration does
+
+Subscribers open support conversations inside SMProxy. Your team can reply from the provider dashboard, Telegram or your own software. All interfaces use the same tickets, messages, attachments, status and read counters. This API does not create a separate history or require an app update.
+
+This is a server-to-server operator API. A key can access your provider's conversations, including messages, attachments and diagnostic context. Never ship it in SMProxy, mobile applications, public JavaScript or URLs. Use a separate key for each integration.
+
+## 1. Create a key
+
+- Sign into your provider dashboard and open Support. Enable in-app support. Your Provider ID must be active and included in the subscriber's subscription.
+
+- Expand “API for your support system”. Choose a descriptive name, such as “Production CRM”, and a lifetime of 1–365 days. The default is 90 days; up to 10 active keys are allowed.
+
+- Select the required scopes and click Create key. Copy the secret immediately: it is shown once. Only its SHA-256 hash is stored on the server.
+
+- Save the key in your server's secret manager or environment, then hide the secret in the dashboard. Do not commit it or log request headers.
+
+Scopes are independent:
+
+- read: ticket list/details, messages, events and capabilities.
+
+- reply: send messages to existing tickets.
+
+- manage: mark read, close and reopen tickets.
+
+- files: upload and read attachments.
+
+A full CRM normally needs all four; monitoring needs read. A key cannot create other keys, change support settings or Telegram, or create a ticket on behalf of a customer.
+
+## 2. Endpoint and authentication
+
+Use the same hostname as your provider dashboard followed by /provider/support/api/v1/rpc. For example:
+
+```text
+https://provider.smproxy.io/provider/support/api/v1/rpc
+
+```
+
+Only HTTPS is supported. Authenticate with a server-side Bearer key. Provider identity comes from the key, never from request payload.
+
+Every request is POST with Content-Type: application/json and Authorization: Bearer <key>. Query strings and unknown fields are rejected. Maximum request body: 2 MiB. The body contains op and payload. Include every required payload field, including null and empty arrays in the examples.
+
+```bash
+export SUPPORT_BASE='https://provider.smproxy.io'
+# Load SUPPORT_API_KEY from your secret manager. Do not enable set -x.
+curl --fail-with-body "$SUPPORT_BASE/provider/support/api/v1/rpc" \
+  -H "Authorization: Bearer $SUPPORT_API_KEY" \
+  -H 'Content-Type: application/json' \
+  --data '{"op":"capabilities.get","payload":{}}'
+
+```
+
+Success:
+
+```json
+{"ok":true,"request_id":"SERVER_UUID","result":{"read":true,"send":true,"create":false,"attachments":true,"reason":null}}
+
+```
+
+request_id is a server-generated diagnostic reference, not an idempotency key. Business errors include error.code. Some transport failures may have an empty body. Never treat a 200 response with missing or invalid JSON as a successful operation.
+
+## 3. List and open tickets
+
+```json
+{"op":"ticket.list","payload":{"cursor":null,"limit":20,"status":null}}
+
+```
+
+status is null for all tickets, awaiting_support, awaiting_customer or closed. limit: 1–50.
+
+result contains items, next_cursor and sync_cursor. Repeat ticket.list with next_cursor and the same status until next_cursor is null. Save the first sync_cursor for events.poll, so changes during initial synchronization are not missed. Cursors are opaque and bound to the provider, API key and filter. Snapshot cursors expire after 10 minutes; restart with null on CURSOR_EXPIRED.
+
+A ticket includes id, subject, status, created_at, updated_at, last_message_seq, customer_read_seq, operator_read_seq, unread_count, last_message, customer_reference and context. API dates are UTC ISO8601 strings ending in Z. Diagnostic context may include app/OS version, platform, device model, locale and HWID. HWID is not an identity credential and cannot be used to access another customer's history.
+
+```json
+{"op":"ticket.get","payload":{"ticket_id":"TICKET_UUID"}}
+
+```
+
+result contains ticket. UUID values in this guide are placeholders; replace them with actual IDs. Missing or foreign IDs return NOT_FOUND.
+
+## 4. Read messages and acknowledge them
+
+```json
+{"op":"message.list","payload":{"ticket_id":"TICKET_UUID","after_seq":0,"limit":50}}
+
+```
+
+result contains items, next_after_seq and has_more. Continue with next_after_seq until has_more is false. limit: 1–100. A message has id, ticket_id, seq, author, text, attachments and created_at. seq increases within its ticket; do not substitute timestamps or array indexes.
+
+Listing or reading messages does not mark them as read. After your team has processed messages, acknowledge the last processed sequence:
+
+```json
+{"op":"ticket.read","payload":{"mutation_id":"NEW_UUID","ticket_id":"TICKET_UUID","through_seq":12}}
+
+```
+
+through_seq is a message sequence, not an unread count. Operator read state is shared with the dashboard and Telegram.
+
+## 5. Send a reply safely
+
+```json
+{"op":"message.send","payload":{"mutation_id":"NEW_UUID","ticket_id":"TICKET_UUID","text":"Hello! We are checking your connection.","attachment_ids":[]}}
+
+```
+
+Text is limited to 10,000 characters. Empty text is allowed when attachments are present. An operator reply changes the state to awaiting_customer. Closed tickets reject new messages; reopen first.
+
+All mutations except repeatable chunk upload require mutation_id, a UUID for one logical action. Generate and persist it before sending. On a timeout, lost connection or 5xx, retry the exact same payload with the same mutation_id. A new UUID can create a duplicate reply. Reusing an ID with different content returns IDEMPOTENCY_CONFLICT.
+
+Idempotency is scoped to provider, API key and operation. message.send results have no automatic expiry; other mutation results last 7 days. After rotating keys, do not blindly retry uncertain old sends: inspect the conversation first.
+
+## 6. Close and reopen
+
+```json
+{"op":"ticket.close","payload":{"mutation_id":"NEW_UUID","ticket_id":"TICKET_UUID"}}
+
+```
+
+```json
+{"op":"ticket.reopen","payload":{"mutation_id":"ANOTHER_UUID","ticket_id":"TICKET_UUID"}}
+
+```
+
+These require manage. History remains readable and tickets can be closed when support is disabled. Replies, reopening and new attachments require enabled support and an active provider. Disabling support does not erase history.
+
+## 7. Upload an attachment
+
+Uploading requires files; attaching it to a reply requires reply. Use the same key for upload and send. A different key cannot take over an unfinished upload.
+
+Allowed: PNG, JPEG, WebP and UTF-8 text/plain. Up to 4 files and 20 MiB total per message, 10 MiB per file, or 5 MiB for text/plain. Images must not contain EXIF/XMP or extra metadata. Normalize them before upload; the server validates exact bytes and SHA-256, it does not silently rewrite them. Filenames are 1–255 characters without slash or backslash.
+
+1. Compute lowercase hex SHA-256 of the exact file bytes.
+
+```json
+{"op":"attachment.begin","payload":{"mutation_id":"NEW_UUID","ticket_id":"TICKET_UUID","filename":"diagnostic.txt","mime":"text/plain","size":123,"sha256":"64_LOWERCASE_HEX_CHARACTERS"}}
+
+```
+
+The result contains upload_id, chunk_size=262144 and expires_at. An unfinished upload lasts 24 hours.
+
+2. Split the file into 262144-byte chunks, except for the final shorter chunk. index starts at zero. data is unpadded Base64URL, not standard Base64.
+
+```json
+{"op":"attachment.chunk","payload":{"upload_id":"UPLOAD_UUID","index":0,"data":"BASE64URL_BYTES"}}
+
+```
+
+Repeating identical bytes at the same index is safe. Different bytes return CHUNK_CONFLICT.
+
+3. Complete the upload; the server validates its size, SHA-256 and format.
+
+```json
+{"op":"attachment.complete","payload":{"mutation_id":"NEW_UUID","upload_id":"UPLOAD_UUID"}}
+
+```
+
+The result contains attachment metadata.
+
+4. Put upload_id in message.send attachment_ids. Only a successful send makes the file permanent. The same upload cannot be attached twice.
+
+## 8. Download an attachment
+
+Read id, chunk_count, size and sha256 from message items[].attachments. Fetch each part in index order:
+
+```json
+{"op":"attachment.read","payload":{"attachment_id":"ATTACHMENT_UUID","index":0}}
+
+```
+
+result contains attachment_id, index, data, chunk_sha256 and has_more. Decode unpadded Base64URL, verify each chunk hash, join bytes and verify the complete size and SHA-256. Never use a supplied filename as a filesystem path or execute received files. There are no public download URLs; each part requires a valid key.
+
+## 9. Poll for events
+
+```json
+{"op":"events.poll","payload":{"cursor":null,"limit":100}}
+
+```
+
+For initial synchronization, use sync_cursor from ticket.list. cursor:null starts at the current moment and does not return old history. Save next_cursor and poll every 20 seconds. When has_more is true, fetch the next page immediately. Results contain events, next_cursor, has_more and unread_total.
+
+Event types include ticket.created, message.created, ticket.read, ticket.state_changed and capabilities.changed. Tolerate new event types; reload the current ticket when ticket_id is present. Event cursors last 30 days. On expiry, synchronize ticket.list and start a new event cursor. Do not busy-loop when there are no events.
+
+## 10. Configure signed webhooks
+
+In the API section of the dashboard, enter your HTTPS handler URL and confirm replacement. Only port 443 and public destinations are supported. URL credentials, query strings, localhost, private/link-local/reserved addresses, DNS resolving to such addresses and redirects are rejected. Point to the final handler URL.
+
+Copy the signing secret immediately. Saving the URL creates a new secret and generation. Only future events are delivered; the previous queue is not forwarded to a different destination. Payloads contain event metadata only, without message text, files or context. Fetch details through the API.
+
+```json
+{"v":1,"id":"DELIVERY_UUID","provider_id":"YOUR_PROVIDER_ID","event":{"id":"EVENT_UUID","type":"message.created","ticket_id":"TICKET_UUID","message_seq":2,"at":"2026-11-30T12:00:00.000000000Z"}}
+
+```
+
+The delivery ID equals event.id and remains stable on retries.
+
+```text
+Content-Type: application/json
+X-SMProxy-Delivery: UUID
+X-SMProxy-Timestamp: UNIX_SECONDS
+X-SMProxy-Signature: sha256=LOWERCASE_HEX
+
+```
+
+Compute HMAC-SHA256 using the issued secret string as UTF-8 bytes and the signed message timestamp + "." + exact raw HTTP body bytes. Do not Base64-decode the secret. Timestamps and signatures may change on retries; the event identity does not.
+
+```python
+import hashlib, hmac, time
+
+def verify(raw_body: bytes, headers, secret: str) -> bool:
+    timestamp = headers.get("X-SMProxy-Timestamp", "")
+    try:
+        if abs(int(time.time()) - int(timestamp)) > 300:
+            return False
+    except (ValueError, TypeError):
+        return False
+    expected = "sha256=" + hmac.new(
+        secret.encode(), timestamp.encode() + b"." + raw_body,
+        hashlib.sha256,
+    ).hexdigest()
+    return hmac.compare_digest(expected, headers.get("X-SMProxy-Signature", ""))
+
+```
+
+Verify before parsing JSON or taking action. Store delivery IDs with a unique constraint. In one transaction, register the event and enqueue your internal work; return 200/204 only after commit. Return 2xx for a duplicate already durably accepted ID too.
+
+Delivery is at-least-once: retries may happen even after your handler accepted an event, for example when its response was lost. Handlers must be idempotent. The HTTP timeout is 10 seconds. Non-2xx, redirects, DNS/TLS failures and timeouts trigger exponential retries, up to 8 attempts; jobs expire after 7 days. Ordering is not guaranteed; reload current state.
+
+The dashboard shows the latest 20 delivery jobs with attempts, done, error and updated_at. done=true with a nonempty error means permanently stopped, not success. Disabling stops new events and queued old-generation delivery. An HTTP request already in flight may finish. Reconcile via ticket.list/events.poll after exhausted delivery.
+
+## 11. Errors and limits
+
+- 401 UNAUTHORIZED: invalid, revoked or expired key. Replace it; revocation applies immediately to subsequent operations.
+
+- 403 FORBIDDEN: missing scope or operation not exposed by this API. Even an administrator provider's key is restricted to its own tenant.
+
+- 403 SUPPORT_DISABLED / PROVIDER_INACTIVE: replies and new uploads are unavailable.
+
+- 404 NOT_FOUND: missing object or a different provider's object.
+
+- 409 TICKET_CLOSED / IDEMPOTENCY_CONFLICT / CHUNK_CONFLICT: inspect state and the original action, do not blindly retry with a new mutation ID.
+
+- 400 VALIDATION_ERROR: unknown/missing fields, invalid UUID, format, length or limits.
+
+- 400 CURSOR_EXPIRED / UPLOAD_EXPIRED: restart the list or upload.
+
+- 413: request body exceeds 2 MiB.
+
+- 429 RATE_LIMITED: honor Retry-After when present; otherwise use exponential backoff with jitter. Key RPC, messages, upload bytes and IP safety limits still apply.
+
+- 500/503: service, storage or migration issue; retry later with unchanged mutation_id and payload.
+
+Some transport failures may have no JSON body. Keep the request_id, UTC timestamp, operation and HTTP status for diagnostics. Do not put keys, signing secrets, complete conversations or attachment data in public logs.
+
+## 12. Rotate or revoke keys
+
+Create a replacement with minimal scopes, update your CRM and test capabilities.get and ticket.list. Then revoke the old key in the dashboard. Its cursors and unfinished uploads do not transfer; start them again. Shared history, statuses and read state remain intact.
+
+Do not rotate midway through an uncertain send. Check its outcome in message.list first. If a key was exposed, revoke it promptly and review your integration's activity.
+
+## 13. Acceptance checklist
+
+- A subscriber's test ticket appears in ticket.list.
+
+- Your reply is visible in SMProxy/dashboard, and an identical mutation retry creates no duplicate.
+
+- Messages become read only after ticket.read; closing/reopening synchronizes across interfaces.
+
+- Attachments round-trip with matching size and SHA-256.
+
+- Foreign provider keys cannot read the ticket; a read-only key cannot reply.
+
+- Expired/revoked keys are rejected; rotation does not delete history.
+
+- Webhook signatures/timestamps are checked and duplicate delivery IDs are harmless.
+
+- Temporary handler failure produces retries, not silent loss.
+
+- Only your operators and server can access keys and conversation data.
+
+## NaiveProxy, Mieru and HTTP/HTTPS proxies
+
+SMProxy supports these protocols on Android and Android TV, iPhone and iPad, macOS, Apple TV, Windows and Linux. They use the existing subscription, routing-profile, DNS and import controls; no active Provider ID is required for importing your own server.
+
+| Link | Transport and parameters |
+|---|---|
+| `naive+https://user:password@proxy.example:443?sni=proxy.example#Name` | NaiveProxy over HTTPS/HTTP/2 with the Chromium/Cronet network stack. `naive://` is an alias; default port 443. Username and password are required. |
+| `mieru://<official-base64-protobuf>` | Official Mieru share link, including complete profiles and multiple servers. |
+| `mierus://user:password@proxy.example?profile=Example&port=8443&protocol=TCP` | Official Mieru simple link. TCP and UDP server transports are supported. Native Mieru multiplexing and profile parameters are preserved. |
+| `http-proxy://user:password@proxy.example:8080#Name` | Ordinary HTTP CONNECT proxy; authentication is optional, default port 8080. |
+| `https-proxy://user:password@proxy.example:443?sni=proxy.example#Name` | HTTP CONNECT over TLS; authentication is optional, default port 443. Certificate verification is required. |
+
+Percent-encode credentials, query values and names; put IPv6 addresses in square brackets. `certificate=` may contain an explicit PEM trust anchor for your own server. NaiveProxy and HTTPS proxy links reject `insecure=1` and `insecure=true`.
+
+Ordinary `http://` and `https://` links remain subscription URLs. SMProxy never guesses whether a subscription URL should instead be used as a proxy.
+
+NaiveProxy uses HTTP/2. With an explicitly compatible server, `uot=1` enables UDP-over-TCP v2; without it, UDP is not carried by this transport. HTTP/HTTPS proxies carry TCP, not arbitrary UDP. Their DNS requests use TCP or DoH through the current routing rules; failure never enables a direct fallback. Mieru carries both TCP and UDP and uses its own multiplexing, rather than VLESS Mux. Changes to a saved routing profile apply at the next tunnel start, as with other protocols.
+
+Direct links, subscription text lists, Base64, JSON configurations, QR codes, files and SMProxy `crypt1`/`crypt2` envelopes use the same import pipeline. Device-bound imports still validate the device binding. Protected configurations remain hidden and are not revealed by Copy, Share or QR export. The public encryption API retains its existing `type: "crypt1" | "crypt2"` parameter; pass the complete proxy link unchanged as `url`.
+
+
+### Additional extension headers
+
+Only subscription requests send the browser metadata that is actually available:
+
+| Header | Source and value |
+|---|---|
+| `X-Device-Os` | `runtime.getPlatformInfo()`: Windows, macOS, Linux, Android, ChromeOS, OpenBSD or iOS, when the browser returns a known OS family. |
+| `X-Device-Locale` | Browser UI locale, such as `ru_RU` or `en_US`; a region is not invented when only a language is available. |
+| `X-App-Version` | Extension version and build: `0.1.6 (6)`. |
+| `X-App-Build` | Extension build number: `6`, independent of native app builds. |
+| `X-Device-Model` | Only a nonempty model actually returned by the browser's Client Hints API. Usually absent on desktop browsers. |
+
+`X-Ver-Os` is omitted: the OS family is available, but an exact version is not guaranteed. Unavailable fields are omitted. These fields, like X-Hwid, are not added to ordinary pages or IP checks.

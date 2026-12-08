@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://docs.smproxy.io/assets/subscription-appearance-v1.schema.json",
+  "title": "SMProxy subscription surfaces and connection button",
+  "type": "object",
+  "properties": {
+    "glass": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0,
+      "maximum": 2
+    },
+    "connect-scale": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "minimum": 75,
+      "maximum": 125
+    }
+  },
+  "additionalProperties": true
+}

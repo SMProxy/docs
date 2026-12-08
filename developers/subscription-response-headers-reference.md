@@ -129,3 +129,27 @@ Headers other clients use are read as their SMProxy counterparts when the SMProx
 | `expire=<milliseconds>` in `subscription-userinfo` | seconds | values above 32 000 000 000 are treated as ms |
 
 The SMProxy header always wins when both are present.
+
+## Reconnect when a subscription changes — `s-reconnect-on-update`
+
+Available on Apple 3.0.2 (385), Android 3.0.1 (514), Windows/Linux 2.0.2 (267). No active Provider ID is required. The local setting is enabled by default. An explicit valid header overrides the local setting for that subscription; absent or invalid values use the local setting.
+
+Accepted values: `true`, `false`, `1`, `0`, `on`, `off` (case-insensitive; quoted boolean strings are accepted). Encrypted `crypt1/` header values are supported. An HTTP response header takes precedence over a body comment and the subscription URL query parameter.
+
+```http
+s-reconnect-on-update: true
+```
+
+Body alternative:
+
+```text
+#s-reconnect-on-update: false
+```
+
+URL alternative:
+
+```text
+https://panel.example.com/subscription?s-reconnect-on-update=true
+```
+
+After saving a successful refresh, only an active connection using the changed server is restarted. Match first uses a unique unchanged configuration, then an unambiguous name and protocol in the same subscription. Keep names unique and stable when changing server endpoints. Removed or ambiguous entries do not trigger automatic server selection. Names, descriptions and JSON object key order do not trigger a restart. Changing other connection parameters may trigger it. The setting and subscription override are included in portable backups.

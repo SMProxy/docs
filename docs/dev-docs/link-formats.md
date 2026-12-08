@@ -1,3 +1,7 @@
+---
+description: "Форматы ссылок подписок SMProxy: обычные URL, привязка к устройству addhw и зашифрованные ссылки crypt1 с примерами для провайдеров."
+---
+
 # Форматы ссылок
 
 Всё, что понимает клиент, — в одном месте. Регистр схемы не важен.
@@ -8,8 +12,12 @@
 |---|---|
 | `vless:// vmess:// trojan:// ss:// socks://` | Стандартные share-ссылки, как их выдаёт любая панель |
 | `wireguard:// · amneziawg:// · awg:// · wg:// · vpn://` | base64 обычного файла WireGuard .conf — того же текста, что принимает официальный клиент — или base64 JSON-настроек в стиле xray |
-| `hysteria2:// · hy2://` | Hysteria 2: `hysteria2://<auth>@host:port?sni=…&insecure=0&obfs=salamander&obfs-password=…#имя`. TLS поверх QUIC (ALPN h3) подразумевается; `insecure=1` отключает проверку сертификата; `obfs=salamander` с `obfs-password` включает обфускацию Salamander. `pinSHA256` (SHA-256 DER сертификата через запятую) закрепляет сертификат — единственный способ работать с самоподписанным: `insecure=1` ядро больше не поддерживает. `ech` (base64 ECHConfigList) и `fp` (отпечаток uTLS) передаются как есть. Смена портов (`mport`) пока игнорируется. Android 469+, Apple 2.0.17 (344)+, Windows/Linux 238+. |
+| `hysteria2:// · hy2://` | Hysteria 2: `hysteria2://<auth>@host:port?sni=…&insecure=0&obfs=salamander&obfs-password=…#имя`. TLS поверх QUIC (ALPN h3) подразумевается; `obfs=salamander` с `obfs-password` включает обфускацию Salamander. `pinSHA256` (SHA-256 DER сертификата через запятую) закрепляет сертификат. Начиная с Android 582, Apple 3.0.39 (447) и Windows/Linux 339 явный `insecure=1` отключает проверку сертификата только этого сервера Hysteria 2; по умолчанию проверка включена. В JSON используется `streamSettings.tlsSettings.allowInsecure: true`. `ech` (base64 ECHConfigList) и `fp` (отпечаток uTLS) передаются как есть. Смена портов (`mport`) поддерживается в Android 566+, Apple 3.0.37 (432)+ и Windows/Linux 319+, в том числе с обфускацией Salamander. Android 469+, Apple 2.0.17 (344)+, Windows/Linux 238+. |
 | `tuic:// · tuic5://` | TUIC v5: `tuic://<uuid>:<password>@host:port?sni=…&alpn=h3&congestion_control=bbr&udp_relay_mode=native&pinSHA256=…#имя` (формат share-ссылок v2rayN / sing-box). TLS поверх QUIC; `congestion_control`: bbr · cubic · new_reno; `udp_relay_mode`: native (датаграммы QUIC) · quic (потоки). `pinSHA256` закрепляет самоподписанный сертификат — одного `allow_insecure=1` ядро не поддерживает. Передаются TCP и UDP (с фрагментацией). Android 469+, Windows/Linux 240+, iOS/macOS/tvOS 2.0.17 (346)+; синоним `tuic5://` и вставка в форму «Добавить серверы» на iOS: Android 475+, Windows/Linux 246+, Apple 2.0.18 (355)+. |
+| `anytls://` | AnyTLS поверх TLS: `anytls://PASSWORD@vpn.example.com:443/?sni=vpn.example.com&insecure=0#AnyTLS`. Порт по умолчанию — 443. Пароль и имя кодируются percent-encoding. Проверка сертификата включена; `insecure=1` отключает её только для этого сервера AnyTLS. Поддерживаются JSON, Base64, crypt1 и QR. [Параметры и пример JSON](#anytls-and-xray-26119). |
+| `naive:// · naive+https://` | NaiveProxy / HTTPS / HTTP/2 |
+| `mieru:// · mierus://` | Mieru / TCP / UDP |
+| `http-proxy:// · https-proxy://` | HTTP CONNECT / TLS |
 
 **Base64 читается снисходительно** — обычный и URL-safe алфавит, с выравниванием и без.
 
@@ -56,20 +64,51 @@ s-siteurl: crypt1/<base64>
 
 **Шифрование — ровно то же, что у ссылок `smproxy://crypt1/…`**: AES-256-GCM, `nonce || ciphertext || tag`, base64, под тем же общим ключом. Панели, которая уже выдаёт такие ссылки, новый код не нужен: зашифруйте значение, добавьте префикс `crypt1/` и положите в заголовок.
 
-Чтобы получить зашифрованное значение вообще без кода, используйте публичный генератор — авторизация не нужна. В ответе два поля: `link` — готовая ссылка целиком, `cryptedPart` — только зашифрованная часть, её и подставляют в заголовок после префикса `crypt1/`.
+### Публичное API шифрования
 
+`POST https://provider.smproxy.io/public/crypto-link` — без авторизации; принимает JSON или form-urlencoded.
+
+| Поле запроса | Обязательно | Значение |
+|---|---|---|
+| `url` | Да | Исходное значение UTF-8 для шифрования. |
+| `type` | Нет | `crypt1` или `crypt2`. Если не передан, используется **crypt1**. |
+
+В ответе: `type` — фактически использованный формат, `link` — полная ссылка для импорта, `cryptedPart` — только шифртекст. Для значения заголовка соедините `type + "/" + cryptedPart`. Неизвестный тип возвращает HTTP 400.
+
+Запрос и ответ по умолчанию:
+
+```http
+POST /public/crypto-link
+Content-Type: application/json
+
+{"url":"https://example.com/routing.json"}
 ```
-POST https://provider.smproxy.io/public/crypto-link
-{ "url": "https://example.com/routing.json" }
 
-→ {
-    "link": "smproxy://crypt1/AbCd…",
-    "cryptedPart": "AbCd…"
-  }
-
-routing-update-url: crypt1/AbCd…
-s-dns: crypt1/AbCd…
+```json
+{"type":"crypt1","link":"smproxy://crypt1/<payload>","cryptedPart":"<payload>"}
 ```
+
+Явный выбор crypt2:
+
+```sh
+curl -X POST https://provider.smproxy.io/public/crypto-link \
+  -H 'Content-Type: application/json' \
+  -d '{"url":"https://example.com/routing.json","type":"crypt2"}'
+```
+
+```json
+{"type":"crypt2","link":"smproxy://crypt2/<payload>","cryptedPart":"<payload>"}
+```
+
+Эквивалентный запрос form-urlencoded:
+
+```sh
+curl -X POST https://provider.smproxy.io/public/crypto-link \
+  --data-urlencode 'url=https://example.com/routing.json' \
+  --data-urlencode 'type=crypt2'
+```
+
+Например, с ответом crypt2 используется `routing-update-url: crypt2/<payload>`. Доступно и локальное шифрование публичным ключом без обращения к API.
 
 [Генератор зашифрованных ссылок →](https://smproxy.io/link-crypto.html) — публичный, без регистрации. Все инструменты: [Генераторы ссылок](tools.md).
 
@@ -86,9 +125,110 @@ s-dns: crypt1/AbCd…
 | `smproxy://add?url=<encoded URL>` | Добавить подписку |
 | `smproxy://add/<https://…> · add/<base64 URL>` | То же, в виде пути |
 | `smproxy://crypt1/<base64>` | Добавить из зашифрованной полезной нагрузки |
+| `smproxy://crypt2/<base64>` | Локальное шифрование публичным ключом (Apple460+, Android596+, desktop373+); описание crypt2 ниже. |
 | `smproxy://routing/add/<base64\|url>` | Импортировать профиль маршрутизации, не переключаясь на него |
 | `smproxy://routing/onadd/<base64\|url>` | Импортировать и включить |
 | `smproxy://autorouting/add\|onadd/<url>` | То же плюс обновление с этого адреса |
 | `smproxy://routing/off` | Выключить маршрутизацию |
 
 Полезная нагрузка может передаваться и как `?data=<base64>`. Для ссылок маршрутизации по адресу может лежать JSON профиля, его base64 или другая ссылка `smproxy://` — разрешаются все три варианта.
+
+**Зашифрованные одиночные серверы (Apple 3.0.10 / сборка 395, Android 528, Windows/Linux 276).** Внутри `smproxy://crypt1/…` также может находиться поддерживаемая ссылка на одиночный сервер: WireGuard/AmneziaWG, VLESS, VMess, Trojan, Shadowsocks, SOCKS, Hysteria2, TUIC или AnyTLS (для AnyTLS нужны Android 557+, Apple 421+ или Windows/Linux 310+). Полную ссылку сервера шифруют той же оболочкой AES-GCM, что и URL подписки. Импорт выполняется локально, без попытки скачать расшифрованную ссылку как HTTP-подписку. Сервер остаётся закрытым: ссылка и конфигурация скрыты, а защищённое содержимое остаётся зашифрованным в бэкапе даже без пароля на весь бэкап. Неподдерживаемые схемы и повреждённые зашифрованные данные отклоняются.
+
+
+## AnyTLS и Xray 26.11.9 {#anytls-and-xray-26119}
+
+AnyTLS работает на нашем ядре Xray 26.11.9. Доступность: Android 3.0.1 (557+) — Internal testing, APK 558+, Apple 3.0.35 (421+) — TestFlight, Windows/Linux 2.0.2 (310+). Старые сборки не получают протокол автоматически; опубликованные версии App Store и Google Play production могут пока содержать прежнее ядро.
+
+`anytls://PASSWORD@vpn.example.com:443/?sni=vpn.example.com&insecure=0#AnyTLS`
+
+Порт по умолчанию — 443. Специальные символы пароля и имени кодируются percent-encoding. `sni` задаёт имя TLS-сервера; для IP-адреса SNI не отправляется. Проверка сертификата включена по умолчанию. Только явный `insecure=1` отключает её для этого AnyTLS-сервера. Fingerprint, ALPN, ECH и закрепление сертификата задаются обычными полями `streamSettings.tlsSettings`.
+
+AnyTLS — обычный outbound с `protocol: "anytls"`. В `settings` находятся `address`, `port`, `password`, `idleSessionCheckInterval` (по умолчанию `30s`), `idleSessionTimeout` (по умолчанию `30s`), `minIdleSession` (по умолчанию 0), необязательный `clientMetadata` (по умолчанию пустой). Интервалы принимаются строками Go duration либо числом секунд, от нуля до 24 часов. `minIdleSession` — от 0 до 1024. Нулевой интервал выбирает значение по умолчанию. JSON также принимает имена в snake_case. Минимальное число сессий сохраняет уже открытые простаивающие соединения, а не создаёт новые заранее.
+
+В URI эти четыре дополнительных параметра принимаются в camelCase, snake_case и kebab-case: например, `idle_session_timeout=45s&min_idle_session=2`. Это расширения совместимости SMProxy, другие клиенты не обязаны их понимать.
+
+Полный JSON сервера помещается рядом с объектами AmneziaWG, VLESS, Trojan и других серверов в массив подписки. DNS, маршрутизация и все outbounds полной конфигурации сохраняются: несколько outbounds внутри одного объекта остаются одной конфигурацией с её балансировщиком или цепочкой. Используется JSON Xray/SMProxy; произвольная конфигурация маршрутизации sing-box автоматически не преобразуется.
+
+Поддерживаются обычные ссылки, ответы подписок, Base64 с `base64:` и без префикса, текстовые списки, шифрованные оболочки SMProxy `crypt1`, QR и файлы конфигураций. Закрытые ссылки остаются закрытыми. AnyTLS передаёт TCP и UDP-over-TCP v2, переиспользует сессии и применяет присланные сервером схемы padding. Сначала выбираются самые новые простаивающие сессии.
+
+
+Пример обычного JSON-конфига AnyTLS (его можно включать в один массив с VLESS, AmneziaWG и другими поддерживаемыми конфигами):
+
+```json
+{
+  "remarks": "AnyTLS",
+  "outbounds": [{
+    "tag": "proxy",
+    "protocol": "anytls",
+    "settings": {
+      "address": "vpn.example.com",
+      "port": 443,
+      "password": "PASSWORD",
+      "idleSessionCheckInterval": "30s",
+      "idleSessionTimeout": "30s",
+      "minIdleSession": 0,
+      "clientMetadata": ""
+    },
+    "streamSettings": {
+      "network": "tcp",
+      "security": "tls",
+      "tlsSettings": {"serverName": "vpn.example.com", "fingerprint": "chrome"}
+    }
+  }]
+}
+```
+
+### Загрузка геобаз и отмена
+
+Android 558+, Apple 3.0.35 (421+) и Windows/Linux 310+ позволяют отменять подготовку геобаз. Обычный сетевой путь, включая работающий VPN, и резервные подключения через физические интерфейсы проверяются с ограничением времени. GeoIP и GeoSite загружаются параллельно. На Apple загрузка выполняется перед запуском нового туннеля. Отмена немедленно возвращает управление и не позволяет старой попытке позднее включить VPN.
+
+При сетевом сбое сохраняется пригодная база именно этого источника. Встроенная база используется, если содержит нужные категории; отсутствие обязательных geo-правил показывается как ошибка, а не меняет маршрутизацию молча. Проверка сертификатов геобаз не отключается.
+
+## URI-ссылки WireGuard / AmneziaWG
+
+Android 573, Apple 439 и Windows/Linux 332 также принимают `amneziawg://PRIVATE_KEY@host:port?publickey=PUBLIC_KEY&address=10.0.0.2%2F32#Название` и аналогичные формы `wireguard://`, `awg://`, `wg://`. Ключи, значения параметров и название нужно URL-кодировать; порт по умолчанию — 51820. Это дополнительный формат: прежние Base64-ссылки с `.conf` продолжают работать.
+
+URI проходит через тот же разбор `.conf`. Поддерживаются `publickey`, `presharedkey`, `address`, `dns`, `mtu`, `allowedips`, `keepalive`/`persistentkeepalive`; параметры AWG `jc`, `jmin`, `jmax`, `s1`–`s4`, `h1`–`h4` (включая диапазоны), `headerprotectionkey`, `contentpaddingaddition`, таймеры rekey/reject/keepalive, `maxhandshakeattempts`, `i1`–`i5`, `disablecookies`, `randomtrailers`. Регистр имён параметров не важен; варианты с дефисами и подчёркиваниями приводятся к одному имени. Поддерживаются IPv6-адреса серверов. Действуют прежние правила параметров `.conf`. Нативные контейнеры Amnezia WG/AWG описаны ниже.
+
+
+## Контейнеры родного клиента Amnezia
+
+Начиная с Android 574, Apple 440 и Windows/Linux 334, импорт WG/AmneziaWG также принимает контейнер JSON родного клиента Amnezia: **Base64URL(uint32 длина распакованных данных в big-endian + zlib(JSON))** (Qt `qCompress`). Одинаковое содержимое распознаётся под схемами `vpn://`, `wireguard://`, `amneziawg://`, `awg://`, `wg://`: разбор определяется содержимым, а не только префиксом `vpn://`. Принимается и несжатый JSON-контейнер в Base64. Прежние Base64-ссылки с `.conf` и URI с параметрами сохраняются.
+
+Импортёр выбирает контейнер по `defaultContainer`, читает `awg.last_config` или `wireguard.last_config` (JSON-строка либо объект) и извлекает INI-текст из `config`. Принимается и прямой INI-текст в `last_config`. Исходный конфиг проходит через существующий разбор WG/AWG с сохранением ключей, диапазонов и параметров обфускации. Название берётся из `description`, если в ссылке нет фрагмента `#Название`. Неподдерживаемый выбранный контейнер отклоняется, без незаметного переключения на другой VPN. Поддерживаются контейнеры WG/AWG; это не добавляет OpenVPN и другие неподдерживаемые нативные протоколы.
+
+Ограничения: до 1 МиБ Base64-текста и до 4 МиБ после распаковки. Неверная длина, повреждённый zlib и контейнеры без полного `[Interface]`/`[Peer]` отклоняются. Внешние зашифрованные ссылки SMProxy, Base64-обёртки и импорт из QR проходят через тот же путь импорта.
+
+
+## Локальное шифрование crypt2
+
+Начиная с Apple3.0.45(460), Android596 и desktop2.0.21(373), любое зашифрованное значение заголовка можно передать как `crypt2/<payload>`, а ссылку импорта — как `smproxy://crypt2/<payload>`. crypt2 создаётся локально публичным ключом, без API. См. [точный формат, публичный ключ и примеры Node.js/Python/Go/PHP](deep-links-smproxy.md#crypt2).
+
+<a id="plain-vless"></a>
+
+## VLESS без TLS
+
+Начиная с Apple **3.0.46 (462)**, Android / Android TV **598** и Windows / Linux **2.0.23 (375)**, SMProxy принимает конфигурации VLESS с `security=none` и `encryption=none` для публичных IP и доменных адресов, как и для локальных адресов. Восстановлена совместимость с ранее выданными провайдерами конфигурациями plain VLESS; отдельного переключателя или заголовка подписки не требуется.
+
+Настройки подключения сохраняются: SMProxy не добавляет TLS, REALITY или VLESS Encryption автоматически. Проверка сертификатов TLS и требования отдельных транспортов, например XDrive, остаются прежними. Сохранённые конфигурации plain VLESS можно использовать после обновления приложения; пересоздавать подписку ради этой правки ядра не нужно.
+
+## NaiveProxy, Mieru и HTTP/HTTPS-прокси
+
+SMProxy поддерживает эти протоколы на Android и Android TV, iPhone и iPad, macOS, Apple TV, Windows и Linux. Используются обычные подписки, профили маршрутизации, DNS и импорт. Для добавления собственного сервера активный Provider ID не требуется.
+
+| Ссылка | Транспорт и параметры |
+|---|---|
+| `naive+https://user:password@proxy.example:443?sni=proxy.example#Name` | NaiveProxy поверх HTTPS/HTTP/2 с сетевым стеком Chromium/Cronet. `naive://` — синоним; порт по умолчанию 443. Логин и пароль обязательны. |
+| `mieru://<official-base64-protobuf>` | Официальная ссылка Mieru с полными профилями и несколькими серверами. |
+| `mierus://user:password@proxy.example?profile=Example&port=8443&protocol=TCP` | Официальная простая ссылка Mieru. Поддерживаются серверные транспорты TCP и UDP; собственный мультиплексор Mieru и параметры профиля сохраняются. |
+| `http-proxy://user:password@proxy.example:8080#Name` | Обычный HTTP CONNECT-прокси; авторизация необязательна, порт по умолчанию 8080. |
+| `https-proxy://user:password@proxy.example:443?sni=proxy.example#Name` | HTTP CONNECT поверх TLS; авторизация необязательна, порт по умолчанию 443. Проверка сертификата обязательна. |
+
+Логин, пароль, значения параметров и имя кодируются percent-encoding; IPv6 указывается в квадратных скобках. `certificate=` может содержать явно заданный PEM-сертификат доверенного центра для своего сервера. NaiveProxy и HTTPS-прокси отклоняют `insecure=1` и `insecure=true`.
+
+Обычные ссылки `http://` и `https://` остаются адресами подписок. Клиент не пытается автоматически превращать адрес подписки в адрес прокси.
+
+NaiveProxy использует HTTP/2. Параметр `uot=1` включает UDP-over-TCP v2 только с совместимым сервером; без него этот транспорт не передаёт UDP. HTTP/HTTPS-прокси передают TCP, а не произвольный UDP. Их DNS-запросы идут по TCP или DoH согласно текущим правилам маршрутизации; ошибка не включает прямой резервный выход. Mieru передаёт TCP и UDP и использует свой мультиплексор вместо VLESS Mux. Смена сохранённого профиля маршрутизации, как и для остальных протоколов, применяется при следующем запуске туннеля.
+
+Прямые ссылки, текстовые списки подписок, Base64, JSON-конфиги, QR-коды, файлы и оболочки SMProxy `crypt1`/`crypt2` проходят через общий импорт. При привязке к устройству проверка привязки сохраняется. Защищённые конфиги остаются скрытыми и не раскрываются через копирование, отправку или экспорт QR. Публичное API шифрования сохраняет параметр `type: "crypt1" | "crypt2"`; передавайте полную ссылку прокси без изменений в поле `url`.

@@ -22,6 +22,8 @@ extra:
       name: Поддержка в Telegram
 
 docs_dir: docs
+hooks:
+  - scripts/seo.py
 
 theme:
   name: material
@@ -102,20 +104,26 @@ plugins:
           site_description: SMProxy documentation — provider integration and app settings
           nav_translations:
             Главная: Home
+            Расширение браузера: Browser extension
             Для разработчиков: Developer documentation
             Настройки приложения: App settings
+            Резервные копии: Backups
             Обзор: Overview
             Стоимость — сейчас всё бесплатно: Pricing — everything is free right now
+            Настройки от провайдера: Provider-controlled app settings
+            "Бэкенд: настройки и оформление": Backend settings reference
             Что требует активного Provider ID: What needs an active Provider ID
             Подписки и серверы: Subscriptions & servers
             Добавление подписки: Adding a subscription
             Метаданные подписки: Subscription metadata
+            Оформление подписки: Subscription appearance
             Заголовки запроса: Request headers
             Описание сервера: Server description
             Идентификатор подписки: Subscription ID — subid
             Скрытие URL подписки: Hiding the subscription URL
             Два канала, одно правило: Two channels, one rule
             Форматы ссылок: Link formats
+            Настройка панелей: Panel setup
             Маршрутизация и обход: Routing & censorship bypass
             Профили маршрутизации: Routing profiles
             Обход блокировок: Censorship bypass
@@ -128,6 +136,7 @@ plugins:
             Документация для ИИ: Documentation for AI assistants
             Аккаунт провайдера: Provider account
             Кабинет провайдера: Provider portal
+            API системы поддержки: Support system API
             Provider ID: Provider ID
             Подтверждение домена: Domain verification
             Перевод на другой домен: Moving users to another domain
@@ -141,6 +150,7 @@ plugins:
             Раздельная маршрутизация: Split routing
             Подписки и данные: Subscriptions & data
             Подписки: Subscriptions
+            Поддержка провайдера: Provider support
             Приватность, данные и внешний вид: Privacy, data & appearance
             Справка: Reference
             Системные требования: System requirements
@@ -148,6 +158,7 @@ plugins:
 
 nav:
   - Главная: index.md
+  - Расширение браузера: browser-extension.md
   - Для разработчиков:
       - Обзор: dev-docs/index.md
       - Стоимость — сейчас всё бесплатно: dev-docs/pricing-everything-is-free-right-now.md
@@ -155,12 +166,16 @@ nav:
       - Подписки и серверы:
           - Добавление подписки: dev-docs/adding-a-subscription.md
           - Метаданные подписки: dev-docs/subscription-metadata.md
+          - Оформление подписки: dev-docs/subscription-appearance.md
+          - Настройки от провайдера: dev-docs/provider-settings.md
+          - "Бэкенд: настройки и оформление": dev-docs/backend-settings.md
           - Заголовки запроса: dev-docs/request-headers-client-server.md
           - Описание сервера: dev-docs/server-description.md
           - Идентификатор подписки: dev-docs/subscription-id-subid.md
           - Скрытие URL подписки: dev-docs/hiding-the-subscription-url-hide-settings.md
           - Два канала, одно правило: dev-docs/two-channels-one-rule-who-set-a-value-can-clear-it.md
           - Форматы ссылок: dev-docs/link-formats.md
+          - Настройка панелей: dev-docs/panel-setup.md
       - Маршрутизация и обход:
           - Профили маршрутизации: dev-docs/routing-profiles.md
           - Обход блокировок: dev-docs/censorship-bypass.md
@@ -173,6 +188,7 @@ nav:
           - Документация для ИИ: dev-docs/ai-assistants.md
       - Аккаунт провайдера:
           - Кабинет провайдера: dev-docs/provider-portal.md
+          - API системы поддержки: dev-docs/support-operator-api.md
           - Provider ID: dev-docs/provider-id.md
           - Подтверждение домена: dev-docs/domain-verification-statistics-without-a-provider-id.md
           - Перевод на другой домен: dev-docs/moving-users-to-another-domain.md
@@ -190,6 +206,8 @@ nav:
           - Обход блокировок: settings/censorship-bypass.md
       - Подписки и данные:
           - Подписки: settings/subscriptions.md
+          - Поддержка провайдера: settings/provider-support.md
+          - Резервные копии: settings/backups.md
           - Приватность, данные и внешний вид: settings/privacy-data-appearance.md
       - Справка:
           - Системные требования: settings/system-requirements.md

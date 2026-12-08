@@ -1,3 +1,7 @@
+---
+description: "SMProxy system requirements: supported versions of iOS, Android, macOS, Windows, Linux and tvOS, plus platform considerations."
+---
+
 # System requirements
 
 | Platform | Minimum | Architectures | Distribution |

@@ -1,3 +1,7 @@
+---
+description: "Move SMProxy subscriptions to a new domain: new-url and new-domain headers, URL updates and user migration rules."
+---
+
 # Moving users to another domain
 
 Your subscription domain gets blocked, or you simply move to a new one. Both cases are handled from the portal — you do not have to change anything in your panel, and users do not have to re-add their subscription.

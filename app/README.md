@@ -1,14 +1,20 @@
 # App settings
 
-Every setting inside SMProxy: what it does, its default, and which platforms have it — plus system requirements per platform.
+Open **Settings** in SMProxy. This guide explains what each option does and how to use it. Names and availability can differ slightly between platforms. Reconnect after changing network settings; appearance settings take effect immediately.
 
-## What is configured where
+Your subscription may supply its own connection and routing rules. Where it does, changing a local option may not replace those rules. If a setting is hidden or unavailable, ask your provider whether it is managed by the subscription.
 
-SMProxy has two independent layers of configuration, and they should not be confused:
+## Choose a topic
 
-| Layer | Controlled by | Documented in |
-|---|---|---|
-| **Subscription / routing / branding** | The **provider**, via subscription response headers and the config body | `DEVDOCS.md` |
-| **App settings** | The **user**, in the app's Settings screen | this document |
-
-The provider's configuration always owns routing, chains, balancers and DNS rules. App settings only adjust how the **client** behaves around that configuration.
+- [Connection](connection.md)
+- [Quick toggle](quick-toggle.md)
+- [DNS](dns.md)
+- [Censorship bypass](censorship-bypass.md)
+- [Split routing](split-routing.md)
+- [Routing profiles](routing-profiles.md)
+- [Subscriptions](subscriptions.md)
+- [Local proxy](local-proxy.md)
+- [Multiplexing](multiplexing.md)
+- [Privacy, data and appearance](privacy-data-appearance.md)
+- [System requirements](system-requirements.md)
+- [What SMProxy does not do](what-smproxy-does-not-do.md)

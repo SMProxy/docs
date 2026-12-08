@@ -1,3 +1,7 @@
+---
+description: "What SMProxy does not provide: servers and a VPN service, client limitations and the responsibilities of subscription providers."
+---
+
 # What SMProxy does not do
 
 - No servers, no VPN service — SMProxy is a client. Connectivity comes entirely from the subscription the user imports.

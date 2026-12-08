@@ -24,6 +24,7 @@ SMProxy/<marketing version>/<build>-<OS>
 | Platform | Example |
 |---|---|
 | Android | `SMProxy/2.0.5/422-Android` |
+| Android TV | `SMProxy/2.0.6/506-AndroidTV` |
 | iOS / iPadOS | `SMProxy/2.0.9/312-iOS` |
 | macOS | `SMProxy/2.0.9/312-macOS` |
 | tvOS | `SMProxy/2.0.9/312-tvOS` |
@@ -33,7 +34,9 @@ SMProxy/<marketing version>/<build>-<OS>
 It is sent on every subscription fetch, on the check‑in, and when a routing profile is downloaded by URL. The build number is what you gate on — it grows on every release and never repeats, while the marketing version can stay the same across several builds. A panel that serves different content to different builds should parse the third segment:
 
 ```
-^SMProxy/[^/]+/(\d+)-(Android|iOS|macOS|tvOS|Windows|Linux)$
+^SMProxy/[^/]+/(\d+)-(AndroidTV|Android|iOS|macOS|tvOS|Windows|Linux)$
 ```
+
+From Android build 506, TVs and TV boxes send the `-AndroidTV` suffix; phones and tablets keep `-Android`. TV detection uses television UI mode or the Leanback/television system features. Older builds also sent `-Android` on TVs. `X-Device-Os` remains `Android`; use `User-Agent` to distinguish TVs.
 
 Store update checks use the platform's default agent.

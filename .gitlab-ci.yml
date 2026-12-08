@@ -6,9 +6,11 @@ pages:
   stage: deploy
   script:
     - pip install --quiet -r requirements.txt
+    - python3 scripts/check_provider_gating.py
     - mkdocs build --strict --site-dir public
     # llms.txt / llms-full.txt для ИИ-ассистентов провайдеров
     - python3 scripts/gen_llms.py public
+    - python3 scripts/check_seo.py public
   artifacts:
     paths:
       - public
