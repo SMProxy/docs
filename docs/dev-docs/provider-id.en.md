@@ -34,6 +34,7 @@ Without a Provider ID, users can import, refresh subscriptions and connect. Addi
 | Renewal and expiry UI | `sub-expire`, `s-showexpire`, `sub-expire-button-text`, `sub-expire-button-link-site`, `sub-expire-button-link-tg`, compatible `sub-expire-button-link`; `notification-subs-expire` controls alerts. The ordinary expiry date from `subscription-userinfo` requires no Provider ID. |
 | Hiding settings | `hide-settings`, compatible `hide-url` — provider-requested URL/config visibility. This is separate from protection of an imported encrypted link. |
 | Per-app VPN — Android | `per-app-proxy-enable`, `per-app-proxy-mode`, `per-app-proxy-list`, `per-app-proxy-list-set`, `per-app-proxy-list-invert`. Other platforms do not apply these keys. |
+| Technical captions | `s-hide-protocol`: `1` hides protocol/transport captions, search and filter categories; `0` restores them. Names, countries and connection rules are preserved. |
 
 ## ✓Works with or without a Provider ID
 
@@ -59,3 +60,5 @@ The active-provider requirement is the same across supported delivery channels: 
 
 Formats, values and examples: [metadata, banners and appearance](subscription-metadata.md), [panel setup](panel-setup.md), [setting ownership](two-channels-one-rule-who-set-a-value-can-clear-it.md).
 <!-- provider-gating:end -->
+
+`s-hide-protocol` requires an active Provider ID. See [server descriptions](server-description.md).

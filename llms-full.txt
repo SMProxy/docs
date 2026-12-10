@@ -243,6 +243,7 @@ One place to check instead of hunting for the 🔒 marks. **Active** means the P
 | Renewal and expiry UI | `sub-expire`, `s-showexpire`, `sub-expire-button-text`, `sub-expire-button-link-site`, `sub-expire-button-link-tg`, compatible `sub-expire-button-link`; `notification-subs-expire` controls alerts. The ordinary expiry date from `subscription-userinfo` requires no Provider ID. |
 | Hiding settings | `hide-settings`, compatible `hide-url` — provider-requested URL/config visibility. This is separate from protection of an imported encrypted link. |
 | Per-app VPN — Android | `per-app-proxy-enable`, `per-app-proxy-mode`, `per-app-proxy-list`, `per-app-proxy-list-set`, `per-app-proxy-list-invert`. Other platforms do not apply these keys. |
+| Technical captions | `s-hide-protocol`: `1` hides protocol/transport captions, search and filter categories; `0` restores them. Names, countries and connection rules are preserved. |
 
 ## ✓Works with or without a Provider ID
 
@@ -283,6 +284,8 @@ In-app tickets require an active Provider ID and support enabled in the provider
 ## Own proxy configurations
 
 NaiveProxy, Mieru, HTTP/HTTPS proxy links and QR-image file import do not require an active Provider ID. Provider-only appearance, support and subscription restrictions keep their existing gates.
+
+`s-hide-protocol` requires an active Provider ID. See [server descriptions](server-description.md).
 
 ---
 
@@ -1185,7 +1188,7 @@ Only subscription requests send the browser metadata that is actually available:
 
 Source: https://docs.smproxy.io/en/dev-docs/server-description/
 
-A per-server caption shown under the server name **instead of** the default protocol label (`VLESS | TCP | Reality`). Use it to say something the label can't — *Netflix / streaming*, *for gaming*, *10 Gbps*. Unlike the keys above it is not sent per subscription: it rides with each individual server.
+A per-server caption shown under the server name **in addition to** the default protocol label (`VLESS | TCP | Reality`). Use it to say something the label can't — *Netflix / streaming*, *for gaming*, *10 Gbps*. Unlike the keys above it is not sent per subscription: it rides with each individual server.
 
 🔒 **Honored only while the provider id is active** — the same gating as `s-fragment` and `s-dns`. Without an active provider id the app falls back to the protocol label.
 
@@ -1225,6 +1228,16 @@ Inside a `meta` object next to `remarks` — here the value is **plain text**, n
 ```
 
 In links, a value that isn't valid base64, or decodes to nothing, is ignored — the server keeps its protocol label rather than showing broken text.
+
+## Hiding technical captions — `s-hide-protocol`
+
+Default: protocol and transport are visible; `serverDescription` supplements rather than replaces them. An **active Provider ID** can send `s-hide-protocol: 1` to hide technical captions for the subscription, including automatic selection, chain catalogues and app-mode browser integration. The server stays available by name and country, but does not match protocol/transport searches or filtered selections, and its technical categories are excluded from filter choices. This is display/search policy; connection configuration, DNS and routing are unchanged. It is not encryption of the configuration.
+
+Send `s-hide-protocol: 0` to show the captions again. Only literal `1` and `0` are accepted; missing or invalid values leave the saved choice unchanged. The setting is per subscription and persists until an explicit change. Accepted as an HTTP response header, a `#s-hide-protocol: 1` body header, or the same key in the provider account / telemetry `sub-headers`. The existing active-provider and header-decryption rules apply. Standalone browser-only mode has no provider telemetry account; native app mode respects the native client's visibility policy.
+
+```http
+s-hide-protocol: 1
+```
 
 ---
 
@@ -3654,6 +3667,7 @@ Without a Provider ID, users can import, refresh subscriptions and connect. Addi
 | Renewal and expiry UI | `sub-expire`, `s-showexpire`, `sub-expire-button-text`, `sub-expire-button-link-site`, `sub-expire-button-link-tg`, compatible `sub-expire-button-link`; `notification-subs-expire` controls alerts. The ordinary expiry date from `subscription-userinfo` requires no Provider ID. |
 | Hiding settings | `hide-settings`, compatible `hide-url` — provider-requested URL/config visibility. This is separate from protection of an imported encrypted link. |
 | Per-app VPN — Android | `per-app-proxy-enable`, `per-app-proxy-mode`, `per-app-proxy-list`, `per-app-proxy-list-set`, `per-app-proxy-list-invert`. Other platforms do not apply these keys. |
+| Technical captions | `s-hide-protocol`: `1` hides protocol/transport captions, search and filter categories; `0` restores them. Names, countries and connection rules are preserved. |
 
 ## ✓Works with or without a Provider ID
 
@@ -3679,6 +3693,8 @@ The active-provider requirement is the same across supported delivery channels: 
 
 Formats, values and examples: [metadata, banners and appearance](subscription-metadata.md), [panel setup](panel-setup.md), [setting ownership](two-channels-one-rule-who-set-a-value-can-clear-it.md).
 <!-- provider-gating:end -->
+
+`s-hide-protocol` requires an active Provider ID. See [server descriptions](server-description.md).
 
 ---
 
@@ -4587,6 +4603,12 @@ The mobile dark theme uses a neutral graphite background, lighter cards and teal
 ## Transfer to SMProxy Lite
 
 SMProxy Lite 1.0.1 (10) can copy saved subscriptions from the ordinary SMProxy on the same device at its first successful launch. Existing Lite subscriptions take priority and are not overwritten. The copy is performed once; later changes are independent. If the original app and its shared data were removed before Lite was installed, import a link or backup instead. Active VPN state, automatic connection settings and diagnostic consent are not copied.
+
+### Search, filters and grouped candidates
+
+Automatic server selection and chain builders have a separate **Search subscriptions and servers** field. The profile name only names the saved profile. Search matches subscription names and individual server names/descriptions; candidates are grouped under their subscription. Use **Country → Protocol → Transport** filters; unavailable choices reset when an earlier filter or search changes. Automatic profiles save their search and filters and apply them again after subscription updates. Chains save only the selected server snapshot.
+
+Every row shows its protocol and transport, with any provider description as additional text. `s-hide-protocol: 1` is an explicit provider exception described below; hidden technical data cannot be recovered through protocol/transport search or filters.
 
 ---
 

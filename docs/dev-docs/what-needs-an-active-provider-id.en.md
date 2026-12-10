@@ -24,6 +24,7 @@ One place to check instead of hunting for the 🔒 marks. **Active** means the P
 | Renewal and expiry UI | `sub-expire`, `s-showexpire`, `sub-expire-button-text`, `sub-expire-button-link-site`, `sub-expire-button-link-tg`, compatible `sub-expire-button-link`; `notification-subs-expire` controls alerts. The ordinary expiry date from `subscription-userinfo` requires no Provider ID. |
 | Hiding settings | `hide-settings`, compatible `hide-url` — provider-requested URL/config visibility. This is separate from protection of an imported encrypted link. |
 | Per-app VPN — Android | `per-app-proxy-enable`, `per-app-proxy-mode`, `per-app-proxy-list`, `per-app-proxy-list-set`, `per-app-proxy-list-invert`. Other platforms do not apply these keys. |
+| Technical captions | `s-hide-protocol`: `1` hides protocol/transport captions, search and filter categories; `0` restores them. Names, countries and connection rules are preserved. |
 
 ## ✓Works with or without a Provider ID
 
@@ -64,3 +65,5 @@ In-app tickets require an active Provider ID and support enabled in the provider
 ## Own proxy configurations
 
 NaiveProxy, Mieru, HTTP/HTTPS proxy links and QR-image file import do not require an active Provider ID. Provider-only appearance, support and subscription restrictions keep their existing gates.
+
+`s-hide-protocol` requires an active Provider ID. See [server descriptions](server-description.md).

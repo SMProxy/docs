@@ -239,3 +239,10 @@ The mobile dark theme uses a neutral graphite background, lighter cards and teal
 ## Transfer to SMProxy Lite
 
 SMProxy Lite 1.0.1 (10) can copy saved subscriptions from the ordinary SMProxy on the same device at its first successful launch. Existing Lite subscriptions take priority and are not overwritten. The copy is performed once; later changes are independent. If the original app and its shared data were removed before Lite was installed, import a link or backup instead. Active VPN state, automatic connection settings and diagnostic consent are not copied.
+
+### Search, filters and grouped candidates
+
+Automatic server selection and chain builders have a separate **Search subscriptions and servers** field. The profile name only names the saved profile. Search matches subscription names and individual server names/descriptions; candidates are grouped under their subscription. Use **Country → Protocol → Transport** filters; unavailable choices reset when an earlier filter or search changes. Automatic profiles save their search and filters and apply them again after subscription updates. Chains save only the selected server snapshot.
+
+Every row shows its protocol and transport, with any provider description as additional text. `s-hide-protocol: 1` is an explicit provider exception described below; hidden technical data cannot be recovered through protocol/transport search or filters.
+

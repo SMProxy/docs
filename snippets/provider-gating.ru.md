@@ -15,6 +15,7 @@
 | Продление и интерфейс окончания | `sub-expire`, `s-showexpire`, `sub-expire-button-text`, `sub-expire-button-link-site`, `sub-expire-button-link-tg`, совместимый `sub-expire-button-link`; `notification-subs-expire` — уведомления. Обычная дата окончания из `subscription-userinfo` доступна без Provider ID. |
 | Скрытие настроек | `hide-settings`, совместимый `hide-url` — скрытие URL/просмотра конфигурации по указанию провайдера. Это отдельно от защиты импортированной шифрованной ссылки. |
 | Приложения через VPN — Android | `per-app-proxy-enable`, `per-app-proxy-mode`, `per-app-proxy-list`, `per-app-proxy-list-set`, `per-app-proxy-list-invert`. На остальных платформах эти ключи не применяются. |
+| Технические подписи | `s-hide-protocol`: `1` скрывает подписи, поиск и категории фильтров протокола/транспорта; `0` возвращает показ. Имена, страны и подключение сохраняются. |
 
 ## ✓Работает и без Provider ID
 
