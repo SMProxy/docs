@@ -230,3 +230,35 @@ Ordinary `http://` and `https://` links remain subscription URLs. SMProxy never 
 NaiveProxy uses HTTP/2. With an explicitly compatible server, `uot=1` enables UDP-over-TCP v2; without it, UDP is not carried by this transport. HTTP/HTTPS proxies carry TCP, not arbitrary UDP. Their DNS requests use TCP or DoH through the current routing rules; failure never enables a direct fallback. Mieru carries both TCP and UDP and uses its own multiplexing, rather than VLESS Mux. Changes to a saved routing profile apply at the next tunnel start, as with other protocols.
 
 Direct links, subscription text lists, Base64, JSON configurations, QR codes, files and SMProxy `crypt1`/`crypt2` envelopes use the same import pipeline. Device-bound imports still validate the device binding. Protected configurations remain hidden and are not revealed by Copy, Share or QR export. The public encryption API retains its existing `type: "crypt1" | "crypt2"` parameter; pass the complete proxy link unchanged as `url`.
+
+## Sudoku, Snell 6 and TrustTunnel
+
+These additions are prepared for the next client release. Use the same import from clipboard, file, QR image or encrypted SMProxy link as other server configurations. The browser extension delegates these protocols to the SMProxy app; it does not implement them in browser-only mode.
+
+| Protocol | Link | Supported mode |
+|---|---|---|
+| TrustTunnel | `tt://?BASE64URL_TLV` | Official v0/v1/v2 share format; TLS with HTTP/2 or HTTP/3 CONNECT and UDP2. Certificate validation is enabled. |
+| Snell 6 | `snell://EXAMPLE_PSK_CHANGE_ME@server.example:443?version=6&mode=default#Name` | TCP with authenticated encryption; UDP carried within the connection. `mode=unshaped` is also supported and retains encryption. |
+| Sudoku | `sudoku://BASE64URL_JSON` | TCP, HTTP/HTTPS (legacy, stream, poll, auto) and WebSocket masking; builtin ASCII/entropy/directional appearance, pure or packed downlink, TCP and UDP-over-TCP. ChaCha20-Poly1305 or AES-128-GCM. |
+
+The Snell URL is SMProxy's explicit link format. Percent-encode the PSK and name, and put IPv6 hosts in brackets. Snell4/5 links and unsafe/raw encryption modes are not accepted.
+
+A Sudoku link contains URL-safe Base64 without padding, encoding a JSON object such as:
+
+```json
+{"n":"Example Sudoku","h":"server.example","p":443,"k":"EXAMPLE_SHARED_KEY_CHANGE_ME","a":"entropy","e":"chacha20-poly1305","x":true,"hd":true}
+```
+
+`x:true` means packed downlink; false or absent means pure Sudoku downlink. `hd:true` selects raw TCP. Otherwise `hm` selects `legacy` (default), `stream`, `poll`, `auto` or `ws`. For stream/poll/auto/ws, `ht:true` enables HTTPS/WSS with certificate validation; `hh` sets the HTTP host and `hy` sets the path root (one segment, letters/digits/underscore/hyphen). Legacy is an HTTP prelude, not a CDN tunnel. `auto` tries stream for up to 5 seconds, then poll, within a total 15-second opening timeout; it never falls back to raw or bypasses TLS. `a` may be `ascii`, `entropy`, `up_ascii_down_entropy` or `up_entropy_down_ascii`. Custom layouts and session multiplexing currently return an unsupported-setting error.
+
+For a verified HTTPS tunnel, an example payload is:
+
+```json
+{"n":"Example Sudoku HTTPS","h":"server.example","p":443,"k":"EXAMPLE_SHARED_KEY_CHANGE_ME","hm":"auto","ht":true,"hh":"server.example","hy":"vpn","x":true}
+```
+
+The server must enable the matching HTTP mode and path root; TLS requires a valid certificate for the selected hostname. Legacy mode does not support `ht:true`.
+
+TrustTunnel supports HTTP/2 and HTTP/3 (UDP/QUIC to the server), selected by the official share field. HTTP/3 uses standard TLS and does not accept a custom TLS fingerprint. Anti-DPI/client-random options, unsupported TLS profiles and subscription-only `tt` references are rejected. Use a server link with the required credentials. Unsupported settings cause a visible error; they are not silently discarded and do not enable direct traffic.
+
+Country/protocol/transport filters, automatic selection, chains and provider technical-caption privacy use the same rules as other protocols. Readiness and manual checks run through the selected tunnel. New protocol imports do not introduce a separate VPN service.

@@ -4,7 +4,7 @@
 
 Source: https://docs.smproxy.io/en/
 
-**SMProxy** is a client for VLESS, Reality, VMess, Trojan, Shadowsocks, WireGuard/AmneziaWG, Hysteria 2, TUIC v5, AnyTLS, NaiveProxy, Mieru and HTTP/HTTPS proxies. iOS, iPadOS, macOS, Apple TV, Android, Android TV, Windows and Linux.
+**SMProxy** is a client for VLESS, Reality, VMess, Trojan, Shadowsocks, WireGuard/AmneziaWG, Hysteria 2, TUIC v5, AnyTLS, NaiveProxy, Mieru, Sudoku, Snell 6, TrustTunnel and HTTP/HTTPS proxies. iOS, iPadOS, macOS, Apple TV, Android, Android TV, Windows and Linux.
 
 The app ships no servers and provides no VPN service: the user imports a subscription from
 a provider and connects. **Everything is free** — there are no paid tiers and no gated
@@ -36,7 +36,7 @@ Integration for subscription providers and panels.
 - [Adding a subscription](dev-docs/adding-a-subscription.md) — three ways to import
 - [Subscription metadata](dev-docs/subscription-metadata.md) — response headers: branding, expiry, updates
 - [Request headers](dev-docs/request-headers-client-server.md) — what the app tells you about itself
-- [Link formats](dev-docs/link-formats.md) — VLESS, VMess, Trojan, Shadowsocks, WireGuard, Hysteria 2, TUIC, AnyTLS, NaiveProxy, Mieru, HTTP/HTTPS, deep links
+- [Link formats](dev-docs/link-formats.md) — VLESS, VMess, Trojan, Shadowsocks, WireGuard, Hysteria 2, TUIC, AnyTLS, NaiveProxy, Mieru, Sudoku, Snell 6, TrustTunnel, HTTP/HTTPS, deep links
 - [Hiding the subscription URL](dev-docs/hiding-the-subscription-url-hide-settings.md) — `hide-settings`
 
 **Routing & censorship bypass**
@@ -161,7 +161,7 @@ From extension **0.1.7**, filter the server list in order: **Country → Protoco
 
 Source: https://docs.smproxy.io/en/dev-docs/
 
-SMProxy App is a **free cross-platform client** for Vless/Reality, VMess, Trojan, Shadowsocks, Socks, WireGuard, AmneziaWG, Hysteria 2, TUIC v5, AnyTLS, NaiveProxy, Mieru and HTTP/HTTPS proxies, built on the Xray core. The app **does not provide servers** and **is not a VPN service** — the user imports a subscription (config) from a provider and connects. Available on iOS, iPadOS, macOS, Apple TV, Android, Android TV, Windows and Linux.
+SMProxy App is a **free cross-platform client** for Vless/Reality, VMess, Trojan, Shadowsocks, Socks, WireGuard, AmneziaWG, Hysteria 2, TUIC v5, AnyTLS, NaiveProxy, Mieru, Sudoku, Snell 6, TrustTunnel and HTTP/HTTPS proxies, built on the Xray core. The app **does not provide servers** and **is not a VPN service** — the user imports a subscription (config) from a provider and connects. Available on iOS, iPadOS, macOS, Apple TV, Android, Android TV, Windows and Linux.
 
 It's a universal client: it imports a config and connects. Everything else — branding, routing, expiry, statistics — is determined by what the **provider** returns in the subscription response and by the provider account settings.
 
@@ -283,7 +283,7 @@ In-app tickets require an active Provider ID and support enabled in the provider
 
 ## Own proxy configurations
 
-NaiveProxy, Mieru, HTTP/HTTPS proxy links and QR-image file import do not require an active Provider ID. Provider-only appearance, support and subscription restrictions keep their existing gates.
+NaiveProxy, Mieru, Sudoku, Snell 6, TrustTunnel, HTTP/HTTPS proxy links and QR-image file import do not require an active Provider ID. Provider-only appearance, support and subscription restrictions keep their existing gates.
 
 `s-hide-protocol` requires an active Provider ID. See [server descriptions](server-description.md).
 
@@ -1560,6 +1560,30 @@ NaiveProxy uses HTTP/2. With an explicitly compatible server, `uot=1` enables UD
 
 Direct links, subscription text lists, Base64, JSON configurations, QR codes, files and SMProxy `crypt1`/`crypt2` envelopes use the same import pipeline. Device-bound imports still validate the device binding. Protected configurations remain hidden and are not revealed by Copy, Share or QR export. The public encryption API retains its existing `type: "crypt1" | "crypt2"` parameter; pass the complete proxy link unchanged as `url`.
 
+## Sudoku, Snell 6 and TrustTunnel
+
+These additions are prepared for the next client release. Use the same import from clipboard, file, QR image or encrypted SMProxy link as other server configurations. The browser extension delegates these protocols to the SMProxy app; it does not implement them in browser-only mode.
+
+| Protocol | Link | Supported mode |
+|---|---|---|
+| TrustTunnel | `tt://?BASE64URL_TLV` | Official v0/v1/v2 share format; TLS with HTTP/2 CONNECT and UDP2. Certificate validation is enabled. |
+| Snell 6 | `snell://EXAMPLE_PSK_CHANGE_ME@server.example:443?version=6&mode=default#Name` | TCP with authenticated encryption; UDP carried within the connection. `mode=unshaped` is also supported and retains encryption. |
+| Sudoku | `sudoku://BASE64URL_JSON` | Raw TCP, builtin ASCII/entropy/directional appearance, pure or packed downlink, TCP and UDP-over-TCP. ChaCha20-Poly1305 or AES-128-GCM. |
+
+The Snell URL is SMProxy's explicit link format. Percent-encode the PSK and name, and put IPv6 hosts in brackets. Snell4/5 links and unsafe/raw encryption modes are not accepted.
+
+A Sudoku link contains URL-safe Base64 without padding, encoding a JSON object such as:
+
+```json
+{"n":"Example Sudoku","h":"server.example","p":443,"k":"EXAMPLE_SHARED_KEY_CHANGE_ME","a":"entropy","e":"chacha20-poly1305","x":true,"hd":true}
+```
+
+`x:true` means packed downlink; false or absent means pure Sudoku downlink. `hd:true` disables HTTP masking and is required by this implementation. `a` may be `ascii`, `entropy`, `up_ascii_down_entropy` or `up_entropy_down_ascii`. HTTP masking, custom layouts and session multiplexing currently return an unsupported-setting error.
+
+TrustTunnel currently rejects HTTP/3, anti-DPI/client-random authentication options, unsupported TLS profiles and subscription-only `tt` references. Use a server link with the required credentials and a compatible HTTP/2 mode. Unsupported settings cause a visible error; they are not silently discarded and do not enable direct traffic.
+
+Country/protocol/transport filters, automatic selection, chains and provider technical-caption privacy use the same rules as other protocols. Readiness and manual checks run through the selected tunnel. New protocol imports do not introduce a separate VPN service.
+
 ---
 
 ## Настройка панелей
@@ -1675,7 +1699,7 @@ These are suffixes within the private user URL, not paths to append at the domai
 
 1. Import and refresh in current SMProxy: check title, usage/unlimited status, expiry, support and node count.
 2. Test plain text and Base64, including body metadata. JSON MIME type alone proves nothing: the body must be compatible Xray configuration, not sing-box or account status.
-3. Check every protocol/transport you distribute, especially AmneziaWG, TUIC, Hysteria 2, AnyTLS, NaiveProxy, Mieru and HTTP/HTTPS proxies. Do not switch to a format that loses nodes.
+3. Check every protocol/transport you distribute, especially AmneziaWG, TUIC, Hysteria 2, AnyTLS, NaiveProxy, Mieru, Sudoku, Snell 6, TrustTunnel and HTTP/HTTPS proxies. Do not switch to a format that loses nodes.
 4. Verify refresh uses the same URL. An HTTP error, empty body or HTML page is not a valid replacement subscription.
 5. Keep real subscription tokens, configurations and passwords out of public reports. Share sanitized headers and response structure for diagnostics.
 
@@ -2882,6 +2906,30 @@ Ordinary `http://` and `https://` links remain subscription URLs. SMProxy never 
 NaiveProxy uses HTTP/2. With an explicitly compatible server, `uot=1` enables UDP-over-TCP v2; without it, UDP is not carried by this transport. HTTP/HTTPS proxies carry TCP, not arbitrary UDP. Their DNS requests use TCP or DoH through the current routing rules; failure never enables a direct fallback. Mieru carries both TCP and UDP and uses its own multiplexing, rather than VLESS Mux. Changes to a saved routing profile apply at the next tunnel start, as with other protocols.
 
 Direct links, subscription text lists, Base64, JSON configurations, QR codes, files and SMProxy `crypt1`/`crypt2` envelopes use the same import pipeline. Device-bound imports still validate the device binding. Protected configurations remain hidden and are not revealed by Copy, Share or QR export. The public encryption API retains its existing `type: "crypt1" | "crypt2"` parameter; pass the complete proxy link unchanged as `url`.
+
+## Sudoku, Snell 6 and TrustTunnel
+
+These additions are prepared for the next client release. Use the same import from clipboard, file, QR image or encrypted SMProxy link as other server configurations. The browser extension delegates these protocols to the SMProxy app; it does not implement them in browser-only mode.
+
+| Protocol | Link | Supported mode |
+|---|---|---|
+| TrustTunnel | `tt://?BASE64URL_TLV` | Official v0/v1/v2 share format; TLS with HTTP/2 CONNECT and UDP2. Certificate validation is enabled. |
+| Snell 6 | `snell://EXAMPLE_PSK_CHANGE_ME@server.example:443?version=6&mode=default#Name` | TCP with authenticated encryption; UDP carried within the connection. `mode=unshaped` is also supported and retains encryption. |
+| Sudoku | `sudoku://BASE64URL_JSON` | Raw TCP, builtin ASCII/entropy/directional appearance, pure or packed downlink, TCP and UDP-over-TCP. ChaCha20-Poly1305 or AES-128-GCM. |
+
+The Snell URL is SMProxy's explicit link format. Percent-encode the PSK and name, and put IPv6 hosts in brackets. Snell4/5 links and unsafe/raw encryption modes are not accepted.
+
+A Sudoku link contains URL-safe Base64 without padding, encoding a JSON object such as:
+
+```json
+{"n":"Example Sudoku","h":"server.example","p":443,"k":"EXAMPLE_SHARED_KEY_CHANGE_ME","a":"entropy","e":"chacha20-poly1305","x":true,"hd":true}
+```
+
+`x:true` means packed downlink; false or absent means pure Sudoku downlink. `hd:true` disables HTTP masking and is required by this implementation. `a` may be `ascii`, `entropy`, `up_ascii_down_entropy` or `up_entropy_down_ascii`. HTTP masking, custom layouts and session multiplexing currently return an unsupported-setting error.
+
+TrustTunnel currently rejects HTTP/3, anti-DPI/client-random authentication options, unsupported TLS profiles and subscription-only `tt` references. Use a server link with the required credentials and a compatible HTTP/2 mode. Unsupported settings cause a visible error; they are not silently discarded and do not enable direct traffic.
+
+Country/protocol/transport filters, automatic selection, chains and provider technical-caption privacy use the same rules as other protocols. Readiness and manual checks run through the selected tunnel. New protocol imports do not introduce a separate VPN service.
 
 ---
 

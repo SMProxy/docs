@@ -13,7 +13,7 @@ root = pathlib.Path(__file__).resolve().parent.parent
 docs = root / "docs"
 SITE_URL = "https://docs.smproxy.io"
 BLURB = ("Documentation for SMProxy — a VPN client for VLESS, Reality, VMess, Trojan, "
-         "Shadowsocks, WireGuard/AmneziaWG, Hysteria 2, TUIC v5, AnyTLS, NaiveProxy, Mieru, SOCKS and HTTP/HTTPS proxies on iOS, iPadOS, macOS, Apple TV, Android, "
+         "Shadowsocks, WireGuard/AmneziaWG, Hysteria 2, TUIC v5, AnyTLS, NaiveProxy, Mieru, Sudoku, Snell 6, TrustTunnel, SOCKS and HTTP/HTTPS proxies on iOS, iPadOS, macOS, Apple TV, Android, "
          "Android TV, Windows and Linux. Covers provider integration (subscription "
          "formats, HTTP headers, deep links, routing profiles) and every app setting. "
          "Russian pages live at the same paths without the /en/ prefix.")

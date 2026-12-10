@@ -1,6 +1,6 @@
 # SMProxy documentation
 
-> Documentation for SMProxy — a VPN client for VLESS, Reality, VMess, Trojan, Shadowsocks, WireGuard/AmneziaWG, Hysteria 2, TUIC v5, AnyTLS, NaiveProxy, Mieru, SOCKS and HTTP/HTTPS proxies on iOS, iPadOS, macOS, Apple TV, Android, Android TV, Windows and Linux. Covers provider integration (subscription formats, HTTP headers, deep links, routing profiles) and every app setting. Russian pages live at the same paths without the /en/ prefix.
+> Documentation for SMProxy — a VPN client for VLESS, Reality, VMess, Trojan, Shadowsocks, WireGuard/AmneziaWG, Hysteria 2, TUIC v5, AnyTLS, NaiveProxy, Mieru, Sudoku, Snell 6, TrustTunnel, SOCKS and HTTP/HTTPS proxies on iOS, iPadOS, macOS, Apple TV, Android, Android TV, Windows and Linux. Covers provider integration (subscription formats, HTTP headers, deep links, routing profiles) and every app setting. Russian pages live at the same paths without the /en/ prefix.
 
 - [Главная](https://docs.smproxy.io/en/): The app ships no servers and provides no VPN service: the user imports a subscription from
 

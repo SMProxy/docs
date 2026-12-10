@@ -113,7 +113,7 @@ These are suffixes within the private user URL, not paths to append at the domai
 
 1. Import and refresh in current SMProxy: check title, usage/unlimited status, expiry, support and node count.
 2. Test plain text and Base64, including body metadata. JSON MIME type alone proves nothing: the body must be compatible Xray configuration, not sing-box or account status.
-3. Check every protocol/transport you distribute, especially AmneziaWG, TUIC, Hysteria 2, AnyTLS, NaiveProxy, Mieru and HTTP/HTTPS proxies. Do not switch to a format that loses nodes.
+3. Check every protocol/transport you distribute, especially AmneziaWG, TUIC, Hysteria 2, AnyTLS, NaiveProxy, Mieru, Sudoku, Snell 6, TrustTunnel and HTTP/HTTPS proxies. Do not switch to a format that loses nodes.
 4. Verify refresh uses the same URL. An HTTP error, empty body or HTML page is not a valid replacement subscription.
 5. Keep real subscription tokens, configurations and passwords out of public reports. Share sanitized headers and response structure for diagnostics.
 

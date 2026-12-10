@@ -5,7 +5,7 @@ description: "Документация SMProxy: подключение, подп
 
 # Документация SMProxy
 
-**SMProxy** — клиент для VLESS, Reality, VMess, Trojan, Shadowsocks, WireGuard/AmneziaWG, Hysteria 2, TUIC v5, AnyTLS, NaiveProxy, Mieru и HTTP/HTTPS-прокси.
+**SMProxy** — клиент для VLESS, Reality, VMess, Trojan, Shadowsocks, WireGuard/AmneziaWG, Hysteria 2, TUIC v5, AnyTLS, NaiveProxy, Mieru, Sudoku, Snell 6, TrustTunnel и HTTP/HTTPS-прокси.
 iOS, iPadOS, macOS, Apple TV, Android, Android TV, Windows и Linux.
 
 Приложение не содержит серверов и не предоставляет VPN-услугу: пользователь добавляет
