@@ -143,3 +143,17 @@ Text configurations use UTF-8 and are limited to 512 KiB. QR images can be up to
 The file text or decoded QR payload appears in the same input field. Review it, optionally enter a name, then select **Add**. Links, subscriptions, Base64 and protected/device-bound links continue through the ordinary importer with the same checks. A file name does not replace the server's own name.
 
 On phones and computers, **View config → Show QR code** exports an open single link. Protected configurations are not exposed. A generated QR supports up to 2300 UTF-8 bytes; larger configurations remain available through Copy or file sharing. Apple TV receives configurations through the existing phone-to-TV pairing flow: import the file or QR image on your phone, then send the configuration to the TV.
+
+
+## Filter servers by country
+
+Choose **All countries** before the protocol and transport filters. Countries are recognised from flags, Russian or English country names in the server name or provider description. No endpoint IP lookup is performed. **No country** shows servers without a recognised country; they remain visible under All countries.
+
+The filters work in order: **Country → Protocol → Transport**. Protocol choices come from the selected country, and transport choices from that country and protocol. An unavailable selection resets after a subscription refresh or change of the preceding filter. Search and matching-server counts still apply. Importing an item clears the filters. Filtering only changes the list; it does not switch, stop or restart the current VPN.
+
+Available in Apple **3.0.73 (508)**, Android/Android TV **657**, Windows/Linux **2.0.77 (429)** and browser extension **0.1.7**. In the extension the same controls apply to saved servers and, in app mode, servers supplied by a compatible SMProxy client.
+
+
+## Transfer to SMProxy Lite
+
+SMProxy Lite 1.0.1 (10) can copy saved subscriptions from the ordinary SMProxy on the same device at its first successful launch. Existing Lite subscriptions take priority and are not overwritten. The copy is performed once; later changes are independent. If the original app and its shared data were removed before Lite was installed, import a link or backup instead. Active VPN state, automatic connection settings and diagnostic consent are not copied.

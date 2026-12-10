@@ -60,3 +60,8 @@ Only subscription requests send the browser metadata that is actually available:
 | `X-Device-Model` | Only a nonempty model actually returned by the browser's Client Hints API. Usually absent on desktop browsers. |
 
 `X-Ver-Os` is omitted: the OS family is available, but an exact version is not guaranteed. Unavailable fields are omitted. These fields, like X-Hwid, are not added to ordinary pages or IP checks.
+
+
+## Server filters
+
+From extension **0.1.7**, filter the server list in order: **Country → Protocol → Transport**. Countries come from names, flags and provider descriptions. **No country** selects unrecognised locations. Choices narrow with the preceding filter and reset when no longer available. Filtering does not change the active browser proxy or device VPN.

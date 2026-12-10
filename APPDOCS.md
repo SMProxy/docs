@@ -476,6 +476,18 @@ Sharing a subscription link remains a separate action. Configurations hidden by 
 
 *Available from iOS / iPadOS / macOS 2.0.42 (378), Android 505 and Windows / Linux 261.*
 
+### Transfer to SMProxy Lite
+
+SMProxy Lite 1.0.1 (10) can copy saved subscriptions from the ordinary SMProxy on the same device at its first successful launch. Existing Lite subscriptions take priority and are not overwritten. The copy is performed once; later changes are independent. If the original app and its shared data were removed before Lite was installed, import a link or backup instead. Active VPN state, automatic connection settings and diagnostic consent are not copied.
+
+### Filter servers by country
+
+Choose **All countries** before the protocol and transport filters. Countries are recognised from flags, Russian or English country names in the server name or provider description. No endpoint IP lookup is performed. **No country** shows servers without a recognised country; they remain visible under All countries.
+
+The filters work in order: **Country → Protocol → Transport**. Protocol choices come from the selected country, and transport choices from that country and protocol. An unavailable selection resets after a subscription refresh or change of the preceding filter. Search and matching-server counts still apply. Importing an item clears the filters. Filtering only changes the list; it does not switch, stop or restart the current VPN.
+
+Available in Apple **3.0.73 (508)**, Android/Android TV **657**, Windows/Linux **2.0.77 (429)** and browser extension **0.1.7**. In the extension the same controls apply to saved servers and, in app mode, servers supplied by a compatible SMProxy client.
+
 ### Filter servers by protocol
 
 On the **Subscriptions** screen, choose **All protocols** or one of the protocols present in your saved subscriptions and personal servers. The list of choices updates when subscriptions are added, refreshed or removed. **WireGuard** and **AmneziaWG** are separate categories; all AmneziaWG versions share one category. Provider captions do not change a server’s protocol category.
@@ -488,7 +500,7 @@ Available on iOS/iPadOS, macOS and tvOS **3.0.26 (412)**, Android/Android TV **5
 
 From iOS/iPadOS, macOS and tvOS **3.0.27 (413)**, Android/Android TV **546**, and Windows/Linux **298**, a separate **All transports** filter appears beside the protocol filter. It lists only transports present in the currently selected protocol (or all saved servers when no protocol is selected). For example, choose **VLESS → XHTTP** to distinguish it from **VLESS → TCP**. VLESS is the proxy protocol, XHTTP is the transport, and REALITY/TLS are connection security settings.
 
-Transport aliases are combined: RAW/TCP → TCP, SplitHTTP/XHTTP → XHTTP, WS/WebSocket → WebSocket and GUN/gRPC → gRPC. WireGuard and AmneziaWG use UDP; Hysteria2 and TUIC use QUIC. Filters combine with search and the server count. If a selected transport becomes unavailable after changing protocol or updating subscriptions, it resets to **All transports**. Importing an item clears both filters. Filtering does not change saved connection settings or favorites.
+Transport aliases are combined: RAW/TCP → TCP, SplitHTTP/XHTTP → XHTTP, WS/WebSocket → WebSocket and GUN/gRPC → gRPC. WireGuard and AmneziaWG use UDP; Hysteria2 and TUIC use QUIC. Filters combine with search and the server count. If a selected transport becomes unavailable after changing protocol or updating subscriptions, it resets to **All transports**. Importing an item clears the country, protocol and transport filters. Filtering does not change saved connection settings or favorites.
 
 From iOS/iPadOS, macOS and tvOS **3.0.28 (414)**, Android/Android TV **547**, and Windows/Linux **300**, matching groups initially open when a protocol, transport or search query is selected. You can then collapse or reopen individual subscriptions and the personal-server group while keeping the filter active. The matching-server count still includes collapsed results. Changing the filter or query opens the matching groups again. This temporary filtered-list state does not change how groups are collapsed in the normal list.
 
@@ -1434,6 +1446,82 @@ GitHub mirror (primary packages remain on GitLab):
 - [Firefox ZIP](https://github.com/SMProxy/smproxy-binary/releases/download/browser-extension-0.1.6/SMProxy-Browser-Firefox-Store-0.1.6.zip)
 - [SHA-256](https://github.com/SMProxy/smproxy-binary/releases/download/browser-extension-0.1.6/SHA256SUMS-browser-0.1.6.txt)
 
+
+GitHub mirror (primary packages remain on GitLab):
+
+- [Chromium ZIP](https://github.com/SMProxy/smproxy-binary/releases/download/browser-extension-0.1.6/SMProxy-Browser-Chromium-Store-0.1.6.zip)
+- [Firefox ZIP](https://github.com/SMProxy/smproxy-binary/releases/download/browser-extension-0.1.6/SMProxy-Browser-Firefox-Store-0.1.6.zip)
+- [SHA-256](https://github.com/SMProxy/smproxy-binary/releases/download/browser-extension-0.1.6/SHA256SUMS-browser-0.1.6.txt)
+
+
+
+
+[Chrome and Edge](https://chromewebstore.google.com/detail/smproxy/cjoagcphajeoichphainpmheoeadjlkp) · [Firefox](https://addons.mozilla.org/en-US/firefox/addon/smproxy/) · [Website guide](https://smproxy.io/browser-extension.html)
+
+
+## Two modes
+
+**Browser only** needs no app and configures the browser proxy. It supports HTTP/HTTPS and passwordless SOCKS4/SOCKS5. Firefox also supports authenticated SOCKS5 with remote DNS. Chromium requires the app for password-protected SOCKS. Other device apps are unaffected.
+
+**Through SMProxy** needs a compatible desktop client and a separately installed Native Messaging bridge. It lists the client's servers and subscriptions and executes explicit user commands. Existing or starting app VPN sessions are only observed: opening the popup or refreshing a list never restarts them. Disconnect the current connection before starting another. Current public desktop releases do not yet include the bridge; this integration needs a compatible client.
+
+## Import and connection
+
+1. Install from the store and open the extension from the browser toolbar.
+2. Add a server/subscription. Paste a link, configuration list, or select a text file.
+3. Choose Browser only, select a server and connect.
+4. Check exit IP and latency. Use explicit Disconnect to finish.
+
+Ordinary `http://` and `https://` URLs remain subscriptions. Individual proxies use `http-proxy://USER:PASSWORD@proxy.example:8080` or `https-proxy://USER:PASSWORD@proxy.example:443`. SOCKS5: `socks5://USER:PASSWORD@proxy.example:1080`.
+
+Imports include individual links, text and Base64 lists, simple JSON proxies and compatible Xray configurations. Browser-incompatible protocols and options are marked app-required instead of silently rewritten. Custom TLS certificates, special SNI settings and complex chains require the app. A failed subscription refresh preserves the old list and never changes the active proxy snapshot.
+
+## Verification and exceptions
+
+The check is an HTTPS IP lookup through the selected proxy with a five-second timeout, not an ICMP ping. A failed check keeps the proxy in place without an automatic direct fallback. Only explicit domain exceptions connect directly, and edited exceptions apply on the next connection. If the check endpoint is excluded, verification refuses a direct request. Browser-internal traffic and loopback bypass remain subject to browser rules; this is not a system-wide kill switch.
+
+## Installation ID and storage
+
+Subscription requests send `X-Hwid: smpb-<UUID>` and `User-Agent: SMProxy/0.1.6/6-BrowserChromium`, `-BrowserEdge`, or `-BrowserFirefox`. This is a random installation ID in a browser profile, not a hardware HWID or the desktop app's HWID. It survives updates and restarts; clearing data or using another profile creates a new ID. IP checks do not send X-Hwid. Ordinary websites do not receive the ID and keep their browser User-Agent.
+
+Servers and credentials are stored locally with AES-256-GCM and a non-extractable IndexedDB key in the same profile. This is not the system keychain or protection against a compromised browser. There is no cloud sync or browsing-history analytics. [Privacy policy](https://smproxy.io/extension-privacy.html).
+
+## Packages
+
+Use Firefox Add-ons for normal installation. ZIP archives are intended for manual testing and development.
+
+- [Chromium ZIP · 0.1.6](https://gitlab.com/api/v4/projects/85891243/packages/generic/browser-extension/0.1.6/SMProxy-Browser-Chromium-Store-0.1.6.zip)
+- [Firefox ZIP · 0.1.6](https://gitlab.com/api/v4/projects/85891243/packages/generic/browser-extension/0.1.6/SMProxy-Browser-Firefox-Store-0.1.6.zip)
+- [SHA-256](https://gitlab.com/api/v4/projects/85891243/packages/generic/browser-extension/0.1.6/SHA256SUMS-browser-0.1.6.txt)
+
+GitHub mirror (primary packages remain on GitLab):
+
+- [Chromium ZIP](https://github.com/SMProxy/smproxy-binary/releases/download/browser-extension-0.1.6/SMProxy-Browser-Chromium-Store-0.1.6.zip)
+- [Firefox ZIP](https://github.com/SMProxy/smproxy-binary/releases/download/browser-extension-0.1.6/SMProxy-Browser-Firefox-Store-0.1.6.zip)
+- [SHA-256](https://github.com/SMProxy/smproxy-binary/releases/download/browser-extension-0.1.6/SHA256SUMS-browser-0.1.6.txt)
+
+
+GitHub mirror (primary packages remain on GitLab):
+
+- [Chromium ZIP](https://github.com/SMProxy/smproxy-binary/releases/download/browser-extension-0.1.6/SMProxy-Browser-Chromium-Store-0.1.6.zip)
+- [Firefox ZIP](https://github.com/SMProxy/smproxy-binary/releases/download/browser-extension-0.1.6/SMProxy-Browser-Firefox-Store-0.1.6.zip)
+- [SHA-256](https://github.com/SMProxy/smproxy-binary/releases/download/browser-extension-0.1.6/SHA256SUMS-browser-0.1.6.txt)
+
+
+
+### Additional extension headers
+
+Only subscription requests send the browser metadata that is actually available:
+
+| Header | Source and value |
+|---|---|
+| `X-Device-Os` | `runtime.getPlatformInfo()`: Windows, macOS, Linux, Android, ChromeOS, OpenBSD or iOS, when the browser returns a known OS family. |
+| `X-Device-Locale` | Browser UI locale, such as `ru_RU` or `en_US`; a region is not invented when only a language is available. |
+| `X-App-Version` | Extension version and build: `0.1.6 (6)`. |
+| `X-App-Build` | Extension build number: `6`, independent of native app builds. |
+| `X-Device-Model` | Only a nonempty model actually returned by the browser's Client Hints API. Usually absent on desktop browsers. |
+
+`X-Ver-Os` is omitted: the OS family is available, but an exact version is not guaranteed. Unavailable fields are omitted. These fields, like X-Hwid, are not added to ordinary pages or IP checks.
 
 
 ### Additional extension headers
