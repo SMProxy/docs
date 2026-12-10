@@ -150,6 +150,11 @@ Only subscription requests send the browser metadata that is actually available:
 
 `X-Ver-Os` is omitted: the OS family is available, but an exact version is not guaranteed. Unavailable fields are omitted. These fields, like X-Hwid, are not added to ordinary pages or IP checks.
 
+
+## Server filters
+
+From extension **0.1.7**, filter the server list in order: **Country → Protocol → Transport**. Countries come from names, flags and provider descriptions. **No country** selects unrecognised locations. Choices narrow with the preceding filter and reset when no longer available. Filtering does not change the active browser proxy or device VPN.
+
 ---
 
 ## Обзор
@@ -4379,6 +4384,14 @@ Each server can carry a short caption from the provider, shown under its name in
 
 At the bottom of each expanded server group, a narrow button with an upward chevron collapses that group. It is available for subscriptions, “My servers” and filtered lists; it does not change the selected server or disconnect the VPN. It uses the same collapse behavior as the group header. Available in Apple 3.0.44 (459), Android 595 and Windows/Linux 2.0.19 (371).
 
+## Filter servers by country
+
+Choose **All countries** before the protocol and transport filters. Countries are recognised from flags, Russian or English country names in the server name or provider description. No endpoint IP lookup is performed. **No country** shows servers without a recognised country; they remain visible under All countries.
+
+The filters work in order: **Country → Protocol → Transport**. Protocol choices come from the selected country, and transport choices from that country and protocol. An unavailable selection resets after a subscription refresh or change of the preceding filter. Search and matching-server counts still apply. Importing an item clears the filters. Filtering only changes the list; it does not switch, stop or restart the current VPN.
+
+Available in Apple **3.0.73 (508)**, Android/Android TV **657**, Windows/Linux **2.0.77 (429)** and browser extension **0.1.7**. In the extension the same controls apply to saved servers and, in app mode, servers supplied by a compatible SMProxy client.
+
 ## Filter servers by protocol
 
 On the **Subscriptions** screen, choose **All protocols** or one of the protocols present in your saved subscriptions and personal servers. The list of choices updates when subscriptions are added, refreshed or removed. **WireGuard** and **AmneziaWG** are separate categories; all AmneziaWG versions share one category. Provider captions do not change a server’s protocol category.
@@ -4392,7 +4405,7 @@ Available on iOS/iPadOS, macOS and tvOS **3.0.26 (412)**, Android/Android TV **5
 
 From iOS/iPadOS, macOS and tvOS **3.0.27 (413)**, Android/Android TV **546**, and Windows/Linux **298**, a separate **All transports** filter appears beside the protocol filter. It lists only transports present in the currently selected protocol (or all saved servers when no protocol is selected). For example, choose **VLESS → XHTTP** to distinguish it from **VLESS → TCP**. VLESS is the proxy protocol, XHTTP is the transport, and REALITY/TLS are connection security settings.
 
-Transport aliases are combined: RAW/TCP → TCP, SplitHTTP/XHTTP → XHTTP, WS/WebSocket → WebSocket and GUN/gRPC → gRPC. WireGuard and AmneziaWG use UDP; Hysteria2 and TUIC use QUIC. Filters combine with search and the server count. If a selected transport becomes unavailable after changing protocol or updating subscriptions, it resets to **All transports**. Importing an item clears both filters. Filtering does not change saved connection settings or favorites.
+Transport aliases are combined: RAW/TCP → TCP, SplitHTTP/XHTTP → XHTTP, WS/WebSocket → WebSocket and GUN/gRPC → gRPC. WireGuard and AmneziaWG use UDP; Hysteria2 and TUIC use QUIC. Filters combine with search and the server count. If a selected transport becomes unavailable after changing protocol or updating subscriptions, it resets to **All transports**. Importing an item clears the country, protocol and transport filters. Filtering does not change saved connection settings or favorites.
 
 From iOS/iPadOS, macOS and tvOS **3.0.28 (414)**, Android/Android TV **547**, and Windows/Linux **300**, matching groups initially open when a protocol, transport or search query is selected. You can then collapse or reopen individual subscriptions and the personal-server group while keeping the filter active. The matching-server count still includes collapsed results. Changing the filter or query opens the matching groups again. This temporary filtered-list state does not change how groups are collapsed in the normal list.
 
@@ -4569,6 +4582,11 @@ See [In-app provider support](provider-support.md) for activation, tickets, atta
 The sections are named Subscriptions and Connection. The mobile bar starts with Subscriptions (the full catalog), followed by Connection (connection controls and starred servers), then Settings. Subscriptions opens on launch. Expansion, search and server selection retain their behavior. The desktop left-hand list is named Subscriptions; a mobile tab bar is not added to desktop.
 
 The mobile dark theme uses a neutral graphite background, lighter cards and teal accents. Element sizes and list density are preserved. A green connection status still means connected. On desktop, Disconnecting… and a progress indicator remain visible while stopping; repeated clicks are disabled until completion.
+
+
+## Transfer to SMProxy Lite
+
+SMProxy Lite 1.0.1 (10) can copy saved subscriptions from the ordinary SMProxy on the same device at its first successful launch. Existing Lite subscriptions take priority and are not overwritten. The copy is performed once; later changes are independent. If the original app and its shared data were removed before Lite was installed, import a link or backup instead. Active VPN state, automatic connection settings and diagnostic consent are not copied.
 
 ---
 
