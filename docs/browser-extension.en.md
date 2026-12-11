@@ -9,7 +9,9 @@ description: "SMProxy browser extension for Chrome, Edge and Firefox: installati
 
 **Browser only** needs no app and configures the browser proxy. It supports HTTP/HTTPS and passwordless SOCKS4/SOCKS5. Firefox also supports authenticated SOCKS5 with remote DNS. Chromium requires the app for password-protected SOCKS. Other device apps are unaffected.
 
-**Through SMProxy** needs a compatible desktop client and a separately installed Native Messaging bridge. It lists the client's servers and subscriptions and executes explicit user commands. Existing or starting app VPN sessions are only observed: opening the popup or refreshing a list never restarts them. Disconnect the current connection before starting another. Current public desktop releases do not yet include the bridge; this integration needs a compatible client.
+**Through SMProxy** needs a compatible desktop client and a separately installed Native Messaging bridge. It lists the client's servers and subscriptions and executes explicit user commands. Existing or starting app VPN sessions are only observed: opening the popup or refreshing a list never restarts them. Disconnect the current connection before starting another. The bridge is included in compatible Windows/Linux desktop packages. macOS uses the separately installed signed Native Messaging helper and a compatible client. ShadowQUIC and Hysteria2 Gecko imports require desktop 432 / Apple 511 or newer; their URL options are preserved.
+
+From 0.1.10, ShadowQUIC and Hysteria2 Gecko links are handed to the app with all URL options preserved. Browser only mode supports HTTP/HTTPS/SOCKS.
 
 ## Import and connection
 
@@ -28,7 +30,7 @@ The check is an HTTPS IP lookup through the selected proxy with a five-second ti
 
 ## Installation ID and storage
 
-Subscription requests send `X-Hwid: smpb-<UUID>` and `User-Agent: SMProxy/0.1.6/6-BrowserChromium`, `-BrowserEdge`, or `-BrowserFirefox`. This is a random installation ID in a browser profile, not a hardware HWID or the desktop app's HWID. It survives updates and restarts; clearing data or using another profile creates a new ID. IP checks do not send X-Hwid. Ordinary websites do not receive the ID and keep their browser User-Agent.
+Subscription requests send `X-Hwid: smpb-<UUID>` and `User-Agent: SMProxy/0.1.10/10-BrowserChromium`, `-BrowserEdge`, or `-BrowserFirefox`. This is a random installation ID in a browser profile, not a hardware HWID or the desktop app's HWID. It survives updates and restarts; clearing data or using another profile creates a new ID. IP checks do not send X-Hwid. Ordinary websites do not receive the ID and keep their browser User-Agent.
 
 Servers and credentials are stored locally with AES-256-GCM and a non-extractable IndexedDB key in the same profile. This is not the system keychain or protection against a compromised browser. There is no cloud sync or browsing-history analytics. [Privacy policy](https://smproxy.io/extension-privacy.html).
 
@@ -36,15 +38,15 @@ Servers and credentials are stored locally with AES-256-GCM and a non-extractabl
 
 Use Firefox Add-ons for normal installation. ZIP archives are intended for manual testing and development.
 
-- [Chromium ZIP · 0.1.6](https://gitlab.com/api/v4/projects/85891243/packages/generic/browser-extension/0.1.6/SMProxy-Browser-Chromium-Store-0.1.6.zip)
-- [Firefox ZIP · 0.1.6](https://gitlab.com/api/v4/projects/85891243/packages/generic/browser-extension/0.1.6/SMProxy-Browser-Firefox-Store-0.1.6.zip)
-- [SHA-256](https://gitlab.com/api/v4/projects/85891243/packages/generic/browser-extension/0.1.6/SHA256SUMS-browser-0.1.6.txt)
+- [Chromium ZIP · 0.1.10](https://gitlab.com/api/v4/projects/85891243/packages/generic/browser-extension/0.1.10/SMProxy-Browser-Chromium-Store-0.1.10.zip)
+- [Firefox ZIP · 0.1.10](https://gitlab.com/api/v4/projects/85891243/packages/generic/browser-extension/0.1.10/SMProxy-Browser-Firefox-Store-0.1.10.zip)
+- [SHA-256](https://gitlab.com/api/v4/projects/85891243/packages/generic/browser-extension/0.1.10/SHA256SUMS-browser-0.1.10.txt)
 
 GitHub mirror (primary packages remain on GitLab):
 
-- [Chromium ZIP](https://github.com/SMProxy/smproxy-binary/releases/download/browser-extension-0.1.6/SMProxy-Browser-Chromium-Store-0.1.6.zip)
-- [Firefox ZIP](https://github.com/SMProxy/smproxy-binary/releases/download/browser-extension-0.1.6/SMProxy-Browser-Firefox-Store-0.1.6.zip)
-- [SHA-256](https://github.com/SMProxy/smproxy-binary/releases/download/browser-extension-0.1.6/SHA256SUMS-browser-0.1.6.txt)
+- [Chromium ZIP](https://github.com/SMProxy/smproxy-binary/releases/download/browser-extension-0.1.10/SMProxy-Browser-Chromium-Store-0.1.10.zip)
+- [Firefox ZIP](https://github.com/SMProxy/smproxy-binary/releases/download/browser-extension-0.1.10/SMProxy-Browser-Firefox-Store-0.1.10.zip)
+- [SHA-256](https://github.com/SMProxy/smproxy-binary/releases/download/browser-extension-0.1.10/SHA256SUMS-browser-0.1.10.txt)
 
 
 ### Additional extension headers
@@ -55,8 +57,8 @@ Only subscription requests send the browser metadata that is actually available:
 |---|---|
 | `X-Device-Os` | `runtime.getPlatformInfo()`: Windows, macOS, Linux, Android, ChromeOS, OpenBSD or iOS, when the browser returns a known OS family. |
 | `X-Device-Locale` | Browser UI locale, such as `ru_RU` or `en_US`; a region is not invented when only a language is available. |
-| `X-App-Version` | Extension version and build: `0.1.6 (6)`. |
-| `X-App-Build` | Extension build number: `6`, independent of native app builds. |
+| `X-App-Version` | Extension version and build: `0.1.10 (10)`. |
+| `X-App-Build` | Extension build number: `10`, independent of native app builds. |
 | `X-Device-Model` | Only a nonempty model actually returned by the browser's Client Hints API. Usually absent on desktop browsers. |
 
 `X-Ver-Os` is omitted: the OS family is available, but an exact version is not guaranteed. Unavailable fields are omitted. These fields, like X-Hwid, are not added to ordinary pages or IP checks.
