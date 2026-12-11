@@ -3,7 +3,7 @@ description: "SMProxy browser extension for Chrome, Edge and Firefox: installati
 ---
 # Browser extension
 
-[Chrome and Edge](https://chromewebstore.google.com/detail/smproxy/cjoagcphajeoichphainpmheoeadjlkp) · [Firefox](https://addons.mozilla.org/en-US/firefox/addon/smproxy/) · [Website guide](https://smproxy.io/browser-extension.html)
+[Chrome](https://chromewebstore.google.com/detail/smproxy/cjoagcphajeoichphainpmheoeadjlkp) · [Edge](https://microsoftedge.microsoft.com/addons/detail/maobknkefpdflopnmebianppkclfbbbi) · [Firefox](https://addons.mozilla.org/en-US/firefox/addon/smproxy/) · [Website guide](https://smproxy.io/browser-extension.html)
 
 ## Two modes
 

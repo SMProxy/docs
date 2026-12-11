@@ -3,7 +3,7 @@ description: "Расширение SMProxy для Chrome, Edge и Firefox: ус�
 ---
 # Расширение браузера
 
-[Chrome и Edge](https://chromewebstore.google.com/detail/smproxy/cjoagcphajeoichphainpmheoeadjlkp) · [Firefox](https://addons.mozilla.org/en-US/firefox/addon/smproxy/) · [Страница на сайте](https://smproxy.io/browser-extension-ru.html)
+[Chrome](https://chromewebstore.google.com/detail/smproxy/cjoagcphajeoichphainpmheoeadjlkp) · [Edge](https://microsoftedge.microsoft.com/addons/detail/maobknkefpdflopnmebianppkclfbbbi) · [Firefox](https://addons.mozilla.org/en-US/firefox/addon/smproxy/) · [Страница на сайте](https://smproxy.io/browser-extension-ru.html)
 
 ## Два режима
 

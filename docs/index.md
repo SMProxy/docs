@@ -25,7 +25,7 @@ iOS, iPadOS, macOS, Apple TV, Android, Android TV, Windows и Linux.
 | Linux RPM x64 | [GitLab](https://gitlab.com/api/v4/projects/85891243/packages/generic/release/v1.2.0/SMProxy-x86_64.rpm) | [GitHub](https://github.com/SMProxy/smproxy-binary/releases/download/v1.2.0/SMProxy-x86_64.rpm) |
 | Linux RPM ARM64 | [GitLab](https://gitlab.com/api/v4/projects/85891243/packages/generic/release/v1.2.0/SMProxy-aarch64.rpm) | [GitHub](https://github.com/SMProxy/smproxy-binary/releases/download/v1.2.0/SMProxy-aarch64.rpm) |
 
-[App Store — iPhone, iPad, Mac и Apple TV](https://apps.apple.com/app/id6783880283) · [Google Play](https://play.google.com/store/apps/details?id=com.smartvpnru.app)
+[App Store — iPhone, iPad, Mac и Apple TV](https://apps.apple.com/app/id6783880283) · [App Store РФ — SMProxy Lite](https://apps.apple.com/ru/app/smproxy-lite/id6843180678) · [Google Play](https://play.google.com/store/apps/details?id=com.smartvpnru.app)
 
 [Копия документации на GitHub](https://github.com/SMProxy/docs)
 

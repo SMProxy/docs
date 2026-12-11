@@ -1,14 +1,14 @@
 # SMProxy documentation
 
-> Documentation for SMProxy — a VPN client for VLESS, Reality, VMess, Trojan, Shadowsocks, WireGuard/AmneziaWG, Hysteria 2, TUIC v5, AnyTLS, NaiveProxy, Mieru, Sudoku, Snell 6, TrustTunnel, SOCKS and HTTP/HTTPS proxies on iOS, iPadOS, macOS, Apple TV, Android, Android TV, Windows and Linux. Covers provider integration (subscription formats, HTTP headers, deep links, routing profiles) and every app setting. Russian pages live at the same paths without the /en/ prefix.
+> Documentation for SMProxy — a VPN client for VLESS, Reality, VMess, Trojan, Shadowsocks, WireGuard/AmneziaWG, Hysteria 2, TUIC v5, AnyTLS, NaiveProxy, Mieru, Sudoku, Snell 6, TrustTunnel, ShadowQUIC, Hysteria 2 Gecko, SOCKS and HTTP/HTTPS proxies on iOS, iPadOS, macOS, Apple TV, Android, Android TV, Windows and Linux. Covers provider integration (subscription formats, HTTP headers, deep links, routing profiles) and every app setting. Russian pages live at the same paths without the /en/ prefix.
 
 - [Главная](https://docs.smproxy.io/en/): The app ships no servers and provides no VPN service: the user imports a subscription from
 
-- [Расширение браузера](https://docs.smproxy.io/en/browser-extension/): Chrome and Edge · Firefox · Website guide
+- [Расширение браузера](https://docs.smproxy.io/en/browser-extension/): Chrome · Edge · Firefox · Website guide
 
 ## Для разработчиков
 
-- [Обзор](https://docs.smproxy.io/en/dev-docs/): SMProxy App is a free cross-platform client for Vless/Reality, VMess, Trojan, Shadowsocks, Socks, WireGuard, AmneziaWG, Hysteria 2, TUIC v5, AnyTLS, NaivePro…
+- [Обзор](https://docs.smproxy.io/en/dev-docs/): SMProxy App is a free cross-platform client for Vless/Reality, VMess, Trojan, Shadowsocks, Socks, WireGuard, AmneziaWG, Hysteria 2 (including Gecko), TUIC v5…
 - [Стоимость — сейчас всё бесплатно](https://docs.smproxy.io/en/dev-docs/pricing-everything-is-free-right-now/): SMProxy App is in active development and open testing, so all features are free right now and will stay that way for a long time: subscription import, all se…
 - [Что требует активного Provider ID](https://docs.smproxy.io/en/dev-docs/what-needs-an-active-provider-id/): One place to check instead of hunting for the 🔒 marks. Active means the Provider ID sent with the subscription belongs to a provider account that is currentl…
 - [Добавление подписки](https://docs.smproxy.io/en/dev-docs/adding-a-subscription/): Paste an https://… link — the server returns the config body and headers.
