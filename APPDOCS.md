@@ -1540,7 +1540,7 @@ Only subscription requests send the browser metadata that is actually available:
 
 ### Search, filters and grouped candidates
 
-Automatic server selection and chain builders have a separate **Search subscriptions and servers** field. The profile name only names the saved profile. Search matches subscription names and individual server names/descriptions; candidates are grouped under their subscription. Use **Country → Protocol → Transport** filters; unavailable choices reset when an earlier filter or search changes. Automatic profiles save their search and filters and apply them again after subscription updates. Chains save only the selected server snapshot.
+Automatic server selection and chain builders have a separate **Search subscriptions and servers** field. The profile name only names the saved profile. Search matches subscription names and individual server names/descriptions; candidates are grouped under their subscription. Use **Country → Protocol → Transport** filters; unavailable choices reset when an earlier filter or search changes. Automatic profiles in By conditions mode save their search and filters and apply them again after subscription updates. Chains save only the selected server snapshot.
 
 Every row shows its protocol and transport, with any provider description as additional text. `s-hide-protocol: 1` is an explicit provider exception described below; hidden technical data cannot be recovered through protocol/transport search or filters.
 
@@ -1593,3 +1593,14 @@ hysteria2://PASSWORD@server.example:443?sni=server.example&obfs=gecko&obfs-passw
 ```
 
 Режим Gecko и пароль маскировки должны совпадать на обеих сторонах. Gecko добавляет дробление и случайное дополнение QUIC-рукопожатия поверх Salamander. В SMProxy диапазон размеров — 512–1200 байт. `obfs=salamander` сохраняет прежний режим; неизвестная маскировка и пустой пароль не игнорируются. TLS-проверка сертификата сохраняется. Ссылки проходят обычный импорт, подписки, QR-коды, изображения с QR-кодом и шифрованный импорт; функции доступности и маршрутизации остаются общими.
+
+
+### Manually selected servers for automatic profiles
+
+Choose **Choose manually** in the builder and check servers from one or more subscriptions. Clicking a row toggles its selection. The **Selected** counter stays visible while scrolling; an empty set cannot be saved.
+
+Search, country/protocol/transport filters and **Show servers from** only change the displayed list and keep your selections. **Select all shown** adds the visible results; **Clear selection** clears the entire set. The profile stores only checked servers, including those hidden by the current filter.
+
+**By conditions** keeps the existing dynamic selection: all matching servers from one subscription, all subscriptions or favorites, using the saved search and filters. Newly matching nodes after subscription updates join only this mode; a manual set never expands automatically.
+
+Selected nodes use the current credentials, DNS and routing of their own subscription. A removed node, an endpoint address change or an ambiguous match after refresh never silently selects a different server. If no selected node remains available, connection fails without direct fallback. Transfer a manual profile in a backup together with its source subscriptions.
