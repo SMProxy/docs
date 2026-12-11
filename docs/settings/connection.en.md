@@ -173,3 +173,7 @@ The connection check shows a country flag alongside the external IP and country/
 ## Auto-connect progress
 
 During startup auto-connect, the indicator shows progress while connection preparation is pending. Cancel stops the pending request. Opening the app while VPN is already active preserves the tunnel and its connection timer.
+
+## Windows: adapter already exists
+
+Windows 2.0.82 (434) adds recovery for virtual network adapter startup failures reporting “The file already exists” (`0x800700B7`). This is a local adapter error before the VPN server connection. The app can reopen an existing adapter or recover from a stale adapter identity; it does not take over an active session or bypass permission failures. If the error persists after updating, send the app log to support.

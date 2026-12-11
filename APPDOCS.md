@@ -1604,3 +1604,7 @@ Search, country/protocol/transport filters and **Show servers from** only change
 **By conditions** keeps the existing dynamic selection: all matching servers from one subscription, all subscriptions or favorites, using the saved search and filters. Newly matching nodes after subscription updates join only this mode; a manual set never expands automatically.
 
 Selected nodes use the current credentials, DNS and routing of their own subscription. A removed node, an endpoint address change or an ambiguous match after refresh never silently selects a different server. If no selected node remains available, connection fails without direct fallback. Transfer a manual profile in a backup together with its source subscriptions.
+
+## Windows: adapter already exists
+
+Windows 2.0.82 (434) adds recovery for virtual network adapter startup failures reporting “The file already exists” (`0x800700B7`). This is a local adapter error before the VPN server connection. The app can reopen an existing adapter or recover from a stale adapter identity; it does not take over an active session or bypass permission failures. If the error persists after updating, send the app log to support.
