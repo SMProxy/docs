@@ -1575,3 +1575,21 @@ The server must enable the matching HTTP mode and path root; TLS requires a vali
 TrustTunnel supports HTTP/2 and HTTP/3 (UDP/QUIC to the server), selected by the official share field. HTTP/3 uses standard TLS and does not accept a custom TLS fingerprint. Anti-DPI/client-random options, unsupported TLS profiles and subscription-only `tt` references are rejected. Use a server link with the required credentials. Unsupported settings cause a visible error; they are not silently discarded and do not enable direct traffic.
 
 Country/protocol/transport filters, automatic selection, chains and provider technical-caption privacy use the same rules as other protocols. Readiness and manual checks run through the selected tunnel. New protocol imports do not introduce a separate VPN service.
+
+## ShadowQUIC и Hysteria 2 Gecko
+
+ShadowQUIC — отдельный прокси-протокол поверх QUIC с JLS-аутентификацией. Импортируйте ссылку явного формата SMProxy:
+
+```text
+shadowquic://USER:PASSWORD@server.example:443?sni=cover.example&udp-over-stream=1#Name
+```
+
+Логин, пароль и имя кодируются percent-encoding; IPv6-адрес заключается в квадратные скобки. `sni` — имя маскировки на сервере; поддержан также `server-name`. `udp-over-stream=1` передаёт UDP через QUIC-потоки, `0` или отсутствие параметра выбирает датаграммы; `over-stream` — совместимый псевдоним. Обычный режим ограничен 1100 байтами полезной UDP-нагрузки; для более крупных пакетов выбирайте потоки. Неизвестные/повторяющиеся параметры и включённый `zero-rtt` отклоняются. 0-RTT в SMProxy отключён. Нужен доступный UDP; это не прокси HTTP/3 CONNECT.
+
+Gecko — экспериментальная маскировка Hysteria 2, а не отдельный протокол. Используется обычная ссылка:
+
+```text
+hysteria2://PASSWORD@server.example:443?sni=server.example&obfs=gecko&obfs-password=EXAMPLE_OBFS_PASSWORD#Name
+```
+
+Режим Gecko и пароль маскировки должны совпадать на обеих сторонах. Gecko добавляет дробление и случайное дополнение QUIC-рукопожатия поверх Salamander. В SMProxy диапазон размеров — 512–1200 байт. `obfs=salamander` сохраняет прежний режим; неизвестная маскировка и пустой пароль не игнорируются. TLS-проверка сертификата сохраняется. Ссылки проходят обычный импорт, подписки, QR-коды, изображения с QR-кодом и шифрованный импорт; функции доступности и маршрутизации остаются общими.

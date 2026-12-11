@@ -5,7 +5,7 @@ description: "Интеграция провайдеров с SMProxy: форма
 
 # Обзор
 
-SMProxy App — это **бесплатный кроссплатформенный клиент** для Vless/Reality, VMess, Trojan, Shadowsocks, Socks, WireGuard, AmneziaWG, Hysteria 2, TUIC v5, AnyTLS, NaiveProxy, Mieru, Sudoku, Snell 6, TrustTunnel и HTTP/HTTPS-прокси на ядре Xray. Приложение **не поставляет серверы** и **не предоставляет VPN-сервис** — пользователь импортирует подписку (конфигурацию) от провайдера и подключается. Доступно на iOS, iPadOS, macOS, Apple TV, Android, Android TV, Windows и Linux.
+SMProxy App — это **бесплатный кроссплатформенный клиент** для Vless/Reality, VMess, Trojan, Shadowsocks, Socks, WireGuard, AmneziaWG, Hysteria 2 (включая Gecko), TUIC v5, AnyTLS, NaiveProxy, Mieru, Sudoku, Snell 6, TrustTunnel, ShadowQUIC и HTTP/HTTPS-прокси на ядре Xray. Приложение **не поставляет серверы** и **не предоставляет VPN-сервис** — пользователь импортирует подписку (конфигурацию) от провайдера и подключается. Доступно на iOS, iPadOS, macOS, Apple TV, Android, Android TV, Windows и Linux.
 
 Это универсальный клиент: он импортирует конфигурацию и подключается. Всё остальное — брендинг, маршрутизация, срок действия, статистика — определяется тем, что **провайдер** присылает в ответе на запрос подписки и настройками аккаунта провайдера.
 

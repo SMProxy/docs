@@ -262,3 +262,21 @@ The server must enable the matching HTTP mode and path root; TLS requires a vali
 TrustTunnel supports HTTP/2 and HTTP/3 (UDP/QUIC to the server), selected by the official share field. HTTP/3 uses standard TLS and does not accept a custom TLS fingerprint. Anti-DPI/client-random options, unsupported TLS profiles and subscription-only `tt` references are rejected. Use a server link with the required credentials. Unsupported settings cause a visible error; they are not silently discarded and do not enable direct traffic.
 
 Country/protocol/transport filters, automatic selection, chains and provider technical-caption privacy use the same rules as other protocols. Readiness and manual checks run through the selected tunnel. New protocol imports do not introduce a separate VPN service.
+
+## ShadowQUIC and Hysteria 2 Gecko
+
+ShadowQUIC is a separate QUIC proxy with JLS authentication. Import SMProxy's explicit URI format:
+
+```text
+shadowquic://USER:PASSWORD@server.example:443?sni=cover.example&udp-over-stream=1#Name
+```
+
+Percent-encode credentials and the name; bracket IPv6 hosts. `sni` is the server's camouflage hostname; `server-name` is an alias. `udp-over-stream=1` carries UDP through QUIC streams; `0` or an omitted option selects datagrams. `over-stream` is an alias. Datagram mode permits up to 1100 payload bytes; use streams for larger packets. Unknown/duplicate parameters and enabled `zero-rtt` are rejected. SMProxy disables 0-RTT. Working UDP is required; this is not HTTP/3 CONNECT.
+
+Gecko is experimental Hysteria 2 obfuscation, not a separate protocol. Use the normal Hysteria 2 URI:
+
+```text
+hysteria2://PASSWORD@server.example:443?sni=server.example&obfs=gecko&obfs-password=EXAMPLE_OBFS_PASSWORD#Name
+```
+
+Both endpoints must use Gecko and the same obfuscation password. Gecko adds fragmentation and random padding for QUIC handshake packets on top of Salamander. SMProxy uses a 512–1200-byte size range. `obfs=salamander` retains the existing mode; unsupported obfuscation and empty passwords are not silently ignored. TLS certificate verification remains enabled. Links use the common subscription, file, QR-image and encrypted import paths, connection checks and routing.

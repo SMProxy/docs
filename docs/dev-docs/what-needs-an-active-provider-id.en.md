@@ -64,6 +64,6 @@ In-app tickets require an active Provider ID and support enabled in the provider
 
 ## Own proxy configurations
 
-NaiveProxy, Mieru, Sudoku, Snell 6, TrustTunnel, HTTP/HTTPS proxy links and QR-image file import do not require an active Provider ID. Provider-only appearance, support and subscription restrictions keep their existing gates.
+NaiveProxy, Mieru, Sudoku, Snell 6, TrustTunnel, ShadowQUIC, HTTP/HTTPS proxy links and QR-image file import do not require an active Provider ID. Provider-only appearance, support and subscription restrictions keep their existing gates.
 
 `s-hide-protocol` requires an active Provider ID. See [server descriptions](server-description.md).

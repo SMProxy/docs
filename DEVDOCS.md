@@ -3495,6 +3495,21 @@ Only subscription requests send the browser metadata that is actually available:
 
 `X-Ver-Os` is omitted: the OS family is available, but an exact version is not guaranteed. Unavailable fields are omitted. These fields, like X-Hwid, are not added to ordinary pages or IP checks.
 
+
+### Additional extension headers
+
+Only subscription requests send the browser metadata that is actually available:
+
+| Header | Source and value |
+|---|---|
+| `X-Device-Os` | `runtime.getPlatformInfo()`: Windows, macOS, Linux, Android, ChromeOS, OpenBSD or iOS, when the browser returns a known OS family. |
+| `X-Device-Locale` | Browser UI locale, such as `ru_RU` or `en_US`; a region is not invented when only a language is available. |
+| `X-App-Version` | Extension version and build: `0.1.6 (6)`. |
+| `X-App-Build` | Extension build number: `6`, independent of native app builds. |
+| `X-Device-Model` | Only a nonempty model actually returned by the browser's Client Hints API. Usually absent on desktop browsers. |
+
+`X-Ver-Os` is omitted: the OS family is available, but an exact version is not guaranteed. Unavailable fields are omitted. These fields, like X-Hwid, are not added to ordinary pages or IP checks.
+
 ## Hiding technical captions — `s-hide-protocol`
 
 Default: protocol and transport are visible; `serverDescription` supplements rather than replaces them. An **active Provider ID** can send `s-hide-protocol: 1` to hide technical captions for the subscription, including automatic selection, chain catalogues and app-mode browser integration. The server stays available by name and country, but does not match protocol/transport searches or filtered selections, and its technical categories are excluded from filter choices. This is display/search policy; connection configuration, DNS and routing are unchanged. It is not encryption of the configuration.
@@ -3536,3 +3551,21 @@ The server must enable the matching HTTP mode and path root; TLS requires a vali
 TrustTunnel supports HTTP/2 and HTTP/3 (UDP/QUIC to the server), selected by the official share field. HTTP/3 uses standard TLS and does not accept a custom TLS fingerprint. Anti-DPI/client-random options, unsupported TLS profiles and subscription-only `tt` references are rejected. Use a server link with the required credentials. Unsupported settings cause a visible error; they are not silently discarded and do not enable direct traffic.
 
 Country/protocol/transport filters, automatic selection, chains and provider technical-caption privacy use the same rules as other protocols. Readiness and manual checks run through the selected tunnel. New protocol imports do not introduce a separate VPN service.
+
+## ShadowQUIC и Hysteria 2 Gecko
+
+ShadowQUIC — отдельный прокси-протокол поверх QUIC с JLS-аутентификацией. Импортируйте ссылку явного формата SMProxy:
+
+```text
+shadowquic://USER:PASSWORD@server.example:443?sni=cover.example&udp-over-stream=1#Name
+```
+
+Логин, пароль и имя кодируются percent-encoding; IPv6-адрес заключается в квадратные скобки. `sni` — имя маскировки на сервере; поддержан также `server-name`. `udp-over-stream=1` передаёт UDP через QUIC-потоки, `0` или отсутствие параметра выбирает датаграммы; `over-stream` — совместимый псевдоним. Обычный режим ограничен 1100 байтами полезной UDP-нагрузки; для более крупных пакетов выбирайте потоки. Неизвестные/повторяющиеся параметры и включённый `zero-rtt` отклоняются. 0-RTT в SMProxy отключён. Нужен доступный UDP; это не прокси HTTP/3 CONNECT.
+
+Gecko — экспериментальная маскировка Hysteria 2, а не отдельный протокол. Используется обычная ссылка:
+
+```text
+hysteria2://PASSWORD@server.example:443?sni=server.example&obfs=gecko&obfs-password=EXAMPLE_OBFS_PASSWORD#Name
+```
+
+Режим Gecko и пароль маскировки должны совпадать на обеих сторонах. Gecko добавляет дробление и случайное дополнение QUIC-рукопожатия поверх Salamander. В SMProxy диапазон размеров — 512–1200 байт. `obfs=salamander` сохраняет прежний режим; неизвестная маскировка и пустой пароль не игнорируются. TLS-проверка сертификата сохраняется. Ссылки проходят обычный импорт, подписки, QR-коды, изображения с QR-кодом и шифрованный импорт; функции доступности и маршрутизации остаются общими.
