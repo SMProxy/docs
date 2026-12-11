@@ -28,6 +28,12 @@ Primary downloads and updates remain on GitLab. GitHub is an additional mirror o
 
 [Documentation mirror on GitHub](https://github.com/SMProxy/docs)
 
+## Browser extension
+
+[Chrome Web Store](https://chromewebstore.google.com/detail/smproxy/cjoagcphajeoichphainpmheoeadjlkp) · [Microsoft Edge Add-ons](https://microsoftedge.microsoft.com/addons/detail/maobknkefpdflopnmebianppkclfbbbi) · [Firefox Add-ons](https://addons.mozilla.org/en-US/firefox/addon/smproxy/)
+
+[Guide and ZIP archives for manual installation](browser-extension.md).
+
 ## Developer documentation
 
 Integration for subscription providers and panels.

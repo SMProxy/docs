@@ -4,7 +4,7 @@
 
 - [Главная](https://docs.smproxy.io/en/): The app ships no servers and provides no VPN service: the user imports a subscription from
 
-- [Расширение браузера](https://docs.smproxy.io/en/browser-extension/): Chrome · Edge · Firefox · Website guide
+- [Расширение браузера](https://docs.smproxy.io/en/browser-extension/): Chrome Web Store · Microsoft Edge Add-ons · Firefox Add-ons
 
 ## Для разработчиков
 

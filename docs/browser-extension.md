@@ -3,7 +3,11 @@ description: "Расширение SMProxy для Chrome, Edge и Firefox: ус�
 ---
 # Расширение браузера
 
-[Chrome](https://chromewebstore.google.com/detail/smproxy/cjoagcphajeoichphainpmheoeadjlkp) · [Edge](https://microsoftedge.microsoft.com/addons/detail/maobknkefpdflopnmebianppkclfbbbi) · [Firefox](https://addons.mozilla.org/en-US/firefox/addon/smproxy/) · [Страница на сайте](https://smproxy.io/browser-extension-ru.html)
+## Установка из магазина
+
+[Chrome Web Store](https://chromewebstore.google.com/detail/smproxy/cjoagcphajeoichphainpmheoeadjlkp) · [Microsoft Edge Add-ons](https://microsoftedge.microsoft.com/addons/detail/maobknkefpdflopnmebianppkclfbbbi) · [Firefox Add-ons](https://addons.mozilla.org/en-US/firefox/addon/smproxy/)
+
+Выберите магазин своего браузера. Обновления устанавливаются через магазин. [Инструкция на сайте](https://smproxy.io/browser-extension-ru.html).
 
 ## Два режима
 
@@ -35,9 +39,9 @@ description: "Расширение SMProxy для Chrome, Edge и Firefox: ус�
 
 Серверы и учётные данные хранятся локально с AES-256-GCM; неэкспортируемый ключ находится в IndexedDB того же профиля. Это не системное хранилище ключей и не защита скомпрометированного браузера. Синхронизации и аналитики истории посещений нет. [Политика приватности](https://smproxy.io/extension-privacy-ru.html).
 
-## Пакеты
+## ZIP для ручной установки и тестирования
 
-Обычная установка Firefox выполняется через магазин Add-ons. ZIP — для ручного тестирования и разработки.
+Для обычной установки используйте магазины Chrome, Edge или Firefox по ссылкам выше. Архивы ниже оставлены для ручной установки, тестирования и разработки.
 
 - [Chromium ZIP · 0.1.10](https://gitlab.com/api/v4/projects/85891243/packages/generic/browser-extension/0.1.10/SMProxy-Browser-Chromium-Store-0.1.10.zip)
 - [Firefox ZIP · 0.1.10](https://gitlab.com/api/v4/projects/85891243/packages/generic/browser-extension/0.1.10/SMProxy-Browser-Firefox-Store-0.1.10.zip)

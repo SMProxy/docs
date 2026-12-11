@@ -29,6 +29,12 @@ iOS, iPadOS, macOS, Apple TV, Android, Android TV, Windows и Linux.
 
 [Копия документации на GitHub](https://github.com/SMProxy/docs)
 
+## Расширение браузера
+
+[Chrome Web Store](https://chromewebstore.google.com/detail/smproxy/cjoagcphajeoichphainpmheoeadjlkp) · [Microsoft Edge Add-ons](https://microsoftedge.microsoft.com/addons/detail/maobknkefpdflopnmebianppkclfbbbi) · [Firefox Add-ons](https://addons.mozilla.org/en-US/firefox/addon/smproxy/)
+
+[Инструкция и ZIP для ручной установки](browser-extension.md).
+
 ## Для разработчиков
 
 Интеграция для провайдеров подписок и панелей.

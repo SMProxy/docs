@@ -3,7 +3,11 @@ description: "SMProxy browser extension for Chrome, Edge and Firefox: installati
 ---
 # Browser extension
 
-[Chrome](https://chromewebstore.google.com/detail/smproxy/cjoagcphajeoichphainpmheoeadjlkp) · [Edge](https://microsoftedge.microsoft.com/addons/detail/maobknkefpdflopnmebianppkclfbbbi) · [Firefox](https://addons.mozilla.org/en-US/firefox/addon/smproxy/) · [Website guide](https://smproxy.io/browser-extension.html)
+## Install from a store
+
+[Chrome Web Store](https://chromewebstore.google.com/detail/smproxy/cjoagcphajeoichphainpmheoeadjlkp) · [Microsoft Edge Add-ons](https://microsoftedge.microsoft.com/addons/detail/maobknkefpdflopnmebianppkclfbbbi) · [Firefox Add-ons](https://addons.mozilla.org/en-US/firefox/addon/smproxy/)
+
+Choose your browser’s store. Updates are installed through the store. [Website guide](https://smproxy.io/browser-extension.html).
 
 ## Two modes
 
@@ -34,9 +38,9 @@ Subscription requests send `X-Hwid: smpb-<UUID>` and `User-Agent: SMProxy/0.1.10
 
 Servers and credentials are stored locally with AES-256-GCM and a non-extractable IndexedDB key in the same profile. This is not the system keychain or protection against a compromised browser. There is no cloud sync or browsing-history analytics. [Privacy policy](https://smproxy.io/extension-privacy.html).
 
-## Packages
+## ZIP for manual installation and testing
 
-Use Firefox Add-ons for normal installation. ZIP archives are intended for manual testing and development.
+Use the Chrome, Edge or Firefox store links above for normal installation. The archives below remain available for manual installation, testing and development.
 
 - [Chromium ZIP · 0.1.10](https://gitlab.com/api/v4/projects/85891243/packages/generic/browser-extension/0.1.10/SMProxy-Browser-Chromium-Store-0.1.10.zip)
 - [Firefox ZIP · 0.1.10](https://gitlab.com/api/v4/projects/85891243/packages/generic/browser-extension/0.1.10/SMProxy-Browser-Firefox-Store-0.1.10.zip)
