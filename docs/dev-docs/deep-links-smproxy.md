@@ -432,8 +432,10 @@ TrustTunnel поддерживает HTTP/2 и HTTP/3 (UDP/QUIC до серве�
 ShadowQUIC — отдельный прокси-протокол поверх QUIC с JLS-аутентификацией. Импортируйте ссылку явного формата SMProxy:
 
 ```text
-shadowquic://USER:PASSWORD@server.example:443?sni=cover.example&udp-over-stream=1#Name
+shadowquic://USER:PASSWORD@server.example:443?sni=cover.example&alpn=h3&udp-over-stream=1#Name
 ```
+
+Параметр `alpn` задаёт ALPN сервера: например `alpn=custom-quic` или упорядоченный список `alpn=custom%2F1%2Ch3`. Без параметра используется `h3`; явно пустое значение отклоняется.
 
 Логин, пароль и имя кодируются percent-encoding; IPv6-адрес заключается в квадратные скобки. `sni` — имя маскировки на сервере; поддержан также `server-name`. `udp-over-stream=1` передаёт UDP через QUIC-потоки, `0` или отсутствие параметра выбирает датаграммы; `over-stream` — совместимый псевдоним. Обычный режим ограничен 1100 байтами полезной UDP-нагрузки; для более крупных пакетов выбирайте потоки. Неизвестные/повторяющиеся параметры и включённый `zero-rtt` отклоняются. 0-RTT в SMProxy отключён. Нужен доступный UDP; это не прокси HTTP/3 CONNECT.
 

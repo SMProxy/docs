@@ -430,8 +430,10 @@ Country/protocol/transport filters, automatic selection, chains and provider tec
 ShadowQUIC is a separate QUIC proxy with JLS authentication. Import SMProxy's explicit URI format:
 
 ```text
-shadowquic://USER:PASSWORD@server.example:443?sni=cover.example&udp-over-stream=1#Name
+shadowquic://USER:PASSWORD@server.example:443?sni=cover.example&alpn=h3&udp-over-stream=1#Name
 ```
+
+The `alpn` parameter selects the server ALPN, for example `alpn=custom-quic` or an ordered list `alpn=custom%2F1%2Ch3`. If omitted, it defaults to `h3`; an explicit empty value is rejected.
 
 Percent-encode credentials and the name; bracket IPv6 hosts. `sni` is the server's camouflage hostname; `server-name` is an alias. `udp-over-stream=1` carries UDP through QUIC streams; `0` or an omitted option selects datagrams. `over-stream` is an alias. Datagram mode permits up to 1100 payload bytes; use streams for larger packets. Unknown/duplicate parameters and enabled `zero-rtt` are rejected. SMProxy disables 0-RTT. Working UDP is required; this is not HTTP/3 CONNECT.
 
