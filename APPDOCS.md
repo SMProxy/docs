@@ -37,7 +37,7 @@ During the first 20 seconds, failed attempts keep the checking state. If connect
 
 ### Connected server availability
 
-Only the current connection is checked, including its proxy chain or automatic balancer. HTTPS requests use the running core’s pinned diagnostic path and never fall back to the physical network on failure. Checks continue while the tunnel runs, independently of the app window; results from an earlier session are discarded.
+Only the current connection is checked, including its proxy chain or automatic balancer. HTTPS requests use the running core’s pinned diagnostic path and never fall back to the physical network on failure. In Apple 3.0.79 (514) and Lite 1.0.7 (16), after a bounded startup check, repeated measurements run only while the app is open. A short check lease expires after backgrounding; checks resume on return. Android and Windows/Linux keep checking in the VPN process. Results from an earlier session are discarded.
 
 A successful check shows **Server online · N ms**. This measures an HTTPS response through the server, not ICMP ping, and does not guarantee that every destination is reachable. A failure can also mean the test destination or network is unavailable. Delays between attempts are 1 second during initial checking, 5 seconds when unavailable and 30 seconds after success; each request is bounded to approximately 7 seconds.
 
