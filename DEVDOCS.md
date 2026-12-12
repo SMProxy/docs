@@ -3571,3 +3571,14 @@ hysteria2://PASSWORD@server.example:443?sni=server.example&obfs=gecko&obfs-passw
 ```
 
 Режим Gecko и пароль маскировки должны совпадать на обеих сторонах. Gecko добавляет дробление и случайное дополнение QUIC-рукопожатия поверх Salamander. В SMProxy диапазон размеров — 512–1200 байт. `obfs=salamander` сохраняет прежний режим; неизвестная маскировка и пустой пароль не игнорируются. TLS-проверка сертификата сохраняется. Ссылки проходят обычный импорт, подписки, QR-коды, изображения с QR-кодом и шифрованный импорт; функции доступности и маршрутизации остаются общими.
+
+## Browser extension: adding one proxy
+
+The Add proxy form accepts HTTP, HTTPS and SOCKS5 address/port, with optional
+login/password. A pasted host:port, user:password@host:port,
+host:port:user:password or complete proxy URI fills the fields. Passwords stay
+hidden. Add and connect saves and connects; Save only does not alter a connection.
+Authenticated SOCKS5 is standalone in Firefox, app-required in Chrome/Edge.
+Existing link/list/file/subscription import is preserved. Ordinary HTTPS URLs in
+that separate importer remain subscriptions, while the proxy form treats them as
+explicit single proxies. No new subscription header or telemetry contract is added.

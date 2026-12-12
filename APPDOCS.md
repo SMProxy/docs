@@ -1610,3 +1610,14 @@ Selected nodes use the current credentials, DNS and routing of their own subscri
 ## Windows: adapter already exists
 
 Windows 2.0.82 (434) adds recovery for virtual network adapter startup failures reporting “The file already exists” (`0x800700B7`). This is a local adapter error before the VPN server connection. The app can reopen an existing adapter or recover from a stale adapter identity; it does not take over an active session or bypass permission failures. If the error persists after updating, send the app log to support.
+
+## Browser extension: adding one proxy
+
+The Add proxy form accepts HTTP, HTTPS and SOCKS5 address/port, with optional
+login/password. A pasted host:port, user:password@host:port,
+host:port:user:password or complete proxy URI fills the fields. Passwords stay
+hidden. Add and connect saves and connects; Save only does not alter a connection.
+Authenticated SOCKS5 is standalone in Firefox, app-required in Chrome/Edge.
+Existing link/list/file/subscription import is preserved. Ordinary HTTPS URLs in
+that separate importer remain subscriptions, while the proxy form treats them as
+explicit single proxies. No new subscription header or telemetry contract is added.

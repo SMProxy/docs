@@ -18,6 +18,14 @@ description: "Расширение SMProxy для Chrome, Edge и Firefox: ус�
 
 Начиная с 0.1.10 ссылки ShadowQUIC и Hysteria2 Gecko передаются приложению с сохранением всех параметров. Режим «Только браузер» поддерживает HTTP/HTTPS/SOCKS.
 
+## Одна прокси без файла
+
+Нажмите **«Добавить прокси»**, выберите HTTP, HTTPS или SOCKS5 и укажите адрес и порт. Логин и пароль — только если они нужны. В поле адреса можно целиком вставить `host:port`, `user:password@host:port`, `host:port:user:password` или готовую ссылку прокси: поля заполнятся автоматически, пароль останется скрытым.
+
+**«Добавить и подключить»** сохраняет прокси и подключает браузер; **«Только сохранить»** не меняет подключение. Повторное добавление использует уже сохранённую запись. HTTPS означает защищённое соединение с самой прокси; обычная HTTP-прокси тоже может открывать HTTPS-сайты.
+
+SOCKS5 с паролем работает без приложения в Firefox. Chrome/Edge вместо подключения предлагают импорт в SMProxy. Уже работающий или запускающийся VPN приложения не заменяется. Импорт списков, файлов, ссылок и подписок остаётся отдельным действием.
+
 ## Добавление серверов и подписок
 
 1. Установите расширение из магазина и откройте его на панели браузера.
@@ -35,7 +43,7 @@ description: "Расширение SMProxy для Chrome, Edge и Firefox: ус�
 
 ## ID установки и хранение
 
-Запросы подписки передают `X-Hwid: smpb-<UUID>` и `User-Agent: SMProxy/0.1.10/10-BrowserChromium`, `-BrowserEdge` или `-BrowserFirefox`. Это случайный ID установки в профиле браузера, не аппаратный HWID и не HWID настольного клиента. Он сохраняется после перезапуска и обновления; удаление данных или другой профиль создают новый ID. Проверка IP не отправляет X-Hwid, обычные сайты не получают этот ID и сохраняют браузерный User-Agent.
+Запросы подписки передают `X-Hwid: smpb-<UUID>` и `User-Agent: SMProxy/0.1.12/10-BrowserChromium`, `-BrowserEdge` или `-BrowserFirefox`. Это случайный ID установки в профиле браузера, не аппаратный HWID и не HWID настольного клиента. Он сохраняется после перезапуска и обновления; удаление данных или другой профиль создают новый ID. Проверка IP не отправляет X-Hwid, обычные сайты не получают этот ID и сохраняют браузерный User-Agent.
 
 Серверы и учётные данные хранятся локально с AES-256-GCM; неэкспортируемый ключ находится в IndexedDB того же профиля. Это не системное хранилище ключей и не защита скомпрометированного браузера. Синхронизации и аналитики истории посещений нет. [Политика приватности](https://smproxy.io/extension-privacy-ru.html).
 
@@ -43,15 +51,15 @@ description: "Расширение SMProxy для Chrome, Edge и Firefox: ус�
 
 Для обычной установки используйте магазины Chrome, Edge или Firefox по ссылкам выше. Архивы ниже оставлены для ручной установки, тестирования и разработки.
 
-- [Chromium ZIP · 0.1.10](https://gitlab.com/api/v4/projects/85891243/packages/generic/browser-extension/0.1.10/SMProxy-Browser-Chromium-Store-0.1.10.zip)
-- [Firefox ZIP · 0.1.10](https://gitlab.com/api/v4/projects/85891243/packages/generic/browser-extension/0.1.10/SMProxy-Browser-Firefox-Store-0.1.10.zip)
-- [SHA-256](https://gitlab.com/api/v4/projects/85891243/packages/generic/browser-extension/0.1.10/SHA256SUMS-browser-0.1.10.txt)
+- [Chromium ZIP · 0.1.12](https://gitlab.com/api/v4/projects/85891243/packages/generic/browser-extension/0.1.12/SMProxy-Browser-Chromium-Store-0.1.12.zip)
+- [Firefox ZIP · 0.1.12](https://gitlab.com/api/v4/projects/85891243/packages/generic/browser-extension/0.1.12/SMProxy-Browser-Firefox-Store-0.1.12.zip)
+- [SHA-256](https://gitlab.com/api/v4/projects/85891243/packages/generic/browser-extension/0.1.12/SHA256SUMS-browser-0.1.12.txt)
 
 Зеркало GitHub (основные пакеты остаются на GitLab):
 
-- [Chromium ZIP](https://github.com/SMProxy/smproxy-binary/releases/download/browser-extension-0.1.10/SMProxy-Browser-Chromium-Store-0.1.10.zip)
-- [Firefox ZIP](https://github.com/SMProxy/smproxy-binary/releases/download/browser-extension-0.1.10/SMProxy-Browser-Firefox-Store-0.1.10.zip)
-- [SHA-256](https://github.com/SMProxy/smproxy-binary/releases/download/browser-extension-0.1.10/SHA256SUMS-browser-0.1.10.txt)
+- [Chromium ZIP](https://github.com/SMProxy/smproxy-binary/releases/download/browser-extension-0.1.12/SMProxy-Browser-Chromium-Store-0.1.12.zip)
+- [Firefox ZIP](https://github.com/SMProxy/smproxy-binary/releases/download/browser-extension-0.1.12/SMProxy-Browser-Firefox-Store-0.1.12.zip)
+- [SHA-256](https://github.com/SMProxy/smproxy-binary/releases/download/browser-extension-0.1.12/SHA256SUMS-browser-0.1.12.txt)
 
 
 ### Дополнительные заголовки расширения
@@ -62,7 +70,7 @@ description: "Расширение SMProxy для Chrome, Edge и Firefox: ус�
 |---|---|
 | `X-Device-Os` | `runtime.getPlatformInfo()`: Windows, macOS, Linux, Android, ChromeOS, OpenBSD или iOS — если браузер возвращает известное семейство. |
 | `X-Device-Locale` | Язык интерфейса браузера, например `ru_RU` или `en_US`; регион не выдумывается, если доступен только язык. |
-| `X-App-Version` | Версия расширения и его build: `0.1.10 (10)`. |
+| `X-App-Version` | Версия расширения и его build: `0.1.12 (12)`. |
 | `X-App-Build` | Номер сборки расширения: `10`. Он независим от сборок приложений. |
 | `X-Device-Model` | Только непустая модель, реально возвращённая браузером через Client Hints. На настольных браузерах обычно отсутствует. |
 
