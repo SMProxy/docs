@@ -50,7 +50,7 @@ Checks never disconnect or restart VPN, change routes or DNS, or reset the conne
 
 ## Connection diagnostics
 
-Use **Connection check → Copy diagnostics** at any time: while a check is running, after it finishes, or when VPN is not working. An error panel is not required. **Copy error** in a failure panel also includes diagnostics. Available in Apple Full 3.0.81 (516), Lite 1.0.9 (18), Android 3.0.14 (663) and Windows/Linux 2.0.84 (436).
+Use **Connection check → Copy diagnostics** at any time: while a check is running, after it finishes, or when VPN is not working. An error panel is not required. **Copy error** in a failure panel also includes diagnostics. Available in Apple Full 3.0.82 (517), Lite 1.0.10 (19), Android 3.0.15 (664) and Windows/Linux 2.0.85 (437).
 
 The report includes the app and OS version, check states, available connection stages and a filtered recent journal excerpt. Essential stages are stored locally regardless of full logging settings; developer mode is not required. When logging is disabled or unavailable, available states and check results remain in the report.
 
