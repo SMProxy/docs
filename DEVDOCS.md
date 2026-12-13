@@ -3608,3 +3608,9 @@ When native fields are absent, `X-Brand-Support-URL` supplies `support-url`, `X-
 Clients keep their real SMProxy User-Agent and device headers and request `X-Mikan-Features: groups, conn, sections`. They do not impersonate Mikan/Kabosu or claim Citrus `fragment` support. Missing/malformed group metadata preserves the previous quotas; valid v1 `groups: []` clears them. Missing sections clears section captions on a successful refresh. Invalid or future-version metadata never deletes valid server configurations. The native clients also accept these fields in subscription body comments and pass encrypted header values through their existing crypt1/crypt2 decoder. Standalone browser mode does not gain native configuration decryption.
 
 Sources: [Mikan specification](https://miroshka000.github.io/mikan/en/subscriptions/spec/), [Remnawave HWID contract](https://github.com/remnawave/panel/blob/main/docs/features/hwid-device-limit.md), [INCY app management](https://docs.incy.cc/en/app-management/). Existing Happ/INCY aliases remain supported; `banner-url` additionally falls back to `banner-button-url`. This adds metadata interoperability, not Clash/Mihomo YAML configuration support.
+
+### ShadowQUIC / Gecko capability build thresholds
+
+First builds supporting ShadowQUIC and Hysteria 2 Gecko: Android/Android TV **660**, iOS/macOS/tvOS **511**, Windows/Linux **432**. Custom ALPN in ShadowQUIC links is supported from Android/Android TV **662**, Apple **513**, Windows/Linux **435**. Panels must only send default `h3` links without an `alpn` parameter to earlier builds; newer builds can also omit it for default `h3`. These are capability thresholds by build number, not statements about availability in a particular store.
+
+Source: https://docs.smproxy.io/en/dev-docs/link-formats/#shadowquic-and-hysteria-2-gecko

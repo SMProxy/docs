@@ -265,6 +265,8 @@ Country/protocol/transport filters, automatic selection, chains and provider tec
 
 ## ShadowQUIC and Hysteria 2 Gecko
 
+First builds supporting ShadowQUIC and Hysteria 2 Gecko: Android/Android TV **660**, iOS/macOS/tvOS **511**, Windows/Linux **432**. Custom ALPN in ShadowQUIC links is supported from Android/Android TV **662**, Apple **513**, Windows/Linux **435**. Panels must only send default `h3` links without an `alpn` parameter to earlier builds; newer builds can also omit it for default `h3`. These are capability thresholds by build number, not statements about availability in a particular store.
+
 ShadowQUIC is a separate QUIC proxy with JLS authentication. Import SMProxy's explicit URI format:
 
 ```text
