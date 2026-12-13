@@ -48,6 +48,14 @@ A successful check shows **Server online · N ms**. This measures an HTTPS respo
 Checks never disconnect or restart VPN, change routes or DNS, or reset the connection timer. Manual connection checks and latency checks for other servers remain separate actions.
 
 
+## Copying a connection error
+
+Tap **Copy error** in the error panel. In Apple 3.0.80 (515) and SMProxy Lite 1.0.8 (17), the message includes the app and OS version, current attempt stages, system error code and an available recent journal excerpt. There is no need to open the logs screen or enable developer mode.
+
+Essential startup stages are stored locally even when full core logging is disabled. This does not enable full logging or change logging settings. When a journal is available, the report uses timestamped events from the last two minutes and bounded core details from the current attempt. Earlier connections are excluded. Secrets, configuration links and traffic destinations are filtered before copying. The report is limited to 3800 characters and 16 KiB; file reads are bounded and run off the UI thread.
+
+The report is prepared when an error occurs and reaches the clipboard only after a button press. Preparing it adds no automatic data transmission. On Apple TV the QR code contains a compact diagnostic summary up to 1 KiB. If the journal or container is unavailable, the available error details remain; another connection's data is not substituted.
+
 ## Run mode — VPN or proxy only
 
 **Android, Windows, Linux**

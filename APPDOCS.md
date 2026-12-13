@@ -1621,3 +1621,20 @@ Authenticated SOCKS5 is standalone in Firefox, app-required in Chrome/Edge.
 Existing link/list/file/subscription import is preserved. Ordinary HTTPS URLs in
 that separate importer remain subscriptions, while the proxy form treats them as
 explicit single proxies. No new subscription header or telemetry contract is added.
+
+## Копирование ошибки подключения
+
+Нажмите **«Скопировать ошибку»** прямо в окне ошибки. В Apple 3.0.80 (515) и SMProxy Lite 1.0.8 (17) к сообщению добавляются версия приложения и ОС, этапы текущей попытки, системный код и доступный фрагмент недавнего журнала. Открывать раздел журналов или включать режим разработчика не нужно.
+
+Краткие этапы запуска сохраняются локально и при отключённом полном журнале ядра. Это не включает полный журнал: настройки логирования не меняются. Если журнал есть, используются события с временными метками за последние две минуты и ограниченные сведения ядра текущей попытки. Старые подключения не подмешиваются. Секреты, ссылки конфигураций и адреса трафика фильтруются перед копированием. Общий объём ограничен 3800 символами и 16 КиБ; чтение файлов ограничено и выполняется вне потока интерфейса.
+
+Отчёт подготавливается при ошибке и попадает в буфер только по нажатию кнопки. Подготовка отчёта не добавляет автоматическую отправку данных. На Apple TV QR-код содержит компактную диагностику до 1 КиБ. Если журнал или контейнер недоступны, остаются доступные сведения об ошибке; данные другого подключения не подставляются.
+
+## Copying a connection error
+
+Tap **Copy error** in the error panel. In Apple 3.0.80 (515) and SMProxy Lite 1.0.8 (17), the message includes the app and OS version, current attempt stages, system error code and an available recent journal excerpt. There is no need to open the logs screen or enable developer mode.
+
+Essential startup stages are stored locally even when full core logging is disabled. This does not enable full logging or change logging settings. When a journal is available, the report uses timestamped events from the last two minutes and bounded core details from the current attempt. Earlier connections are excluded. Secrets, configuration links and traffic destinations are filtered before copying. The report is limited to 3800 characters and 16 KiB; file reads are bounded and run off the UI thread.
+
+The report is prepared when an error occurs and reaches the clipboard only after a button press. Preparing it adds no automatic data transmission. On Apple TV the QR code contains a compact diagnostic summary up to 1 KiB. If the journal or container is unavailable, the available error details remain; another connection's data is not substituted.
+
