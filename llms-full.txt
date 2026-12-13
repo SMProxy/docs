@@ -795,6 +795,32 @@ Font sizes and density are independent: send only `s-fonts` or only `s-layout` i
 
 [Subscription appearance: s-fonts, s-layout and s-actions](subscription-appearance.md). Action styles are not global s-settings.
 
+## Mikan and shared panel metadata
+
+Available from Android 665, Apple Full 518 / Lite 20, Windows/Linux 438 and browser extension 0.1.13. APK downloads receive the current client independently of Google Play review.
+
+Header names are case-insensitive. Explicit SMProxy/standard headers win over compatible aliases, including an explicit empty or disabled value. HTTP wins over a body comment with the same name. The panel administrator can set native SMProxy headers using custom response headers; compatible branding never creates a provider ID or changes provider activation.
+
+| Header | SMProxy behavior |
+|---|---|
+| `X-Mikan-Groups` | Reads bounded `base64:` JSON v1. Displays each group's own remaining quota, unlimited status or use of shared traffic. Keeps group accounting separate from `Subscription-Userinfo`. `left` is authoritative; `extra` is not added again. |
+| `X-Mikan-Sections` | Reads bounded `base64:` JSON v1. Displays the section name beside servers with an exact matching original remark. Preserves server order, IDs, filters and selections. A null proxy list means association is unknown. |
+| `X-Mikan-Conn` | Stores the whole opaque string, without numeric conversion. Does not enable polling of Mikan/Kabosu-only `/app/` endpoints. |
+| `X-Mikan-Offline: true` | Shows that the panel is unavailable and the response is cached. Does not disconnect, restart or reconfigure an active VPN. |
+| `X-Hwid-Active` | Records that panel device binding is enabled. This alone is not an error. |
+| `X-Hwid-Max-Devices-Reached`, `X-Hwid-Limit` | Shows a device-limit warning. These response flags are shared with Remnawave. |
+| `X-Hwid-Not-Supported` | Shows that the panel did not accept the device ID. Explicit `X-SVPNError` takes precedence in the native error field. |
+| `Profile-Description` | Displays a separate plain or `base64:` description without replacing the subscription name. |
+| `Subscription-Refill-Date` | Displays the next traffic reset date from Unix seconds. |
+
+Mikan branding requires `X-Branding-Enabled: true` on phones/TV or `X-Brand-Desktop-Enabled: true` on desktop, including Mac Catalyst and browser extensions. The other family is not silently substituted. Reads service name, user display name and device counts; the user display name never becomes a device ID. Colors and HTTPS logo URLs are validated and retained as metadata, without changing the app's global theme or automatically downloading images.
+
+When native fields are absent, `X-Brand-Support-URL` supplies `support-url`, `X-Brand-Renew-URL` supplies `profile-web-page-url`, and `X-Brand-Bot-URL` supplies `s-tgbot`. Desktop uses the corresponding `X-Brand-Desktop-*` names (`Devices-Limit` / `Devices-Used` for device counts). Links accept HTTPS or Telegram schemes without embedded credentials; logos require HTTPS. Disabling/removing branding removes only its derived links, preserving explicit native values. Existing native/INCY aliases have priority over brand fallbacks.
+
+Clients keep their real SMProxy User-Agent and device headers and request `X-Mikan-Features: groups, conn, sections`. They do not impersonate Mikan/Kabosu or claim Citrus `fragment` support. Missing/malformed group metadata preserves the previous quotas; valid v1 `groups: []` clears them. Missing sections clears section captions on a successful refresh. Invalid or future-version metadata never deletes valid server configurations. The native clients also accept these fields in subscription body comments and pass encrypted header values through their existing crypt1/crypt2 decoder. Standalone browser mode does not gain native configuration decryption.
+
+Sources: [Mikan specification](https://miroshka000.github.io/mikan/en/subscriptions/spec/), [Remnawave HWID contract](https://github.com/remnawave/panel/blob/main/docs/features/hwid-device-limit.md), [INCY app management](https://docs.incy.cc/en/app-management/). Existing Happ/INCY aliases remain supported; `banner-url` additionally falls back to `banner-button-url`. This adds metadata interoperability, not Clash/Mihomo YAML configuration support.
+
 ---
 
 ## Оформление подписки

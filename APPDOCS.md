@@ -1641,3 +1641,7 @@ The report includes the app and OS version, check states, available connection s
 Server addresses (IP, domains and SNI, including single-label hostnames), configuration links, credentials and keys are removed before copying. Device identifiers and browsing history are not added. Processing is local, with no automatic transmission.
 
 Timestamped events cover the last two minutes of the current connection; Apple may also include a bounded core-error tail from the current attempt. Reports are limited to 3800 characters and 16 KiB, with at most 32 KiB read per file. On Apple TV the button displays a QR code with a compact diagnostic summary up to 1 KiB.
+
+## Panel metadata compatibility (Android 665 / Apple 518 / Lite 20 / desktop 438 / extension 0.1.13)
+
+Subscription cards show Mikan group quotas, device binding/limit warnings, cached-response status and profile descriptions. Server rows show exact section captions while preserving their order and selection. Native SMProxy headers override compatible branding aliases. These changes do not activate providers, add background polling or reconfigure an active tunnel. See [subscription metadata](https://docs.smproxy.io/en/dev-docs/subscription-metadata/).
