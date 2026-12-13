@@ -48,13 +48,16 @@ A successful check shows **Server online · N ms**. This measures an HTTPS respo
 Checks never disconnect or restart VPN, change routes or DNS, or reset the connection timer. Manual connection checks and latency checks for other servers remain separate actions.
 
 
-## Copying a connection error
+## Connection diagnostics
 
-Tap **Copy error** in the error panel. In Apple 3.0.80 (515) and SMProxy Lite 1.0.8 (17), the message includes the app and OS version, current attempt stages, system error code and an available recent journal excerpt. There is no need to open the logs screen or enable developer mode.
+Use **Connection check → Copy diagnostics** at any time: while a check is running, after it finishes, or when VPN is not working. An error panel is not required. **Copy error** in a failure panel also includes diagnostics. Available in Apple Full 3.0.81 (516), Lite 1.0.9 (18), Android 3.0.14 (663) and Windows/Linux 2.0.84 (436).
 
-Essential startup stages are stored locally even when full core logging is disabled. This does not enable full logging or change logging settings. When a journal is available, the report uses timestamped events from the last two minutes and bounded core details from the current attempt. Earlier connections are excluded. Secrets, configuration links and traffic destinations are filtered before copying. The report is limited to 3800 characters and 16 KiB; file reads are bounded and run off the UI thread.
+The report includes the app and OS version, check states, available connection stages and a filtered recent journal excerpt. Essential stages are stored locally regardless of full logging settings; developer mode is not required. When logging is disabled or unavailable, available states and check results remain in the report.
 
-The report is prepared when an error occurs and reaches the clipboard only after a button press. Preparing it adds no automatic data transmission. On Apple TV the QR code contains a compact diagnostic summary up to 1 KiB. If the journal or container is unavailable, the available error details remain; another connection's data is not substituted.
+Server addresses (IP, domains and SNI, including single-label hostnames), configuration links, credentials and keys are removed before copying. Device identifiers and browsing history are not added. Processing is local, with no automatic transmission.
+
+Timestamped events cover the last two minutes of the current connection; Apple may also include a bounded core-error tail from the current attempt. Reports are limited to 3800 characters and 16 KiB, with at most 32 KiB read per file. On Apple TV the button displays a QR code with a compact diagnostic summary up to 1 KiB.
+
 
 ## Run mode — VPN or proxy only
 
