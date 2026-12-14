@@ -42,7 +42,7 @@ The check is an HTTPS IP lookup through the selected proxy with a five-second ti
 
 ## Installation ID and storage
 
-Subscription requests send `X-Hwid: smpb-<UUID>` and `User-Agent: SMProxy/0.1.12/10-BrowserChromium`, `-BrowserEdge`, or `-BrowserFirefox`. This is a random installation ID in a browser profile, not a hardware HWID or the desktop app's HWID. It survives updates and restarts; clearing data or using another profile creates a new ID. IP checks do not send X-Hwid. Ordinary websites do not receive the ID and keep their browser User-Agent.
+Subscription requests send `X-Hwid: smpb-<UUID>` and `User-Agent: SMProxy/0.1.14/10-BrowserChromium`, `-BrowserEdge`, or `-BrowserFirefox`. This is a random installation ID in a browser profile, not a hardware HWID or the desktop app's HWID. It survives updates and restarts; clearing data or using another profile creates a new ID. IP checks do not send X-Hwid. Ordinary websites do not receive the ID and keep their browser User-Agent.
 
 Servers and credentials are stored locally with AES-256-GCM and a non-extractable IndexedDB key in the same profile. This is not the system keychain or protection against a compromised browser. There is no cloud sync or browsing-history analytics. [Privacy policy](https://smproxy.io/extension-privacy.html).
 
@@ -50,15 +50,15 @@ Servers and credentials are stored locally with AES-256-GCM and a non-extractabl
 
 Use the Chrome, Edge or Firefox store links above for normal installation. The archives below remain available for manual installation, testing and development.
 
-- [Chromium ZIP · 0.1.12](https://gitlab.com/api/v4/projects/85891243/packages/generic/browser-extension/0.1.12/SMProxy-Browser-Chromium-Store-0.1.12.zip)
-- [Firefox ZIP · 0.1.12](https://gitlab.com/api/v4/projects/85891243/packages/generic/browser-extension/0.1.12/SMProxy-Browser-Firefox-Store-0.1.12.zip)
-- [SHA-256](https://gitlab.com/api/v4/projects/85891243/packages/generic/browser-extension/0.1.12/SHA256SUMS-browser-0.1.12.txt)
+- [Chromium ZIP · 0.1.14](https://gitlab.com/api/v4/projects/85891243/packages/generic/browser-extension/0.1.14/SMProxy-Browser-Chromium-Store-0.1.14.zip)
+- [Firefox ZIP · 0.1.14](https://gitlab.com/api/v4/projects/85891243/packages/generic/browser-extension/0.1.14/SMProxy-Browser-Firefox-Store-0.1.14.zip)
+- [SHA-256](https://gitlab.com/api/v4/projects/85891243/packages/generic/browser-extension/0.1.14/SHA256SUMS-browser-0.1.14.txt)
 
 GitHub mirror (primary packages remain on GitLab):
 
-- [Chromium ZIP](https://github.com/SMProxy/smproxy-binary/releases/download/browser-extension-0.1.12/SMProxy-Browser-Chromium-Store-0.1.12.zip)
-- [Firefox ZIP](https://github.com/SMProxy/smproxy-binary/releases/download/browser-extension-0.1.12/SMProxy-Browser-Firefox-Store-0.1.12.zip)
-- [SHA-256](https://github.com/SMProxy/smproxy-binary/releases/download/browser-extension-0.1.12/SHA256SUMS-browser-0.1.12.txt)
+- [Chromium ZIP](https://github.com/SMProxy/smproxy-binary/releases/download/browser-extension-0.1.14/SMProxy-Browser-Chromium-Store-0.1.14.zip)
+- [Firefox ZIP](https://github.com/SMProxy/smproxy-binary/releases/download/browser-extension-0.1.14/SMProxy-Browser-Firefox-Store-0.1.14.zip)
+- [SHA-256](https://github.com/SMProxy/smproxy-binary/releases/download/browser-extension-0.1.14/SHA256SUMS-browser-0.1.14.txt)
 
 
 ### Additional extension headers
@@ -69,7 +69,7 @@ Only subscription requests send the browser metadata that is actually available:
 |---|---|
 | `X-Device-Os` | `runtime.getPlatformInfo()`: Windows, macOS, Linux, Android, ChromeOS, OpenBSD or iOS, when the browser returns a known OS family. |
 | `X-Device-Locale` | Browser UI locale, such as `ru_RU` or `en_US`; a region is not invented when only a language is available. |
-| `X-App-Version` | Extension version and build: `0.1.12 (12)`. |
+| `X-App-Version` | Extension version and build: `0.1.14 (12)`. |
 | `X-App-Build` | Extension build number: `10`, independent of native app builds. |
 | `X-Device-Model` | Only a nonempty model actually returned by the browser's Client Hints API. Usually absent on desktop browsers. |
 
@@ -79,3 +79,5 @@ Only subscription requests send the browser metadata that is actually available:
 ## Server filters
 
 From extension **0.1.7**, filter the server list in order: **Country → Protocol → Transport**. Countries come from names, flags and provider descriptions. **No country** selects unrecognised locations. Choices narrow with the preceding filter and reset when no longer available. Filtering does not change the active browser proxy or device VPN.
+
+From 0.1.14, a slow subscription download does not block connecting to a saved proxy. A completed refresh preserves the active connection; a subscription removed while downloading is not restored.

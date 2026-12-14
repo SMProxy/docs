@@ -1645,3 +1645,7 @@ Timestamped events cover the last two minutes of the current connection; Apple m
 ## Panel metadata compatibility (Android 665 / Apple 518 / Lite 20 / desktop 438 / extension 0.1.13)
 
 Subscription cards show Mikan group quotas, device binding/limit warnings, cached-response status and profile descriptions. Server rows show exact section captions while preserving their order and selection. Native SMProxy headers override compatible branding aliases. These changes do not activate providers, add background polling or reconfigure an active tunnel. See [subscription metadata](https://docs.smproxy.io/en/dev-docs/subscription-metadata/).
+
+## Starting from saved configurations
+
+From Android 3.0.17 (666), Apple Full 3.0.84 (519), Lite 1.0.12 (21) and Windows/Linux 2.0.87 (439), connections use the saved server without waiting for a subscription refresh. VPN can start first when the panel is unavailable outside the tunnel. Background refresh runs independently. Opening the app preserves an active or starting VPN session. Android keeps a tile connection request when opening the app to start VPN or request permission. If no server has been saved, import a configuration first.

@@ -5,6 +5,10 @@ description: "VPN connection settings in SMProxy: automatic connections, recover
 # Connection
 
 
+## Starting from saved configurations
+
+From Android 3.0.17 (666), Apple Full 3.0.84 (519), Lite 1.0.12 (21) and Windows/Linux 2.0.87 (439), connections use the saved server without waiting for a subscription refresh. VPN can start first when the panel is unavailable outside the tunnel. Background refresh runs independently. Opening the app preserves an active or starting VPN session. Android keeps a tile connection request when opening the app to start VPN or request permission. If no server has been saved, import a configuration first.
+
 ## Checking a new connection
 
 **Android 3.0.6 (652) · Windows/Linux 2.0.71 (423) · Apple 3.0.68 (503); SMProxy Lite 1.0 (5)**

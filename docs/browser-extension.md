@@ -43,7 +43,7 @@ SOCKS5 с паролем работает без приложения в Firefox
 
 ## ID установки и хранение
 
-Запросы подписки передают `X-Hwid: smpb-<UUID>` и `User-Agent: SMProxy/0.1.12/10-BrowserChromium`, `-BrowserEdge` или `-BrowserFirefox`. Это случайный ID установки в профиле браузера, не аппаратный HWID и не HWID настольного клиента. Он сохраняется после перезапуска и обновления; удаление данных или другой профиль создают новый ID. Проверка IP не отправляет X-Hwid, обычные сайты не получают этот ID и сохраняют браузерный User-Agent.
+Запросы подписки передают `X-Hwid: smpb-<UUID>` и `User-Agent: SMProxy/0.1.14/10-BrowserChromium`, `-BrowserEdge` или `-BrowserFirefox`. Это случайный ID установки в профиле браузера, не аппаратный HWID и не HWID настольного клиента. Он сохраняется после перезапуска и обновления; удаление данных или другой профиль создают новый ID. Проверка IP не отправляет X-Hwid, обычные сайты не получают этот ID и сохраняют браузерный User-Agent.
 
 Серверы и учётные данные хранятся локально с AES-256-GCM; неэкспортируемый ключ находится в IndexedDB того же профиля. Это не системное хранилище ключей и не защита скомпрометированного браузера. Синхронизации и аналитики истории посещений нет. [Политика приватности](https://smproxy.io/extension-privacy-ru.html).
 
@@ -51,15 +51,15 @@ SOCKS5 с паролем работает без приложения в Firefox
 
 Для обычной установки используйте магазины Chrome, Edge или Firefox по ссылкам выше. Архивы ниже оставлены для ручной установки, тестирования и разработки.
 
-- [Chromium ZIP · 0.1.12](https://gitlab.com/api/v4/projects/85891243/packages/generic/browser-extension/0.1.12/SMProxy-Browser-Chromium-Store-0.1.12.zip)
-- [Firefox ZIP · 0.1.12](https://gitlab.com/api/v4/projects/85891243/packages/generic/browser-extension/0.1.12/SMProxy-Browser-Firefox-Store-0.1.12.zip)
-- [SHA-256](https://gitlab.com/api/v4/projects/85891243/packages/generic/browser-extension/0.1.12/SHA256SUMS-browser-0.1.12.txt)
+- [Chromium ZIP · 0.1.14](https://gitlab.com/api/v4/projects/85891243/packages/generic/browser-extension/0.1.14/SMProxy-Browser-Chromium-Store-0.1.14.zip)
+- [Firefox ZIP · 0.1.14](https://gitlab.com/api/v4/projects/85891243/packages/generic/browser-extension/0.1.14/SMProxy-Browser-Firefox-Store-0.1.14.zip)
+- [SHA-256](https://gitlab.com/api/v4/projects/85891243/packages/generic/browser-extension/0.1.14/SHA256SUMS-browser-0.1.14.txt)
 
 Зеркало GitHub (основные пакеты остаются на GitLab):
 
-- [Chromium ZIP](https://github.com/SMProxy/smproxy-binary/releases/download/browser-extension-0.1.12/SMProxy-Browser-Chromium-Store-0.1.12.zip)
-- [Firefox ZIP](https://github.com/SMProxy/smproxy-binary/releases/download/browser-extension-0.1.12/SMProxy-Browser-Firefox-Store-0.1.12.zip)
-- [SHA-256](https://github.com/SMProxy/smproxy-binary/releases/download/browser-extension-0.1.12/SHA256SUMS-browser-0.1.12.txt)
+- [Chromium ZIP](https://github.com/SMProxy/smproxy-binary/releases/download/browser-extension-0.1.14/SMProxy-Browser-Chromium-Store-0.1.14.zip)
+- [Firefox ZIP](https://github.com/SMProxy/smproxy-binary/releases/download/browser-extension-0.1.14/SMProxy-Browser-Firefox-Store-0.1.14.zip)
+- [SHA-256](https://github.com/SMProxy/smproxy-binary/releases/download/browser-extension-0.1.14/SHA256SUMS-browser-0.1.14.txt)
 
 
 ### Дополнительные заголовки расширения
@@ -70,7 +70,7 @@ SOCKS5 с паролем работает без приложения в Firefox
 |---|---|
 | `X-Device-Os` | `runtime.getPlatformInfo()`: Windows, macOS, Linux, Android, ChromeOS, OpenBSD или iOS — если браузер возвращает известное семейство. |
 | `X-Device-Locale` | Язык интерфейса браузера, например `ru_RU` или `en_US`; регион не выдумывается, если доступен только язык. |
-| `X-App-Version` | Версия расширения и его build: `0.1.12 (12)`. |
+| `X-App-Version` | Версия расширения и его build: `0.1.14 (12)`. |
 | `X-App-Build` | Номер сборки расширения: `10`. Он независим от сборок приложений. |
 | `X-Device-Model` | Только непустая модель, реально возвращённая браузером через Client Hints. На настольных браузерах обычно отсутствует. |
 
@@ -80,3 +80,5 @@ SOCKS5 с паролем работает без приложения в Firefox
 ## Фильтры серверов
 
 Начиная с расширения **0.1.7**, список можно фильтровать в порядке **Страна → Протокол → Транспорт**. Страна берётся из названия, флага и описания провайдера; **«Без страны»** выбирает нераспознанные страны. Следующие фильтры сужаются по предыдущим, исчезнувшие значения сбрасываются. Фильтрация не меняет работающий браузерный прокси или VPN устройства.
+
+Начиная с 0.1.14, медленная загрузка подписки не блокирует подключение к сохранённому прокси. Завершившееся обновление сохраняет активное подключение; удалённая во время загрузки подписка не восстанавливается.
